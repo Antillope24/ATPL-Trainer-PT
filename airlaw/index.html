@@ -3152,6 +3152,8 @@ fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseu
   memo:'Aide-mémoire', mem:null }
 };
 POF_T.en.mem = POF_T.de.mem; POF_T.fr.mem = POF_T.de.mem;
+// Fachbegriffe, Beschriftungen und Bedienelemente in allen Sprachen englisch (Prüfungssprache), Erklärtexte bleiben in der gewählten Sprache
+for (const k of ['aoa', 'thick', 'camber', 'cpos', 'view', 'vSpeed', 'vPress', 'cl', 'cd', 'ld', 'sep', 'sepNone', 'sepAt', 'cpm', 'a0', 'clmax', 'vs', 'stA', 'stB', 'stC', 'stD', 'stN', 'stI', 'lift', 'drag', 'wind', 'sepL', 'polar', 'polarPot', 'cpT', 'up', 'lo', 'xc', 'lil', 'lilP', 'lilW', 'lilBest', 'cdmin', 'fReal', 'fIdeal', 'oGeo', 'oForce', 'oCp', 'oPts', 'oBl', 'oSl', 'oPart', 'sweep']) { POF_T.de[k] = POF_T.en[k]; POF_T.fr[k] = POF_T.en[k]; }
 const PT = k => POF_T[LANG][k] ?? POF_T.de[k];
 const pofEl = $('#pof');
 const PS = {a: 4, t: 12, m: 2, p: 40, view: 'speed', run: true, sweep: 0, ar: 0, note: '', ideal: false, ov: {geo: false, force: true, cp: false, pts: true, bl: false, sl: false, part: true}};
@@ -3472,7 +3474,7 @@ function renderPof() {
   tb2.append(el('span', 'eyebrow', PT('show'))); for (const [k, l] of [['geo', 'oGeo'], ['force', 'oForce'], ['cp', 'oCp'], ['pts', 'oPts'], ['bl', 'oBl'], ['sl', 'oSl'], ['part', 'oPart']]) { const b = btn(PT(l), () => { PS.ov[k] = !PS.ov[k]; b.setAttribute('aria-pressed', String(PS.ov[k])); pofReadouts(); }); b.setAttribute('aria-pressed', String(PS.ov[k])); tb2.append(b); } card.append(tb2);
   const stage = el('div', 'pofstage'); const heat = document.createElement('canvas'); heat.width = VW.W; heat.height = VW.H; const part = document.createElement('canvas'); part.width = VW.W; part.height = VW.H;
   const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ov.setAttribute('viewBox', `0 0 ${VW.W} ${VW.H}`); ov.setAttribute('aria-hidden', 'true'); stage.append(heat, part, ov); card.append(stage);
-  const leg = el('div', 'pofleg'); leg.dataset.v = PS.view; const l1 = el('span'), l2 = el('span'), bar = el('i'); const legTxt = () => { l1.textContent = PS.view === 'press' ? (LANG === 'en' ? 'low pressure (suction)' : LANG === 'fr' ? 'basse pression (dépression)' : 'niedriger Druck (Sog)') : (LANG === 'en' ? 'slow' : LANG === 'fr' ? 'lent' : 'langsam'); l2.textContent = PS.view === 'press' ? (LANG === 'en' ? 'high pressure' : LANG === 'fr' ? 'haute pression' : 'hoher Druck') : (LANG === 'en' ? 'fast' : LANG === 'fr' ? 'rapide' : 'schnell'); }; legTxt(); leg.append(l1, bar, l2); card.append(leg);
+  const leg = el('div', 'pofleg'); leg.dataset.v = PS.view; const l1 = el('span'), l2 = el('span'), bar = el('i'); const legTxt = () => { l1.textContent = PS.view === 'press' ? 'low pressure (suction)' : 'slow'; l2.textContent = PS.view === 'press' ? 'high pressure' : 'fast'; }; legTxt(); leg.append(l1, bar, l2); card.append(leg);
   const small = document.createElement('canvas'); small.width = VW.nx; small.height = VW.ny; const hctx = small.getContext('2d');
   Object.assign(PF.els, {heat, ctx: heat.getContext('2d'), small, hctx, img: hctx.createImageData(VW.nx, VW.ny), pctx: part.getContext('2d'), ov, state});
   const ctl = el('div', 'pofctl');
