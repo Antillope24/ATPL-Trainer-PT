@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Air Law"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b6e8f"><style>[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>Air Law Explorer</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Air Law"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b6e8f"><style>[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>ATPL Explorer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -166,6 +166,17 @@ svg text{font-family:var(--body)}
 details.steps summary{cursor:pointer;font-weight:600}
 details summary.hint{cursor:pointer}
 .steplist{padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:8px 0 0;line-height:1.5}
+.pofstage{position:relative;width:100%;aspect-ratio:960/544;border-radius:10px;overflow:hidden;background:#1c266e}
+.pofstage canvas,.pofstage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pofleg{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--muted)}
+.pofleg i{flex:1;max-width:260px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1c266e,#246ec8,#3cb9be,#78c878,#ebd755,#f08c32,#c82d28)}
+.pofctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
+@media(max-width:760px){.pofctl{grid-template-columns:1fr}}
+.pofvals{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.pofvals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pofstate{margin-left:auto;font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.pofstate.good{color:var(--good)}.pofstate.warn{color:#b7791f}.pofstate.bad{color:var(--bad);border-color:var(--bad)}
+.pofwhy p{margin:0 0 8px;line-height:1.55}
 .memlist{columns:2 320px;column-gap:28px;padding-left:18px;margin:0}
 .memlist li{break-inside:avoid;margin-bottom:6px}
 
@@ -187,7 +198,7 @@ body.video-on header,body.video-on main{visibility:hidden}
 
 </style>
 <header><div class="bar">
-  <h1 id="h-title">Air Law Explorer</h1>
+  <h1 id="h-title">ATPL Explorer</h1>
   <nav id="nav"></nav>
   <button id="theme" class="chip" type="button" style="display:inline-flex;align-items:center;padding-inline:10px"></button>
   <select id="lang" class="chip" aria-label="Language"></select>
@@ -210,6 +221,7 @@ body.video-on header,body.video-on main{visibility:hidden}
   <section class="view" id="v-fl" hidden><div class="wrap" id="fl"></div></section>
   <section class="view" id="v-hold" hidden><div class="wrap" id="hold"></div></section>
   <section class="view" id="v-alt" hidden><div class="wrap" id="alt"></div></section>
+  <section class="view" id="v-pof" hidden><div class="wrap" id="pof"></div></section>
   <section class="view" id="v-soon" hidden><div class="wrap" id="soon"></div></section>
 </main>
 
@@ -1266,11 +1278,11 @@ body.video-on header,body.video-on main{visibility:hidden}
 <script>
 const I18N = {
 de: {
-  lang:'Deutsch', title:'Air Law Explorer', start:'Start', mAir:'Luftraumklassen', mVmc:'VMC Rechner', mFl:'Flugflächen', mHold:'Holding', mAlt:'Höhenmesser', mRow:'Ausweichregeln', mSig:'Signale', mLic:'Lizenzen', mIcao:'ICAO',
+  lang:'Deutsch', title:'ATPL Explorer', start:'Start', mAir:'Luftraumklassen', mVmc:'VMC Rechner', mFl:'Flugflächen', mHold:'Holding', mAlt:'Höhenmesser', mPof:'Profil und Stall', mRow:'Ausweichregeln', mSig:'Signale', mLic:'Lizenzen', mIcao:'ICAO',
   soonT:'Kommt als Nächstes', soonP:'Dieses Modul ist geplant. Reihenfolge: Ausweichregeln, Signale, Lizenzen und Fristen, ICAO Struktur.',
   homeEyebrow:'ATPL 010 Air Law', homeT:'Nachschlagen, anschauen, verstehen', homeP:'Die trockenen Teile von Air Law als interaktive Werkzeuge. Jedes Modul ist für das iPad gebaut und läuft offline. Zum Üben der passenden Fragen geht es in den ATPL Progress Trainer.',
   module:'Modul', ready:'verfügbar', planned:'geplant', toTrainer:'Zum ATPL Progress Trainer',
-  mod:[['Luftraumklassen A bis G','ICAO Klassen und deutsche Struktur in 3D, Vergleichstabelle mit Freigabe, Staffelung, Funk, Transponder und VMC.'],['VMC Minima Rechner','Luftraum, Höhe und Geschwindigkeit einstellen, Flugsicht und Wolkenabstand ablesen, mit Skizze.'],['Flugflächen und Halbkreisregel','Kurs drehen, erlaubte Flugflächen sehen, Transition Altitude und Level, RVSM.'],['Holding Explainer und Rechner','Einflug nach ICAO, Windkorrektur, Outbound Zeit, Schritt für Schritt mit deinen Werten erklärt, in 3D vorgeflogen, mit Video Modus zum Besprechen.'],['Höhenmesser und Druckhöhen','QNH, QFE, 1013, Temperaturkorrektur, True, Indicated, Pressure und Density Altitude interaktiv, mit MUFL Rechner und Selbsttest.'],['Ausweichregeln','Szenen von oben: wer weicht aus? Mit Positionslichtern bei Nacht.'],['Signale und Zeichen','Lichtsignale, Bodensignale, Abfangsignale, Marshalling.'],['Lizenzen, Medical, Fristen','Zeitleiste mit Gültigkeiten und Recency nach Part-FCL und Part-MED.'],['ICAO und Annexe','Chicago Convention, 19 Annexe, Freiheiten der Luft.']],
+  mod:[['Luftraumklassen A bis G','ICAO Klassen und deutsche Struktur in 3D, Vergleichstabelle mit Freigabe, Staffelung, Funk, Transponder und VMC.'],['VMC Minima Rechner','Luftraum, Höhe und Geschwindigkeit einstellen, Flugsicht und Wolkenabstand ablesen, mit Skizze.'],['Flugflächen und Halbkreisregel','Kurs drehen, erlaubte Flugflächen sehen, Transition Altitude und Level, RVSM.'],['Holding Explainer und Rechner','Einflug nach ICAO, Windkorrektur, Outbound Zeit, Schritt für Schritt mit deinen Werten erklärt, in 3D vorgeflogen, mit Video Modus zum Besprechen.'],['Höhenmesser und Druckhöhen','QNH, QFE, 1013, Temperaturkorrektur, True, Indicated, Pressure und Density Altitude interaktiv, mit MUFL Rechner und Selbsttest.'],['Profil und Strömung','Principles of Flight: Anstellwinkel, Dicke und Wölbung verstellen und im Strömungsbild sehen, wann und warum ein Profil überzieht. Mit Auftriebskurve und Druckverteilung.'],['Ausweichregeln','Szenen von oben: wer weicht aus? Mit Positionslichtern bei Nacht.'],['Signale und Zeichen','Lichtsignale, Bodensignale, Abfangsignale, Marshalling.'],['Lizenzen, Medical, Fristen','Zeitleiste mit Gültigkeiten und Recency nach Part-FCL und Part-MED.'],['ICAO und Annexe','Chicago Convention, 19 Annexe, Freiheiten der Luft.']],
   germany:'Deutschland', icao:'ICAO A bis G', zones:'Zonen', data:'Daten', compare:'Vergleich', help:'Hilfe', close:'Panel schließen', fab:'Zonen und Daten',
   views:['Übersicht','Von vorn','Flughafen','TMZ + CTR','Alpen','Von oben'], viewsIcao:['Übersicht','Von vorn','Unten (E bis G)','Oben (A bis C)'],
   hintIcao:'Die sieben ICAO Klassen als Stapel, A oben, G unten (schematisch, nicht maßstäblich). Antippen zeigt die Regeln.', hintDe:'Antippen zeigt die Daten und fliegt die Kamera hin. Das Auge blendet die Zone aus.',
@@ -1292,11 +1304,11 @@ de: {
   k:{lower:'Untergrenze', upper:'Obergrenze', clr:'Freigabe', sep:'Staffelung', tx:'Transponder', vmc:'VMC', note:'Hinweis', radio:'Funk'},
 },
 en: {
-  lang:'English', title:'Air Law Explorer', start:'Home', mAir:'Airspace classes', mVmc:'VMC calculator', mFl:'Flight levels', mHold:'Holding', mAlt:'Altimetry', mRow:'Right of way', mSig:'Signals', mLic:'Licences', mIcao:'ICAO',
+  lang:'English', title:'ATPL Explorer', start:'Home', mAir:'Airspace classes', mVmc:'VMC calculator', mFl:'Flight levels', mHold:'Holding', mAlt:'Altimetry', mPof:'Airfoil and stall', mRow:'Right of way', mSig:'Signals', mLic:'Licences', mIcao:'ICAO',
   soonT:'Coming next', soonP:'This module is planned. Order: right of way, signals, licences and validity, ICAO structure.',
   homeEyebrow:'ATPL 010 Air Law', homeT:'Look it up, see it, understand it', homeP:'The dry parts of Air Law as interactive tools. Every module is built for the iPad and works offline. To practise the matching questions, go to the ATPL Progress Trainer.',
   module:'Module', ready:'available', planned:'planned', toTrainer:'Open ATPL Progress Trainer',
-  mod:[['Airspace classes A to G','ICAO classes and the German structure in 3D, comparison table with clearance, separation, radio, transponder and VMC.'],['VMC minima calculator','Set airspace, altitude and speed, read flight visibility and cloud clearance, with a sketch.'],['Flight levels and semicircular rule','Turn the heading, see the allowed flight levels, transition altitude and level, RVSM.'],['Holding explainer and calculator','ICAO entry, wind correction, outbound time, explained step by step with your values, flown in 3D, with a video mode for voice-over.'],['Altimeter and altitudes','QNH, QFE, 1013, temperature correction, true, indicated, pressure and density altitude, interactive, with a MUFL calculator and self test.'],['Right of way','Scenes from above: who gives way? With navigation lights at night.'],['Signals','Light signals, ground signals, interception signals, marshalling.'],['Licences, medical, validity','Timeline with validity periods and recency under Part-FCL and Part-MED.'],['ICAO and annexes','Chicago Convention, 19 annexes, freedoms of the air.']],
+  mod:[['Airspace classes A to G','ICAO classes and the German structure in 3D, comparison table with clearance, separation, radio, transponder and VMC.'],['VMC minima calculator','Set airspace, altitude and speed, read flight visibility and cloud clearance, with a sketch.'],['Flight levels and semicircular rule','Turn the heading, see the allowed flight levels, transition altitude and level, RVSM.'],['Holding explainer and calculator','ICAO entry, wind correction, outbound time, explained step by step with your values, flown in 3D, with a video mode for voice-over.'],['Altimeter and altitudes','QNH, QFE, 1013, temperature correction, true, indicated, pressure and density altitude, interactive, with a MUFL calculator and self test.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve and pressure distribution.'],['Right of way','Scenes from above: who gives way? With navigation lights at night.'],['Signals','Light signals, ground signals, interception signals, marshalling.'],['Licences, medical, validity','Timeline with validity periods and recency under Part-FCL and Part-MED.'],['ICAO and annexes','Chicago Convention, 19 annexes, freedoms of the air.']],
   germany:'Germany', icao:'ICAO A to G', zones:'Zones', data:'Data', compare:'Compare', help:'Help', close:'Close panel', fab:'Zones and data',
   views:['Overview','From the front','Airport','TMZ + CTR','Alps','From above'], viewsIcao:['Overview','From the front','Lower (E to G)','Upper (A to C)'],
   hintIcao:'The seven ICAO classes as a stack, A on top, G at the bottom (schematic, not to scale). Tap to see the rules.', hintDe:'Tap to show the data and fly the camera there. The eye hides a zone.',
@@ -1318,11 +1330,11 @@ en: {
   k:{lower:'Lower limit', upper:'Upper limit', clr:'Clearance', sep:'Separation', tx:'Transponder', vmc:'VMC', note:'Note', radio:'Radio'},
 },
 fr: {
-  lang:'Français', title:'Air Law Explorer', start:'Accueil', mAir:'Classes d’espace', mVmc:'Calculateur VMC', mFl:'Niveaux de vol', mHold:'Attente', mAlt:'Altimétrie', mRow:'Priorités', mSig:'Signaux', mLic:'Licences', mIcao:'OACI',
+  lang:'Français', title:'ATPL Explorer', start:'Accueil', mAir:'Classes d’espace', mVmc:'Calculateur VMC', mFl:'Niveaux de vol', mHold:'Attente', mAlt:'Altimétrie', mPof:'Profil et décrochage', mRow:'Priorités', mSig:'Signaux', mLic:'Licences', mIcao:'OACI',
   soonT:'À venir', soonP:'Ce module est prévu. Ordre : priorités, signaux, licences et validités, structure OACI.',
   homeEyebrow:'ATPL 010 Air Law', homeT:'Consulter, visualiser, comprendre', homeP:'Les parties arides du droit aérien sous forme d’outils interactifs. Chaque module est conçu pour l’iPad et fonctionne hors ligne. Pour s’entraîner sur les questions, direction l’ATPL Progress Trainer.',
   module:'Module', ready:'disponible', planned:'prévu', toTrainer:'Ouvrir l’ATPL Progress Trainer',
-  mod:[['Classes d’espace A à G','Classes OACI et structure allemande en 3D, tableau comparatif : clairance, séparation, radio, transpondeur et VMC.'],['Calculateur de minima VMC','Régler l’espace, l’altitude et la vitesse, lire la visibilité en vol et la distance aux nuages, avec schéma.'],['Niveaux de vol et règle semi-circulaire','Tourner le cap, voir les niveaux autorisés, altitude et niveau de transition, RVSM.'],['Attente : explications et calculateur','Entrée OACI, correction de vent, temps d’éloignement, expliqués pas à pas avec vos valeurs, volés en 3D, avec un mode vidéo pour commenter.'],['Altimètre et altitudes','QNH, QFE, 1013, correction de température, altitude vraie, indiquée, pression et densité en interactif, avec calculateur MUFL et auto-test.'],['Règles de priorité','Scènes vues de dessus : qui s’écarte ? Avec feux de navigation la nuit.'],['Signaux','Signaux lumineux, signaux au sol, interception, signaux de guidage au sol.'],['Licences, médical, validités','Frise avec validités et expérience récente selon Part-FCL et Part-MED.'],['OACI et annexes','Convention de Chicago, 19 annexes, libertés de l’air.']],
+  mod:[['Classes d’espace A à G','Classes OACI et structure allemande en 3D, tableau comparatif : clairance, séparation, radio, transpondeur et VMC.'],['Calculateur de minima VMC','Régler l’espace, l’altitude et la vitesse, lire la visibilité en vol et la distance aux nuages, avec schéma.'],['Niveaux de vol et règle semi-circulaire','Tourner le cap, voir les niveaux autorisés, altitude et niveau de transition, RVSM.'],['Attente : explications et calculateur','Entrée OACI, correction de vent, temps d’éloignement, expliqués pas à pas avec vos valeurs, volés en 3D, avec un mode vidéo pour commenter.'],['Altimètre et altitudes','QNH, QFE, 1013, correction de température, altitude vraie, indiquée, pression et densité en interactif, avec calculateur MUFL et auto-test.'],['Profil et écoulement','Principles of Flight : modifiez incidence, épaisseur et cambrure et observez quand et pourquoi un profil décroche. Avec courbe de portance et répartition de pression.'],['Règles de priorité','Scènes vues de dessus : qui s’écarte ? Avec feux de navigation la nuit.'],['Signaux','Signaux lumineux, signaux au sol, interception, signaux de guidage au sol.'],['Licences, médical, validités','Frise avec validités et expérience récente selon Part-FCL et Part-MED.'],['OACI et annexes','Convention de Chicago, 19 annexes, libertés de l’air.']],
   germany:'Allemagne', icao:'OACI A à G', zones:'Zones', data:'Données', compare:'Comparer', help:'Aide', close:'Fermer le panneau', fab:'Zones et données',
   views:['Vue d’ensemble','De face','Aéroport','TMZ + CTR','Alpes','Vue de dessus'], viewsIcao:['Vue d’ensemble','De face','Bas (E à G)','Haut (A à C)'],
   hintIcao:'Les sept classes OACI empilées, A en haut, G en bas (schéma, pas à l’échelle). Toucher pour voir les règles.', hintDe:'Toucher affiche les données et déplace la caméra. L’œil masque la zone.',
@@ -1483,20 +1495,20 @@ const sel = $('#lang');
 for (const [k, v] of Object.entries(I18N)) { const o = el('option', '', v.lang); o.value = k; o.selected = k === LANG; sel.append(o); }
 sel.onchange = () => { LANG = sel.value; try { localStorage.setItem('airlaw-lang', LANG); } catch (e) {} document.documentElement.lang = LANG; renderAll(); };
 let view = 'home';
-const NAV = [['home','start'],['air','mAir'],['vmc','mVmc'],['fl','mFl'],['hold','mHold'],['alt','mAlt'],['soon','mRow'],['soon','mSig'],['soon','mLic'],['soon','mIcao']];
+const NAV = [['home','start'],['air','mAir'],['vmc','mVmc'],['fl','mFl'],['hold','mHold'],['alt','mAlt'],['pof','mPof'],['soon','mRow'],['soon','mSig'],['soon','mLic'],['soon','mIcao']];
 function renderNav() {
   const n = $('#nav'); n.innerHTML = '';
-  NAV.forEach(([v, k], i) => { const b = el('button', 'chip' + (v === 'soon' ? ' soon' : ''), T(k)); b.dataset.v = v; b.setAttribute('aria-pressed', v === view && (v !== 'soon' || i === 6)); b.onclick = () => go(v); n.append(b); });
+  NAV.forEach(([v, k], i) => { const b = el('button', 'chip' + (v === 'soon' ? ' soon' : ''), T(k)); b.dataset.v = v; b.setAttribute('aria-pressed', v === view && (v !== 'soon' || i === 7)); b.onclick = () => go(v); n.append(b); });
 }
 function go(v) { view = v; location.hash = v; for (const b of $('#nav').children) b.setAttribute('aria-pressed', b.dataset.v === v && v !== 'soon'); for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== 'v-' + v; if (v === 'air') { initScene(); resize(); } if (v === 'hold') h3dMount(); }
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['home','air','vmc','fl','hold','alt','soon'].includes(v) && v !== view) go(v); });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['home','air','vmc','fl','hold','alt','pof','soon'].includes(v) && v !== view) go(v); });
 
 function renderHome() {
   const h = $('#home'); h.innerHTML = '';
   h.append(el('div', 'eyebrow', T('homeEyebrow')), el('h2', '', T('homeT')), el('p', 'muted', T('homeP')));
   const g = el('div', 'grid');
   T('mod').forEach(([title, desc], i) => {
-    const v = NAV[i+1][0], ready = i < 5;
+    const v = NAV[i+1][0], ready = i < 6;
     const c = el('button', 'card link'); c.append(el('span', 'num', T('module') + ' ' + (i+1)), el('h3', '', title), el('span', 'muted', desc), el('span', 'tag', ready ? T('ready') : T('planned')));
     c.onclick = () => go(v); if (!ready) c.style.opacity = .6; g.append(c);
   });
@@ -1505,7 +1517,7 @@ function renderHome() {
   const so = $('#soon'); so.innerHTML = ''; so.append(el('h2', '', T('soonT')), el('p', 'muted', T('soonP')));
 }
 function renderAll() {
-  renderNav(); renderHome(); renderVmc(); renderFl(); renderHold(); renderAlt();
+  renderNav(); renderHome(); renderVmc(); renderFl(); renderHold(); renderAlt(); renderPof();
   const m = $('#mode'); m.children[0].textContent = T('germany'); m.children[1].textContent = T('icao');
   $('#tab-list').textContent = T('zones'); $('#tab-info').textContent = T('data'); $('#tab-cmp').textContent = T('compare'); $('#tab-help').textContent = T('help'); $('#fab').textContent = T('fab'); $('#btn-close').setAttribute('aria-label', T('close'));
   renderViews(); if (sceneReady) renderBody();
@@ -2976,6 +2988,337 @@ function renderAltQuiz() {
   box.append(el('div', 'hint', `${AT('score')}: ${AS.score[0]} / ${AS.score[1]}`));
 }
 
+/* ---------- Modul 6: Profil und Strömung (Principles of Flight) ---------- */
+const POF_T = {
+de: { title:'Profil und Strömung', intro:'Stell Anstellwinkel, Dicke und Wölbung ein und sieh zu, wie die Strömung anliegt, ablöst und der Auftrieb zusammenbricht.',
+  aoa:'Anstellwinkel α', thick:'Profildicke', camber:'Wölbung', preset:'Profil wählen …', view:'Farbe', vSpeed:'Geschwindigkeit', vPress:'Druck', pause:'Pause', play:'Weiter', sweep:'α durchfahren',
+  p1:'Trainer, mittel dick (NACA 2412)', p2:'Dick und gutmütig (NACA 2418)', p3:'Dünn, Schnellflug (NACA 1408)', p4:'Sehr dünn, symmetrisch (NACA 0006)', p5:'Stark gewölbt, Langsamflug (NACA 6412)', p6:'Symmetrisch, Kunstflug (NACA 0012)',
+  cl:'Auftriebsbeiwert CL', cd:'Widerstandsbeiwert CD', ld:'Gleitzahl L/D', sep:'Ablösepunkt', sepNone:'keine', sepAt:'{x} % Sehne', cpm:'Sogspitze Cp min', a0:'Nullauftriebswinkel', clmax:'CL max', vs:'Stallspeed vs. NACA 2412',
+  stA:'Strömung liegt an', stB:'Ablösung beginnt an der Hinterkante', stC:'Kurz vor dem Stall', stD:'Überzogen (Stall)', stN:'Negativer Anstellwinkel',
+  lift:'Auftrieb', drag:'Widerstand ×5', wind:'Anströmung', sepL:'Ablösung',
+  polar:'Auftriebskurve CL über α', polarPot:'ohne Ablösung (Theorie)', cpT:'Druckverteilung (−Cp nach oben)', up:'Oberseite', lo:'Unterseite', xc:'x / Sehne',
+  why:'Was passiert hier?',
+  wA:'Die Luft folgt der Kontur. Über der Oberseite wird sie schneller, der Druck fällt (Sog), unten wird sie langsamer. Der Auftrieb wächst fast linear mit dem Anstellwinkel, etwa 0,1 pro Grad.',
+  wB:'Hinter der Sogspitze muss die Luft gegen steigenden Druck anlaufen. Die Grenzschicht verliert Energie und löst bei {x} % der Sehne ab. Dahinter liegt ein turbulentes Totwassergebiet, die Auftriebskurve wird flacher, der Widerstand steigt.',
+  wC:'Die Ablösung wandert schnell nach vorn. Der Auftrieb erreicht sein Maximum (CL max {clmax} bei etwa {as}°). Mehr Anstellwinkel bringt jetzt nichts mehr.',
+  wD:'Die Strömung ist über fast die ganze Oberseite abgelöst. Statt Sog herrscht dort ein verwirbeltes Totwasser, der Auftrieb bricht ein und der Widerstand vervielfacht sich. Raus kommst du nur mit weniger Anstellwinkel.',
+  wN:'Bei negativem Anstellwinkel liegt die Sogseite unten. Ein gewölbtes Profil trägt trotzdem noch bis zum Nullauftriebswinkel von {a0}°.',
+  tThin:'Dünnes Profil mit kleinem Nasenradius: Die Luft muss um eine scharfe Nase, das erzeugt eine sehr hohe und schmale Sogspitze direkt an der Vorderkante. Dahinter steigt der Druck extrem steil an, die Grenzschicht reißt schon bei kleinem Anstellwinkel direkt an der Nase ab (Vorderkantenstall). Der Stall kommt früh, plötzlich und ohne viel Vorwarnung, CL max ist niedrig, die Stallspeed hoch. Dafür ist der Widerstand im Schnellflug klein.',
+  tMid:'Mittlere Dicke: Die Sogspitze ist runder verteilt. Die Ablösung beginnt an der Hinterkante und wandert mit dem Anstellwinkel nach vorn. Der Stall kündigt sich an (Schütteln) und kommt bei rund 15°.',
+  tThick:'Dickes Profil mit großem Nasenradius: Die Luft wird sanft umgelenkt, die Sogspitze ist flach und breit. Die Ablösung kriecht langsam von der Hinterkante nach vorn (Hinterkantenstall). Der Stall ist weich und gutmütig, kostet aber Widerstand im Reiseflug.',
+  tCam:'Wölbung {m} %: Das Profil trägt schon bei 0° (Nullauftriebswinkel {a0}°) und erreicht ein höheres CL max, also eine niedrigere Stallspeed. Der kritische Anstellwinkel wird dabei etwas kleiner.',
+  tSym:'Symmetrisch: Bei 0° kein Auftrieb, gleiches Verhalten im Rücken und Normalflug.',
+  model:'Vereinfachtes Lernmodell, kein echtes CFD: Die anliegende Strömung wird mit einem Panelverfahren (Potentialströmung) für das eingestellte Profil gerechnet, Ablösung und Auftriebsverlust mit dem Kirchhoff Modell und typischen Messwerten für NACA Profile. Die Wirbel im Totwasser sind eine Veranschaulichung.',
+  memo:'Merksätze', mem:[
+    'The wing always stalls at the same critical angle of attack, not at a fixed speed.',
+    'Thin wing, sharp nose: leading edge stall, early and abrupt. Thick wing, round nose: trailing edge stall, late and gentle.',
+    'Camber up: more CL max, lower stall speed, zero lift angle more negative, critical angle slightly lower.',
+    'Lift = CL × ½ ρ V² × S. Half the speed needs four times the CL.',
+    'Stall speed is proportional to 1 / √CL max and to √(load factor).',
+    'Separation starts where the boundary layer runs out of energy against rising pressure (adverse pressure gradient).',
+    'Recovery: reduce the angle of attack first. Power and roll come second.'
+  ] },
+en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness and camber and watch the flow stay attached, separate and the lift collapse.',
+  aoa:'Angle of attack α', thick:'Thickness', camber:'Camber', preset:'Choose airfoil …', view:'Colour', vSpeed:'Speed', vPress:'Pressure', pause:'Pause', play:'Resume', sweep:'Sweep α',
+  p1:'Trainer, medium (NACA 2412)', p2:'Thick and docile (NACA 2418)', p3:'Thin, high speed (NACA 1408)', p4:'Very thin, symmetric (NACA 0006)', p5:'High camber, low speed (NACA 6412)', p6:'Symmetric, aerobatic (NACA 0012)',
+  cl:'Lift coefficient CL', cd:'Drag coefficient CD', ld:'Lift to drag L/D', sep:'Separation point', sepNone:'none', sepAt:'{x} % chord', cpm:'Suction peak Cp min', a0:'Zero lift angle', clmax:'CL max', vs:'Stall speed vs NACA 2412',
+  stA:'Flow attached', stB:'Separation starts at the trailing edge', stC:'Close to the stall', stD:'Stalled', stN:'Negative angle of attack',
+  lift:'Lift', drag:'Drag ×5', wind:'Relative airflow', sepL:'Separation',
+  polar:'Lift curve CL versus α', polarPot:'without separation (theory)', cpT:'Pressure distribution (−Cp upwards)', up:'Upper surface', lo:'Lower surface', xc:'x / chord',
+  why:'What is happening?',
+  wA:'The air follows the contour. It speeds up over the upper surface and the pressure drops (suction), below it slows down. Lift grows almost linearly with angle of attack, about 0.1 per degree.',
+  wB:'Behind the suction peak the air has to flow against rising pressure. The boundary layer loses energy and separates at {x} % chord. Behind it lies a turbulent dead air region, the lift curve flattens and drag rises.',
+  wC:'The separation moves forward quickly. Lift reaches its maximum (CL max {clmax} at about {as}°). More angle of attack no longer helps.',
+  wD:'The flow has separated over almost the whole upper surface. Instead of suction there is a turbulent wake, lift collapses and drag multiplies. The only way out is to reduce the angle of attack.',
+  wN:'At negative angle of attack the suction side is below. A cambered airfoil still produces lift down to its zero lift angle of {a0}°.',
+  tThin:'Thin airfoil with a small nose radius: the air has to turn around a sharp nose, which creates a very high and narrow suction peak right at the leading edge. Behind it the pressure rises extremely steeply and the boundary layer breaks away at the nose at a small angle of attack (leading edge stall). The stall comes early, abruptly and with little warning, CL max is low and the stall speed high. In return drag at high speed is small.',
+  tMid:'Medium thickness: the suction peak is more rounded. Separation starts at the trailing edge and moves forward with angle of attack. The stall announces itself (buffet) and arrives at around 15°.',
+  tThick:'Thick airfoil with a large nose radius: the air is turned gently, the suction peak is flat and wide. Separation creeps slowly forward from the trailing edge (trailing edge stall). The stall is soft and docile, at the price of more cruise drag.',
+  tCam:'Camber {m} %: the airfoil already lifts at 0° (zero lift angle {a0}°) and reaches a higher CL max, so a lower stall speed. The critical angle becomes slightly smaller.',
+  tSym:'Symmetric: no lift at 0°, same behaviour inverted and upright.',
+  model:'Simplified learning model, not real CFD: attached flow is computed with a panel method (potential flow) for the selected airfoil, separation and loss of lift with the Kirchhoff model and typical measured values for NACA airfoils. The eddies in the wake are an illustration.',
+  memo:'Memory hooks', mem:null },
+fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseur et la cambrure et observez l’écoulement rester attaché, décoller, puis la portance s’effondrer.',
+  aoa:'Incidence α', thick:'Épaisseur', camber:'Cambrure', preset:'Choisir un profil …', view:'Couleur', vSpeed:'Vitesse', vPress:'Pression', pause:'Pause', play:'Reprendre', sweep:'Balayer α',
+  p1:'École, moyen (NACA 2412)', p2:'Épais et docile (NACA 2418)', p3:'Mince, grande vitesse (NACA 1408)', p4:'Très mince, symétrique (NACA 0006)', p5:'Très cambré, basse vitesse (NACA 6412)', p6:'Symétrique, voltige (NACA 0012)',
+  cl:'Coefficient de portance CL', cd:'Coefficient de traînée CD', ld:'Finesse L/D', sep:'Point de décollement', sepNone:'aucun', sepAt:'{x} % de la corde', cpm:'Pic de dépression Cp min', a0:'Incidence de portance nulle', clmax:'CL max', vs:'Décrochage vs NACA 2412',
+  stA:'Écoulement attaché', stB:'Le décollement commence au bord de fuite', stC:'Proche du décrochage', stD:'Décroché', stN:'Incidence négative',
+  lift:'Portance', drag:'Traînée ×5', wind:'Vent relatif', sepL:'Décollement',
+  polar:'Courbe de portance CL en fonction de α', polarPot:'sans décollement (théorie)', cpT:'Répartition de pression (−Cp vers le haut)', up:'Extrados', lo:'Intrados', xc:'x / corde',
+  why:'Que se passe-t-il ?',
+  wA:'L’air suit le contour. Il accélère sur l’extrados et la pression baisse (dépression), il ralentit sous l’intrados. La portance croît presque linéairement avec l’incidence, environ 0,1 par degré.',
+  wB:'Derrière le pic de dépression, l’air doit remonter une pression croissante. La couche limite perd son énergie et décolle à {x} % de la corde. Derrière, une zone turbulente d’eau morte, la courbe de portance s’aplatit et la traînée augmente.',
+  wC:'Le décollement avance rapidement. La portance atteint son maximum (CL max {clmax} vers {as}°). Plus d’incidence n’apporte plus rien.',
+  wD:'L’écoulement est décollé sur presque tout l’extrados. À la place de la dépression, un sillage tourbillonnaire, la portance s’effondre et la traînée se multiplie. Seule issue : réduire l’incidence.',
+  wN:'À incidence négative, la dépression est dessous. Un profil cambré porte encore jusqu’à son incidence de portance nulle de {a0}°.',
+  tThin:'Profil mince à petit rayon de bord d’attaque : l’air doit contourner un nez pointu, ce qui crée un pic de dépression très haut et étroit au bord d’attaque. Derrière, la pression remonte très brutalement et la couche limite décolle au nez dès une faible incidence (décrochage de bord d’attaque). Le décrochage arrive tôt, brutalement et sans prévenir, le CL max est faible et la vitesse de décrochage élevée. En échange, la traînée à grande vitesse est faible.',
+  tMid:'Épaisseur moyenne : le pic de dépression est plus arrondi. Le décollement commence au bord de fuite et avance avec l’incidence. Le décrochage s’annonce (buffeting) et arrive vers 15°.',
+  tThick:'Profil épais à grand rayon de bord d’attaque : l’air est dévié en douceur, le pic de dépression est plat et large. Le décollement progresse lentement depuis le bord de fuite (décrochage de bord de fuite). Le décrochage est doux et docile, au prix de plus de traînée en croisière.',
+  tCam:'Cambrure {m} % : le profil porte déjà à 0° (incidence de portance nulle {a0}°) et atteint un CL max plus élevé, donc une vitesse de décrochage plus basse. L’incidence critique diminue un peu.',
+  tSym:'Symétrique : pas de portance à 0°, même comportement sur le dos.',
+  model:'Modèle pédagogique simplifié, pas une vraie CFD : l’écoulement attaché est calculé par une méthode des panneaux (écoulement potentiel) pour le profil choisi, le décollement et la perte de portance par le modèle de Kirchhoff et des valeurs mesurées typiques des profils NACA. Les tourbillons du sillage sont une illustration.',
+  memo:'Aide-mémoire', mem:null }
+};
+POF_T.en.mem = POF_T.de.mem; POF_T.fr.mem = POF_T.de.mem;
+const PT = k => POF_T[LANG][k] ?? POF_T.de[k];
+const pofEl = $('#pof');
+const PS = {a: 4, t: 12, m: 2, view: 'speed', run: true, sweep: 0};
+const POF_PRE = {p1: [12, 2], p2: [18, 2], p3: [8, 1], p4: [6, 0], p5: [12, 6], p6: [12, 0]};
+const D2R = Math.PI / 180;
+/* --- Geometrie: NACA 4 stellig, geschlossene Hinterkante. Reihenfolge: Hinterkante, Unterseite, Nase, Oberseite, Hinterkante --- */
+function nacaPts(tp, mp, n = 36) {
+  const t = tp / 100, m = mp / 100, p = 0.4, up = [], lo = [];
+  for (let i = 0; i <= n; i++) {
+    const x = 0.5 * (1 - Math.cos(Math.PI * i / n));
+    const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x);
+    let yc = 0, dy = 0;
+    if (m > 0) { if (x < p) { yc = m / (p * p) * (2 * p * x - x * x); dy = 2 * m / (p * p) * (p - x); } else { yc = m / ((1 - p) * (1 - p)) * (1 - 2 * p + 2 * p * x - x * x); dy = 2 * m / ((1 - p) * (1 - p)) * (p - x); } }
+    const th = Math.atan(dy);
+    up.push([x - yt * Math.sin(th), yc + yt * Math.cos(th)]); lo.push([x + yt * Math.sin(th), yc - yt * Math.cos(th)]);
+  }
+  const pts = []; for (let i = n; i >= 0; i--) pts.push(lo[i]); for (let i = 1; i <= n; i++) pts.push(up[i]);
+  pts[0] = [1, 0]; pts[pts.length - 1] = [1, 0];
+  return {pts, up, lo};
+}
+/* --- Panelverfahren (Hess und Smith): Quellen je Panel plus eine gemeinsame Wirbelstärke --- */
+function panelInfl(px, py, P) { // Geschwindigkeit einer Einheitsquelle auf Panel P am Punkt, global
+  const dx = px - P.ax, dy = py - P.ay, xl = dx * P.tx + dy * P.ty, yl = dx * P.nx + dy * P.ny;
+  const r1 = xl * xl + yl * yl, r2 = (xl - P.L) * (xl - P.L) + yl * yl;
+  const u = Math.log((r1 + 1e-12) / (r2 + 1e-12)) / (4 * Math.PI), v = (Math.atan2(yl, xl - P.L) - Math.atan2(yl, xl)) / (2 * Math.PI);
+  return [u, v];
+}
+function solvePanels(pts) {
+  const N = pts.length - 1, P = [];
+  for (let i = 0; i < N; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], L = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / L, ty = (by - ay) / L; P.push({ax, ay, L, tx, ty, nx: -ty, ny: tx, cx: (ax + bx) / 2, cy: (ay + by) / 2}); }
+  // Einflussmatrizen (normal und tangential) für Quellen, Wirbel = Quellfeld um 90° gedreht
+  const An = [], At = [], Bn = new Float64Array(N), Bt = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const rn = new Float64Array(N), rt = new Float64Array(N); let bn = 0, bt = 0;
+    for (let j = 0; j < N; j++) {
+      let u, v; if (i === j) { u = 0; v = 0.5; } else [u, v] = panelInfl(P[i].cx, P[i].cy, P[j]);
+      const gx = u * P[j].tx + v * P[j].nx, gy = u * P[j].ty + v * P[j].ny;          // Quelle
+      const wx = -v * P[j].tx + u * P[j].nx, wy = -v * P[j].ty + u * P[j].ny;        // Wirbel
+      rn[j] = gx * P[i].nx + gy * P[i].ny; rt[j] = gx * P[i].tx + gy * P[i].ty;
+      bn += wx * P[i].nx + wy * P[i].ny; bt += wx * P[i].tx + wy * P[i].ty;
+    }
+    An.push(rn); At.push(rt); Bn[i] = bn; Bt[i] = bt;
+  }
+  // Drei rechte Seiten: Anströmung x, Anströmung y, Einheitswirbel
+  const M = An.map((r, i) => { const row = new Float64Array(N + 3); row.set(r); row[N] = -P[i].nx; row[N + 1] = -P[i].ny; row[N + 2] = -Bn[i]; return row; });
+  for (let c = 0; c < N; c++) {
+    let piv = c; for (let r = c + 1; r < N; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+    [M[c], M[piv]] = [M[piv], M[c]]; const d = M[c][c];
+    for (let r = c + 1; r < N; r++) { const f = M[r][c] / d; if (f) for (let k = c; k < N + 3; k++) M[r][k] -= f * M[c][k]; }
+  }
+  const S = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+  for (let k = 0; k < 3; k++) for (let r = N - 1; r >= 0; r--) { let s = M[r][N + k]; for (let c = r + 1; c < N; c++) s -= M[r][c] * S[k][c]; S[k][r] = s / M[r][r]; }
+  // Tangentialgeschwindigkeit an den Panelmitten je Basislösung
+  const Vt = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+  for (let i = 0; i < N; i++) { let a = P[i].tx, b = P[i].ty, c = Bt[i]; for (let j = 0; j < N; j++) { a += At[i][j] * S[0][j]; b += At[i][j] * S[1][j]; c += At[i][j] * S[2][j]; } Vt[0][i] = a; Vt[1][i] = b; Vt[2][i] = c; }
+  const K = [Vt[0][0] + Vt[0][N - 1], Vt[1][0] + Vt[1][N - 1], Vt[2][0] + Vt[2][N - 1]];
+  return {P, N, S, Vt, K};
+}
+/* --- Feld auf einem Gitter im Profilsystem (einmal je Profil) --- */
+const BG = {x0: -1.1, y0: -1.35, h: 0.025, nx: 158, ny: 126};
+function bodyField(sol, pts) {
+  const {P, N, S} = sol, n = BG.nx * BG.ny, F = [0, 1, 2, 3, 4, 5].map(() => new Float32Array(n));
+  for (let j = 0; j < BG.ny; j++) for (let i = 0; i < BG.nx; i++) {
+    const x = BG.x0 + i * BG.h, y = BG.y0 + j * BG.h; let a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
+    if (pts && x > -0.01 && x < 1.01 && Math.abs(y) < 0.3 && inPoly(x, y, pts)) continue; // im Profil: Geschwindigkeit null
+    for (let k = 0; k < N; k++) { const [u, v] = panelInfl(x, y, P[k]), p = P[k]; const gx = u * p.tx + v * p.nx, gy = u * p.ty + v * p.ny; a += S[0][k] * gx; b += S[0][k] * gy; c += S[1][k] * gx; d += S[1][k] * gy; e += S[2][k] * gx - v * p.tx + u * p.nx; f += S[2][k] * gy - v * p.ty + u * p.ny; }
+    const q = j * BG.nx + i; F[0][q] = a; F[1][q] = b; F[2][q] = c; F[3][q] = d; F[4][q] = e; F[5][q] = f;
+  }
+  return F;
+}
+function inPoly(x, y, pts) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+/* --- Aerodynamik Modell: Panel Auftrieb mal Kirchhoff Ablösefunktion --- */
+function pofParams(t, m) {
+  const tab = [[6, 9], [9, 12.3], [12, 15], [15, 16], [18, 16.2], [21, 15.5]]; let as = 15;
+  for (let i = 0; i < tab.length - 1; i++) if (t >= tab[i][0] && t <= tab[i + 1][0]) as = tab[i][1] + (tab[i + 1][1] - tab[i][1]) * (t - tab[i][0]) / (tab[i + 1][0] - tab[i][0]);
+  const a1 = as + 0.6 * m;                                   // Knickwinkel, gezählt ab Nullauftrieb
+  return {a1, s1: Math.min(4, Math.max(0.6, 0.6 + (t - 6) * 0.24)), s2: Math.min(5, Math.max(0.45, 0.45 + (t - 6) * 0.3)), a1n: as - 0.4 * m};
+}
+function sepF(ae, a1, s1, s2) { return ae <= a1 ? 1 - 0.3 * Math.exp((ae - a1) / s1) : 0.03 + 0.67 * Math.exp((a1 - ae) / s2); }
+function pofAero(M, alpha) {
+  const ca = Math.cos(alpha * D2R), sa = Math.sin(alpha * D2R), {sol, par} = M, {P, N, Vt, K} = sol;
+  const gK = -(ca * K[0] + sa * K[1]) / K[2];
+  const clOf = g => { let cl = 0; for (let i = 0; i < N; i++) { const v = ca * Vt[0][i] + sa * Vt[1][i] + g * Vt[2][i]; cl -= (1 - v * v) * (-sa * P[i].nx + ca * P[i].ny) * P[i].L; } return cl; };
+  const visc = 0.95 - Math.max(0, M.t - 12) * 0.006, clPot = clOf(gK) * visc, ae = alpha - M.a0;
+  const f = ae >= 0 ? sepF(ae, par.a1, par.s1, par.s2) : sepF(-ae, par.a1n, par.s1, par.s2);
+  const k = Math.pow((1 + Math.sqrt(f)) / 2, 2), cl = clPot * k, g = gK * k * visc;
+  const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f);
+  // Druckverteilung: anliegende Lösung beim wirksamen Anstellwinkel (gleicher Auftrieb), hinter dem Ablösepunkt Druckplateau
+  const aEff = (M.a0 + ae * k) * D2R, ce = Math.cos(aEff), se = Math.sin(aEff), gE = -(ce * K[0] + se * K[1]) / K[2], cp = new Float64Array(N), xs = Math.max(0.015, f), half = N / 2; let cpm = 0, plat = null;
+  const sideUp = ae >= 0, idx = []; for (let i = 0; i < N; i++) { const v = ce * Vt[0][i] + se * Vt[1][i] + gE * Vt[2][i]; cp[i] = 1 - v * v; }
+  if (f < 0.985) { // Panels der Sogseite von der Nase zur Hinterkante durchgehen
+    for (let s = 0; s < half; s++) { const i = sideUp ? half + s : half - 1 - s; if (P[i].cx >= xs) { if (plat === null) plat = Math.min(-0.25, cp[i] * 0.85); cp[i] = plat; } }
+    const tePlat = plat === null ? 0 : plat * 0.6; for (let s = 0; s < 4; s++) { const i = sideUp ? s : N - 1 - s; cp[i] = cp[i] + (tePlat - cp[i]) * (1 - s / 4) * (1 - f); }
+  }
+  for (let i = 0; i < N; i++) if (cp[i] < cpm) cpm = cp[i];
+  return {cl, clPot, cd, f, g, cp, cpm, ae, upper: ae >= 0};
+}
+function pofModel(t, m) {
+  const geo = nacaPts(t, m), sol = solvePanels(geo.pts), M = {t, m, geo, sol, par: pofParams(t, m), a0: 0};
+  // Nullauftriebswinkel aus der Kutta Lösung
+  let lo = -12, hi = 6; const clK = a => { const ca = Math.cos(a * D2R), sa = Math.sin(a * D2R); return -(ca * sol.K[0] + sa * sol.K[1]) / sol.K[2]; };
+  const s0 = Math.sign(clK(lo)); for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (Math.sign(clK(mid)) === s0) lo = mid; else hi = mid; } M.a0 = (lo + hi) / 2;
+  M.curve = []; let best = {cl: -9, a: 0}, done = false; for (let a = -8; a <= 25.01; a += 0.25) { const r = pofAero(M, a); M.curve.push([a, r.cl, r.clPot]); if (!done && r.cl > best.cl) best = {cl: r.cl, a}; else if (a > 2 && r.cl < best.cl - 0.03) done = true; } M.clmax = best.cl; M.as = best.a;
+  return M;
+}
+/* --- Darstellung: Strömungsbild im Windsystem --- */
+const VW = {x0: -0.75, x1: 2.25, y0: -0.85, y1: 0.85, nx: 150, ny: 85, W: 960, H: 544};
+const PF = {M: null, F: null, ref: null, aero: null, ux: null, uy: null, wk: null, solid: null, eddies: [], parts: [], t: 0, shed: 0, flip: 1, els: {}, raf: 0, dirty: true, deb: 0, S: [0, 0], E: [0, 0], poly: []};
+const toDisp = (bx, by, ca, sa) => [0.25 + (bx - 0.25) * ca + by * sa, -(bx - 0.25) * sa + by * ca];
+function pofRebuild() { PF.M = pofModel(PS.t, PS.m); PF.F = bodyField(PF.M.sol, PF.M.geo.pts); if (!PF.ref) PF.ref = pofModel(12, 2).clmax; PF.dirty = true; }
+function pofField() {
+  const M = PF.M, a = PS.a, ca = Math.cos(a * D2R), sa = Math.sin(a * D2R), A = pofAero(M, a), F = PF.F, n = VW.nx * VW.ny; PF.aero = A;
+  if (!PF.ux) { PF.ux = new Float32Array(n); PF.uy = new Float32Array(n); PF.wk = new Float32Array(n); PF.solid = new Uint8Array(n); }
+  const pts = M.geo.pts, surf = A.upper ? M.geo.up : M.geo.lo, xs = Math.max(0.015, Math.min(1, A.f));
+  let k = 0; while (k < surf.length - 2 && surf[k + 1][0] < xs) k++; const u = (xs - surf[k][0]) / Math.max(1e-6, surf[k + 1][0] - surf[k][0]);
+  PF.S = toDisp(surf[k][0] + u * (surf[k + 1][0] - surf[k][0]), surf[k][1] + u * (surf[k + 1][1] - surf[k][1]), ca, sa); PF.E = toDisp(1, 0, ca, sa);
+  PF.poly = pts.map(p => toDisp(p[0], p[1], ca, sa));
+  const S = PF.S, E = PF.E, sg = A.upper ? 1 : -1, sepOn = A.f < 0.985, hx = (VW.x1 - VW.x0) / VW.nx, hy = (VW.y1 - VW.y0) / VW.ny, sm = (v, e) => Math.max(0, Math.min(1, v / e));
+  const str = Math.min(1, (1 - A.f) * 1.6 + 0.25);
+  for (let j = 0; j < VW.ny; j++) for (let i = 0; i < VW.nx; i++) {
+    const xd = VW.x0 + (i + 0.5) * hx, yd = VW.y0 + (j + 0.5) * hy, dx = xd - 0.25, xb = 0.25 + dx * ca - yd * sa, yb = dx * sa + yd * ca, q = j * VW.nx + i;
+    const gx = Math.min(BG.nx - 1.001, Math.max(0, (xb - BG.x0) / BG.h)), gy = Math.min(BG.ny - 1.001, Math.max(0, (yb - BG.y0) / BG.h)), i0 = gx | 0, j0 = gy | 0, fx = gx - i0, fy = gy - j0, o = j0 * BG.nx + i0;
+    const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy, s = c => F[c][o] * w00 + F[c][o + 1] * w10 + F[c][o + BG.nx] * w01 + F[c][o + BG.nx + 1] * w11;
+    const ub = ca * s(0) + sa * s(2) + A.g * s(4), vb = ca * s(1) + sa * s(3) + A.g * s(5);
+    let ux = ub * ca + vb * sa, uy = -ub * sa + vb * ca, w = 0;
+    PF.solid[q] = xb > -0.02 && xb < 1.02 && Math.abs(yb) < 0.3 && inPoly(xb, yb, pts) ? 1 : 0;
+    if (sepOn && xd > S[0]) {
+      const top = S[1] + sg * (0.05 * Math.sqrt(xd - S[0]) * (1 - A.f) * 3 + 0.03 * Math.sin((xd - S[0]) * 4.2) * (1 - A.f)), botRaw = xd < E[0] ? S[1] + (E[1] - S[1]) * (xd - S[0]) / Math.max(1e-6, E[0] - S[0]) : E[1] - sg * 0.02 * (xd - E[0]);
+      const dTop = sg * (top - yd), dBot = sg * (yd - botRaw);
+      if (dTop > 0 && dBot > 0) { w = sm(dTop, 0.05) * sm(dBot, 0.04) * sm(xd - S[0], 0.06) * str * Math.max(0.35, 1 - Math.max(0, xd - E[0]) / 1.6); const tE = sm(xd - (E[0] - 0.3), 0.45), wu = -0.12 + 0.42 * tE * tE * (3 - 2 * tE) + 0.5 * sm(xd - E[0], 1.6); ux = ux * (1 - w) + wu * w; uy = uy * (1 - w); }
+    }
+    PF.ux[q] = ux; PF.uy[q] = uy; PF.wk[q] = w;
+  }
+  PF.dirty = false; pofReadouts();
+}
+function pofVel(x, y) {
+  const gx = (x - VW.x0) / (VW.x1 - VW.x0) * VW.nx - 0.5, gy = (y - VW.y0) / (VW.y1 - VW.y0) * VW.ny - 0.5;
+  const i0 = Math.max(0, Math.min(VW.nx - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(VW.ny - 2, Math.floor(gy))), fx = Math.max(0, Math.min(1, gx - i0)), fy = Math.max(0, Math.min(1, gy - j0)), o = j0 * VW.nx + i0;
+  const b = A => A[o] * (1 - fx) * (1 - fy) + A[o + 1] * fx * (1 - fy) + A[o + VW.nx] * (1 - fx) * fy + A[o + VW.nx + 1] * fx * fy;
+  let ux = b(PF.ux), uy = b(PF.uy); const w = b(PF.wk);
+  if (w > 0.01) for (const e of PF.eddies) { const dx = x - e.x, dy = y - e.y, r2 = dx * dx + dy * dy + 1e-5, k = e.g / (2 * Math.PI * r2) * (1 - Math.exp(-r2 / (e.rc * e.rc))) * Math.min(1, w * 2); ux -= dy * k; uy += dx * k; }
+  return [ux, uy, w];
+}
+const pofColor = (() => { const st = [[0, [28, 38, 110]], [0.2, [36, 110, 200]], [0.4, [60, 185, 190]], [0.55, [120, 200, 120]], [0.7, [235, 215, 85]], [0.85, [240, 140, 50]], [1, [200, 45, 40]]], lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) { const v = i / 255; let k = 0; while (k < st.length - 2 && v > st[k + 1][0]) k++; const u = (v - st[k][0]) / (st[k + 1][0] - st[k][0]); for (let c = 0; c < 3; c++) lut[i * 3 + c] = st[k][1][c] + (st[k + 1][1][c] - st[k][1][c]) * u; } return lut; })();
+function pofFrame() {
+  PF.raf = requestAnimationFrame(pofFrame);
+  const cv = PF.els.heat; if (!cv || !cv.offsetParent) return;
+  if (PS.sweep) { PS.a += PS.sweep * 0.06; if (PS.a >= 24) { PS.a = 24; PS.sweep = -1; } if (PS.a <= -4) { PS.a = -4; PS.sweep = 1; } PF.dirty = true; pofSyncInputs(); }
+  if (PF.dirty) pofField();
+  const A = PF.aero, dt = PS.run ? 0.011 : 0, S = PF.S, E = PF.E, sg = A.upper ? 1 : -1;
+  // Wirbel im Totwasser
+  if (PS.run) {
+    PF.t += dt; const h = Math.abs(S[1] - E[1]) + 0.04;
+    if (A.f < 0.93 && PF.t > PF.shed) { PF.shed = PF.t + 0.16 + Math.random() * 0.1; PF.flip = -PF.flip; const fromS = PF.flip > 0; PF.eddies.push({x: (fromS ? S[0] : E[0]) + 0.04, y: (fromS ? S[1] - sg * 0.03 : E[1] + sg * 0.03), g: (fromS ? -1 : 1) * sg * (0.1 + 0.5 * h) * (0.7 + Math.random() * 0.6), rc: 0.04, vy: (Math.random() - 0.5) * 0.06}); }
+    for (const e of PF.eddies) { const v = e.x < E[0] ? 0.22 : 0.5; e.x += v * dt; e.y += e.vy * dt + ((S[1] + E[1]) / 2 - e.y) * 0.25 * dt; e.rc = Math.min(0.5 * h + 0.05, e.rc + 0.05 * dt); if (A.f > 0.95) e.g *= 0.93; }
+    PF.eddies = PF.eddies.filter(e => e.x < VW.x1 + 0.2 && Math.abs(e.g) > 0.004); if (PF.eddies.length > 14) PF.eddies.shift();
+  }
+  // Farbfeld
+  const hc = PF.els.hctx, img = PF.els.img, d = img.data, n = VW.nx * VW.ny, hx = (VW.x1 - VW.x0) / VW.nx, hy = (VW.y1 - VW.y0) / VW.ny, press = PS.view === 'press';
+  for (let j = 0; j < VW.ny; j++) for (let i = 0; i < VW.nx; i++) {
+    const q = j * VW.nx + i, o = ((VW.ny - 1 - j) * VW.nx + i) * 4; let ux = PF.ux[q], uy = PF.uy[q]; const w = PF.wk[q];
+    if (w > 0.02) { const x = VW.x0 + (i + 0.5) * hx, y = VW.y0 + (j + 0.5) * hy; for (const e of PF.eddies) { const dx = x - e.x, dy = y - e.y, r2 = dx * dx + dy * dy + 1e-5, k = e.g / (2 * Math.PI * r2) * (1 - Math.exp(-r2 / (e.rc * e.rc))) * Math.min(1, w * 2); ux -= dy * k; uy += dx * k; } }
+    const v2 = ux * ux + uy * uy; const wp = Math.min(1, w * 2.5); let val = press ? (1 - Math.min(1, Math.max(-1.6, (1 - Math.min(v2, 2.6)) * (1 - wp) - 0.55 * wp))) / 2.6 : Math.sqrt(v2) / 1.75;
+    if (press) val = 1 - val; const c = Math.max(0, Math.min(255, val * 255 | 0)) * 3;
+    d[o] = pofColor[c]; d[o + 1] = pofColor[c + 1]; d[o + 2] = pofColor[c + 2]; d[o + 3] = 255;
+  }
+  hc.putImageData(img, 0, 0); const ctx = PF.els.ctx; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(PF.els.small, 0, 0, VW.W, VW.H);
+  // Partikel
+  const pc = PF.els.pctx, X = x => (x - VW.x0) / (VW.x1 - VW.x0) * VW.W, Y = y => (VW.y1 - y) / (VW.y1 - VW.y0) * VW.H;
+  if (PS.run) {
+    pc.globalCompositeOperation = 'destination-out'; pc.fillStyle = 'rgba(0,0,0,0.075)'; pc.fillRect(0, 0, VW.W, VW.H); pc.globalCompositeOperation = 'source-over';
+    pc.lineWidth = 1.3; pc.lineCap = 'round';
+    while (PF.parts.length < 620) PF.parts.push({x: VW.x0 + Math.random() * (VW.x1 - VW.x0), y: VW.y0 + Math.random() * (VW.y1 - VW.y0), life: 200 + Math.random() * 300});
+    pc.beginPath(); const turb = [];
+    for (const p of PF.parts) {
+      const [ux, uy, w] = pofVel(p.x, p.y), nx = p.x + ux * dt, ny = p.y + uy * dt; p.life--;
+      const gi = Math.floor((nx - VW.x0) / (VW.x1 - VW.x0) * VW.nx), gj = Math.floor((ny - VW.y0) / (VW.y1 - VW.y0) * VW.ny);
+      if (nx > VW.x1 || nx < VW.x0 || ny > VW.y1 || ny < VW.y0 || p.life < 0 || PF.solid[gj * VW.nx + gi]) { const wake = A.f < 0.9 && Math.random() < 0.3; if (wake) { const u = Math.random(); p.x = S[0] + 0.03 + u * (E[0] - S[0] + 0.5); p.y = S[1] + (E[1] - S[1]) * Math.min(1, u * 1.2) * Math.random() - sg * 0.005 + sg * Math.random() * 0.02; } else { p.x = VW.x0 + (Math.random() < 0.8 ? 0.002 : Math.random() * (VW.x1 - VW.x0)); p.y = VW.y0 + Math.random() * (VW.y1 - VW.y0); } p.life = 200 + Math.random() * 300; continue; }
+      if (w > 0.25) turb.push(X(p.x), Y(p.y), X(nx), Y(ny)); else { pc.moveTo(X(p.x), Y(p.y)); pc.lineTo(X(nx), Y(ny)); }
+      p.x = nx; p.y = ny;
+    }
+    pc.strokeStyle = 'rgba(255,255,255,0.8)'; pc.stroke();
+    pc.beginPath(); for (let i = 0; i < turb.length; i += 4) { pc.moveTo(turb[i], turb[i + 1]); pc.lineTo(turb[i + 2], turb[i + 3]); } pc.strokeStyle = 'rgba(255,235,170,0.95)'; pc.stroke();
+  }
+}
+/* --- Overlay, Diagramme, Werte --- */
+function pofReadouts() {
+  const A = PF.aero, M = PF.M, E = PF.els; if (!E.ov) return;
+  const X = x => (x - VW.x0) / (VW.x1 - VW.x0) * VW.W, Y = y => (VW.y1 - y) / (VW.y1 - VW.y0) * VW.H, S = PF.S, sg = A.upper ? 1 : -1;
+  const sepOn = A.f < 0.985, stalled = A.f < 0.45, xsPct = Math.round(Math.max(1, A.f * 100));
+  let o = `<polygon points="${PF.poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="#1b2230" stroke="#f4f6f8" stroke-width="2" stroke-linejoin="round"/>`;
+  const ca = Math.cos(PS.a * D2R), sa = Math.sin(PS.a * D2R), le = toDisp(-0.25, 0, ca, sa), te = toDisp(1.35, 0, ca, sa);
+  o += `<line x1="${X(le[0])}" y1="${Y(le[1])}" x2="${X(te[0])}" y2="${Y(te[1])}" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 5" opacity=".55"/><line x1="${X(-0.6)}" y1="${Y(0)}" x2="${X(0.25)}" y2="${Y(0)}" stroke="#ffffff" stroke-width="1" opacity=".55"/>`;
+  o += `<text x="${X(-0.62)}" y="${Y(0) - 8}" font-size="15" fill="#fff" style="paint-order:stroke;stroke:#0008;stroke-width:3px">α ${nf(PS.a, 1)}°</text>`;
+  o += `<g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="18" y1="34" x2="92" y2="34"/><path d="M92 28l12 6l-12 6z"/></g><text x="18" y="22" font-size="14" fill="#fff" style="paint-order:stroke;stroke:#0008;stroke-width:3px">${PT('wind')}</text>`;
+  const q = [X(0.25), Y(0)], Ls = A.cl * 150, Ds = A.cd * 150 * 5;
+  if (Math.abs(Ls) > 4) o += `<g stroke="#39d98a" fill="#39d98a" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] - Ls + Math.sign(Ls) * 10}"/><path d="M${q[0] - 9} ${q[1] - Ls + Math.sign(Ls) * 12}L${q[0]} ${q[1] - Ls}L${q[0] + 9} ${q[1] - Ls + Math.sign(Ls) * 12}z" stroke-width="1"/></g><text x="${q[0] + 14}" y="${q[1] - Ls + (Ls > 0 ? 14 : -4)}" font-size="15" font-weight="700" fill="#39d98a" style="paint-order:stroke;stroke:#000a;stroke-width:3px">${PT('lift')}</text>`;
+  if (Ds > 6) o += `<g stroke="#ff6b6b" fill="#ff6b6b" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0] + Ds - 10}" y2="${q[1]}"/><path d="M${q[0] + Ds - 12} ${q[1] - 9}L${q[0] + Ds} ${q[1]}L${q[0] + Ds - 12} ${q[1] + 9}z" stroke-width="1"/></g><text x="${q[0] + Ds + 8}" y="${q[1] + 22}" font-size="14" font-weight="700" fill="#ff6b6b" style="paint-order:stroke;stroke:#000a;stroke-width:3px">${PT('drag')}</text>`;
+  if (sepOn) o += `<circle cx="${X(S[0])}" cy="${Y(S[1])}" r="7" fill="#ffd23f" stroke="#1b2230" stroke-width="2"/><text x="${X(S[0])}" y="${Y(S[1]) - sg * 16 + (sg < 0 ? 12 : 0)}" text-anchor="middle" font-size="14" font-weight="700" fill="#ffd23f" style="paint-order:stroke;stroke:#000a;stroke-width:3px">${PT('sepL')} ${xsPct} %</text>`;
+  E.ov.innerHTML = o;
+  const state = A.ae < -0.5 && !sepOn ? 'stN' : !sepOn ? 'stA' : stalled ? 'stD' : A.f < 0.75 ? 'stC' : 'stB';
+  E.state.textContent = PT(state); E.state.className = 'pofstate ' + (state === 'stD' ? 'bad' : state === 'stC' ? 'warn' : state === 'stB' ? 'warn' : 'good');
+  const V = E.vals; V.innerHTML = ''; const tile = (l, v, s, c) => { const d = el('div'); d.append(el('span', '', l)); const b = el('b', '', v); if (c) b.style.color = c; d.append(b); if (s) d.append(el('small', '', s)); V.append(d); };
+  tile(PT('cl'), nf(A.cl, 2), '', 'var(--good)'); tile(PT('cd'), nf(A.cd, 3), '', 'var(--bad)'); tile(PT('ld'), nf(A.cl / A.cd, 0)); tile(PT('sep'), sepOn ? fmt(PT('sepAt'), {x: xsPct}) : PT('sepNone'));
+  tile(PT('cpm'), nf(A.cpm, 1)); tile(PT('a0'), nf(M.a0, 1) + '°'); tile(PT('clmax'), nf(M.clmax, 2), '@ ' + nf(M.as, 0) + '°'); tile(PT('vs'), sgn((Math.sqrt(PF.ref / M.clmax) - 1) * 100, 0) + ' %');
+  // Auftriebskurve
+  { const W = 420, H = 250, L = 40, R = W - 10, T = 12, B = H - 30, ax = a => L + (a + 8) / 33 * (R - L), cy = c => B - (c + 0.6) / 2.6 * (B - T);
+    let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('polar')}">`;
+    for (let c = -0.5; c <= 2.01; c += 0.5) s += `<line x1="${L}" x2="${R}" y1="${cy(c)}" y2="${cy(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${cy(c) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${nf(c, 1)}</text>`;
+    for (let a = -5; a <= 25; a += 5) s += `<line x1="${ax(a)}" x2="${ax(a)}" y1="${T}" y2="${B}" stroke="var(--line)" stroke-width="${a === 0 ? 1.4 : .6}"/><text x="${ax(a)}" y="${B + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${a}°</text>`;
+    s += `<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" points="${M.curve.filter(p => p[2] < 2.05 && p[2] > -0.6).map(p => ax(p[0]).toFixed(1) + ',' + cy(p[2]).toFixed(1)).join(' ')}"/>`;
+    s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${M.curve.map(p => ax(p[0]).toFixed(1) + ',' + cy(Math.max(-0.6, p[1])).toFixed(1)).join(' ')}"/>`;
+    s += `<line x1="${ax(M.as)}" x2="${ax(M.as)}" y1="${cy(M.clmax)}" y2="${B}" stroke="var(--bad)" stroke-width="1" stroke-dasharray="3 3"/><text x="${ax(M.as)}" y="${cy(M.clmax) - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bad)">CL max ${nf(M.clmax, 2)}</text>`;
+    s += `<circle cx="${ax(PS.a)}" cy="${cy(Math.max(-0.6, A.cl))}" r="6.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${R}" y="${B - 6}" text-anchor="end" font-size="10" fill="var(--muted)">- - ${PT('polarPot')}</text></svg>`;
+    E.polar.innerHTML = s; }
+  // Druckverteilung
+  { const W = 420, H = 250, L = 40, R = W - 10, T = 12, B = H - 30, P = M.sol.P, N = M.sol.N, lim = Math.max(3, Math.min(14, Math.ceil(-A.cpm))), px = x => L + x * (R - L), py = c => T + (c + lim) / (lim + 1.2) * (B - T);
+    let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('cpT')}">`; const stp = lim > 8 ? 4 : lim > 4 ? 2 : 1;
+    for (let c = -lim; c <= 1; c += stp) s += `<line x1="${L}" x2="${R}" y1="${py(c)}" y2="${py(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${py(c) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${c}</text>`;
+    const half = N / 2, lo = [], up = []; for (let i = 0; i < N; i++) (i < half ? lo : up).push(px(Math.max(0, Math.min(1, P[i].cx))).toFixed(1) + ',' + py(Math.max(-lim, A.cp[i])).toFixed(1));
+    if (A.f < 0.985) { const xs = px(Math.max(0.015, A.f)); s += `<rect x="${xs}" y="${T}" width="${R - xs}" height="${B - T}" fill="#ffd23f" opacity=".16"/><text x="${Math.min(R - 4, xs + 4)}" y="${T + 12}" font-size="10" fill="var(--muted)" text-anchor="${xs > R - 90 ? 'end' : 'start'}">${PT('sepL')}</text>`; }
+    s += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.2" points="${lo.join(' ')}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="${up.join(' ')}"/>`;
+    s += `<text x="${R}" y="${B - 22}" text-anchor="end" font-size="11" font-weight="700" fill="var(--accent)">${PT('up')}</text><text x="${R}" y="${B - 8}" text-anchor="end" font-size="11" font-weight="700" fill="var(--bad)">${PT('lo')}</text><text x="${(L + R) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${PT('xc')}</text><text x="${L + 4}" y="${T + 10}" font-size="10" fill="var(--muted)">Cp</text></svg>`;
+    E.cp.innerHTML = s; }
+  // Erklärung
+  const v = {x: xsPct, clmax: nf(M.clmax, 2), as: nf(M.as, 0), a0: nf(M.a0, 1), m: PS.m};
+  E.why.innerHTML = ''; E.why.append(el('p', '', fmt(PT(state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : PT('tSym')));
+}
+function pofSyncInputs() { for (const [k, [rg, nm]] of Object.entries(PF.inp || {})) { rg.value = PS[k]; if (document.activeElement !== nm) nm.value = k === 'a' ? (Math.round(PS.a * 10) / 10) : PS[k]; } }
+function renderPof() {
+  if (!pofEl) return; pofEl.innerHTML = ''; PF.inp = {};
+  pofEl.append(el('div', 'eyebrow', T('module') + ' 6'), el('h2', '', PT('title')), el('p', 'muted altintro', PT('intro')));
+  const card = el('div', 'card'); card.style.gap = '10px';
+  const tb = el('div', 'toolbar');
+  const sel = document.createElement('select'); sel.className = 'altsel'; sel.setAttribute('aria-label', PT('preset')); sel.append(new Option(PT('preset'), '')); for (const k of Object.keys(POF_PRE)) sel.append(new Option(PT(k), k));
+  sel.onchange = () => { const p = POF_PRE[sel.value]; if (p) { PS.t = p[0]; PS.m = p[1]; pofSyncInputs(); pofRebuild(); } sel.value = ''; }; tb.append(sel);
+  const vs = el('div', 'seg'); vs.title = PT('view'); for (const [k, l] of [['speed', 'vSpeed'], ['press', 'vPress']]) { const b = el('button', '', PT(l)); b.setAttribute('aria-pressed', String(PS.view === k)); b.onclick = () => { PS.view = k; for (const x of vs.children) x.setAttribute('aria-pressed', String(x === b)); leg.dataset.v = k; legTxt(); }; vs.append(b); } tb.append(vs);
+  const bRun = btn(PS.run ? PT('pause') : PT('play'), () => { PS.run = !PS.run; bRun.textContent = PS.run ? PT('pause') : PT('play'); }); const bSw = btn(PT('sweep'), () => { PS.sweep = PS.sweep ? 0 : 1; bSw.setAttribute('aria-pressed', String(!!PS.sweep)); if (PS.sweep) PS.run = true, bRun.textContent = PT('pause'); }); bSw.setAttribute('aria-pressed', String(!!PS.sweep)); tb.append(bRun, bSw);
+  const state = el('span', 'pofstate good', ''); tb.append(state); card.append(tb);
+  const stage = el('div', 'pofstage'); const heat = document.createElement('canvas'); heat.width = VW.W; heat.height = VW.H; const part = document.createElement('canvas'); part.width = VW.W; part.height = VW.H;
+  const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ov.setAttribute('viewBox', `0 0 ${VW.W} ${VW.H}`); ov.setAttribute('aria-hidden', 'true'); stage.append(heat, part, ov); card.append(stage);
+  const leg = el('div', 'pofleg'); leg.dataset.v = PS.view; const l1 = el('span'), l2 = el('span'), bar = el('i'); const legTxt = () => { l1.textContent = PS.view === 'press' ? (LANG === 'en' ? 'low pressure (suction)' : LANG === 'fr' ? 'basse pression (dépression)' : 'niedriger Druck (Sog)') : (LANG === 'en' ? 'slow' : LANG === 'fr' ? 'lent' : 'langsam'); l2.textContent = PS.view === 'press' ? (LANG === 'en' ? 'high pressure' : LANG === 'fr' ? 'haute pression' : 'hoher Druck') : (LANG === 'en' ? 'fast' : LANG === 'fr' ? 'rapide' : 'schnell'); }; legTxt(); leg.append(l1, bar, l2); card.append(leg);
+  const small = document.createElement('canvas'); small.width = VW.nx; small.height = VW.ny; const hctx = small.getContext('2d');
+  Object.assign(PF.els, {heat, ctx: heat.getContext('2d'), small, hctx, img: hctx.createImageData(VW.nx, VW.ny), pctx: part.getContext('2d'), ov, state});
+  const ctl = el('div', 'pofctl');
+  const num = (label, key, min, max, step, unit, rebuild) => { const l = el('label', 'f'), head = el('span', 'numrow'); head.append(el('span', '', label)); const n = document.createElement('input'); n.type = 'text'; n.inputMode = 'decimal'; n.className = 'numin'; n.setAttribute('aria-label', label); const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step;
+    const commit = v => { v = parseFloat(String(v).replace(',', '.')); if (!isFinite(v)) return; PS[key] = Math.min(max, Math.max(min, v)); PS.sweep = 0; bSw.setAttribute('aria-pressed', 'false'); pofSyncInputs(); if (rebuild) { clearTimeout(PF.deb); PF.deb = setTimeout(pofRebuild, 120); } else PF.dirty = true; };
+    n.onchange = () => commit(n.value); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; i.oninput = () => commit(i.value); head.append(n, el('span', 'muted', unit)); l.append(head, i); PF.inp[key] = [i, n]; return l; };
+  ctl.append(num(PT('aoa'), 'a', -6, 24, 0.5, '°', false), num(PT('thick'), 't', 6, 21, 1, '%', true), num(PT('camber'), 'm', 0, 6, 1, '%', true)); card.append(ctl);
+  const vals = el('div', 'vals pofvals'); card.append(vals); pofEl.append(card);
+  const g = el('div', 'altgrid'); const c1 = el('div', 'card'), c2 = el('div', 'card'); const polar = el('div'), cp = el('div'); c1.append(el('h3', '', PT('polar')), polar); c2.append(el('h3', '', PT('cpT')), cp); g.append(c1, c2); pofEl.append(g);
+  const wc = el('div', 'card'); const why = el('div', 'pofwhy'); wc.append(el('h3', '', PT('why')), why, el('div', 'hint', PT('model'))); pofEl.append(wc);
+  const mm = el('div', 'card'); const ul = el('ul', 'memlist'); for (const m of PT('mem')) ul.append(el('li', '', m)); mm.append(el('h3', '', PT('memo')), ul); pofEl.append(mm);
+  Object.assign(PF.els, {vals, polar, cp, why}); PF.parts = []; PF.eddies = [];
+  pofSyncInputs(); if (!PF.M || PF.M.t !== PS.t || PF.M.m !== PS.m) pofRebuild(); else PF.dirty = true;
+  if (!PF.raf) PF.raf = requestAnimationFrame(pofFrame);
+}
+
 const HOST_THEME = document.documentElement.getAttribute('data-theme');
 let THEME = 'auto'; try { THEME = localStorage.getItem('airlaw-theme') || 'auto'; } catch (e) {}
 function applyTheme() { const r = document.documentElement; if (THEME === 'auto') { if (HOST_THEME) r.setAttribute('data-theme', HOST_THEME); else r.removeAttribute('data-theme'); } else r.setAttribute('data-theme', THEME); const b = $('#theme'), L = {de: ['Design', 'automatisch', 'hell', 'dunkel'], en: ['Theme', 'automatic', 'light', 'dark'], fr: ['Thème', 'automatique', 'clair', 'sombre']}[LANG] || []; if (b) { b.innerHTML = {auto: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>', light: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>', dark: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>'}[THEME]; const lab = L[0] + ': ' + L[{auto: 1, light: 2, dark: 3}[THEME]]; b.title = lab; b.setAttribute('aria-label', lab); } }
@@ -2985,7 +3328,7 @@ applyTheme();
 document.documentElement.lang = LANG;
 renderAll();
 const v0 = location.hash.slice(1);
-go(['home','air','vmc','fl','hold','alt','soon'].includes(v0) ? v0 : 'home');
+go(['home','air','vmc','fl','hold','alt','pof','soon'].includes(v0) ? v0 : 'home');
 })();
 </script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});}).catch(()=>{});}</script></body></html>

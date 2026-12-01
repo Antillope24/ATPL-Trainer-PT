@@ -1,6 +1,6 @@
 {
- "name": "Air Law Explorer",
- "short_name": "Air Law",
+ "name": "ATPL Explorer",
+ "short_name": "ATPL Explorer",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
