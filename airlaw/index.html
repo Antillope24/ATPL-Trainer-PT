@@ -170,7 +170,9 @@ details summary.hint{cursor:pointer}
 .pofstage canvas,.pofstage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pofleg{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--muted)}
 .pofleg i{flex:1;max-width:260px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1c266e,#246ec8,#3cb9be,#78c878,#ebd755,#f08c32,#c82d28)}
-.pofctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
+.pofctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 22px}
+.pofnote{background:var(--surface2,rgba(127,127,127,.12));border-radius:8px;padding:8px 12px}
+@media(max-width:1000px){.pofctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.pofctl{grid-template-columns:1fr}}
 .pofvals{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.pofvals{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2998,6 +3000,14 @@ const POF_T = {
 de: { title:'Profil und Strömung', intro:'Stell Anstellwinkel, Dicke und Wölbung ein und sieh zu, wie die Strömung anliegt, ablöst und der Auftrieb zusammenbricht.',
   aoa:'Anstellwinkel α', thick:'Profildicke', camber:'Wölbung', preset:'Profil wählen …', view:'Farbe', vSpeed:'Geschwindigkeit', vPress:'Druck', pause:'Pause', play:'Weiter', sweep:'α durchfahren',
   p1:'Trainer, mittel dick (NACA 2412)', p2:'Dick und gutmütig (NACA 2418)', p3:'Dünn, Schnellflug (NACA 1408)', p4:'Sehr dünn, symmetrisch (NACA 0006)', p5:'Stark gewölbt, Langsamflug (NACA 6412)', p6:'Symmetrisch, Kunstflug (NACA 0012)',
+  cpos:'Wölbungsrücklage', grpBase:'Grundformen', grpAc:'Flugzeuge (angenähert)',
+  c172:'Cessna 172 (NACA 2412, exakt)', pa28:'Piper PA-28 (NACA 65₂-415, angenähert)', da40:'Diamond DA40 (Wortmann FX 63-137, angenähert)', aquila:'Aquila A210 / A211 (HQ Profil, grob angenähert)', a320:'Airbus A320 (superkritisch, grob angenähert)', extra:'Extra 300 (symmetrisch, ähnlich NACA 0015)',
+  n_c172:'Die Cessna 172 fliegt wirklich mit dem NACA 2412. Mittlere Dicke, wenig Wölbung, gutmütiger Stall von der Hinterkante her. Das Profil hier entspricht dem Original.',
+  n_pa28:'Die PA-28 nutzt das Laminarprofil NACA 65₂-415: 15 % dick, die größte Dicke liegt weit hinten, damit die Grenzschicht lange laminar bleibt. Hier angenähert über Dicke, Wölbung und Rücklage. Die echte Kontur und der etwas härtere Stall eines Laminarprofils werden nicht genau getroffen.',
+  n_da40:'Die DA40 hat das stark gewölbte Wortmann Profil FX 63-137 (13,7 % dick). Viel Wölbung bringt ein hohes CL max und eine niedrige Stallspeed, der Nullauftriebswinkel liegt weit im Negativen. Hier angenähert, die echte Kontur weicht ab.',
+  n_aquila:'Die Aquila fliegt mit einem modernen Laminarprofil von Horstmann und Quast (HQ Reihe). Die genauen Profildaten habe ich nicht, Dicke und Wölbung sind hier geschätzt. Nimm das Bild als Größenordnung, nicht als Aquila Daten.',
+  n_a320:'Der A320 hat ein superkritisches Profil für etwa Mach 0,78: flache Oberseite, großer Nasenradius, Wölbung weit hinten, Dicke von rund 15 % an der Wurzel bis 11 % außen. Ein NACA Profil kann diese Form nur grob nachbilden, und die Strömung hier ist langsam und inkompressibel gerechnet. Im Langsamflug braucht der echte Flügel Slats und Flaps, die fehlen hier.',
+  n_extra:'Die Extra 300 hat ein symmetrisches Profil (rund 15 % dick), damit sie im Rückenflug genauso fliegt wie normal. Bei 0° entsteht kein Auftrieb. Hier als NACA 0015 angenähert.',
   cl:'Auftriebsbeiwert CL', cd:'Widerstandsbeiwert CD', ld:'Gleitzahl L/D', sep:'Ablösepunkt', sepNone:'keine', sepAt:'{x} % Sehne', cpm:'Sogspitze Cp min', a0:'Nullauftriebswinkel', clmax:'CL max', vs:'Stallspeed vs. NACA 2412',
   stA:'Strömung liegt an', stB:'Ablösung beginnt an der Hinterkante', stC:'Kurz vor dem Stall', stD:'Überzogen (Stall)', stN:'Negativer Anstellwinkel',
   lift:'Auftrieb', drag:'Widerstand ×5', wind:'Anströmung', sepL:'Ablösung',
@@ -3027,6 +3037,14 @@ de: { title:'Profil und Strömung', intro:'Stell Anstellwinkel, Dicke und Wölbu
 en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness and camber and watch the flow stay attached, separate and the lift collapse.',
   aoa:'Angle of attack α', thick:'Thickness', camber:'Camber', preset:'Choose airfoil …', view:'Colour', vSpeed:'Speed', vPress:'Pressure', pause:'Pause', play:'Resume', sweep:'Sweep α',
   p1:'Trainer, medium (NACA 2412)', p2:'Thick and docile (NACA 2418)', p3:'Thin, high speed (NACA 1408)', p4:'Very thin, symmetric (NACA 0006)', p5:'High camber, low speed (NACA 6412)', p6:'Symmetric, aerobatic (NACA 0012)',
+  cpos:'Camber position', grpBase:'Basic shapes', grpAc:'Aircraft (approximated)',
+  c172:'Cessna 172 (NACA 2412, exact)', pa28:'Piper PA-28 (NACA 65₂-415, approximated)', da40:'Diamond DA40 (Wortmann FX 63-137, approximated)', aquila:'Aquila A210 / A211 (HQ airfoil, rough approximation)', a320:'Airbus A320 (supercritical, rough approximation)', extra:'Extra 300 (symmetric, similar to NACA 0015)',
+  n_c172:'The Cessna 172 really uses the NACA 2412. Medium thickness, little camber, docile stall from the trailing edge. The airfoil shown matches the original.',
+  n_pa28:'The PA-28 uses the laminar flow airfoil NACA 65₂-415: 15 % thick with the maximum thickness far aft so the boundary layer stays laminar for longer. Approximated here by thickness, camber and camber position. The real contour and the somewhat sharper stall of a laminar airfoil are not matched exactly.',
+  n_da40:'The DA40 has the highly cambered Wortmann FX 63-137 (13.7 % thick). A lot of camber gives a high CL max and a low stall speed, the zero lift angle is strongly negative. Approximated here, the real contour differs.',
+  n_aquila:'The Aquila uses a modern laminar airfoil by Horstmann and Quast (HQ series). I do not have the exact airfoil data, thickness and camber are estimated here. Take the picture as an order of magnitude, not as Aquila data.',
+  n_a320:'The A320 has a supercritical airfoil for about Mach 0.78: flat upper surface, large nose radius, camber far aft, thickness from about 15 % at the root to 11 % outboard. A NACA airfoil can only roughly reproduce this shape, and the flow here is computed slow and incompressible. At low speed the real wing needs slats and flaps, which are missing here.',
+  n_extra:'The Extra 300 has a symmetric airfoil (about 15 % thick) so it flies inverted just like upright. At 0° there is no lift. Approximated here as NACA 0015.',
   cl:'Lift coefficient CL', cd:'Drag coefficient CD', ld:'Lift to drag L/D', sep:'Separation point', sepNone:'none', sepAt:'{x} % chord', cpm:'Suction peak Cp min', a0:'Zero lift angle', clmax:'CL max', vs:'Stall speed vs NACA 2412',
   stA:'Flow attached', stB:'Separation starts at the trailing edge', stC:'Close to the stall', stD:'Stalled', stN:'Negative angle of attack',
   lift:'Lift', drag:'Drag ×5', wind:'Relative airflow', sepL:'Separation',
@@ -3048,6 +3066,14 @@ en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness and cam
 fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseur et la cambrure et observez l’écoulement rester attaché, décoller, puis la portance s’effondrer.',
   aoa:'Incidence α', thick:'Épaisseur', camber:'Cambrure', preset:'Choisir un profil …', view:'Couleur', vSpeed:'Vitesse', vPress:'Pression', pause:'Pause', play:'Reprendre', sweep:'Balayer α',
   p1:'École, moyen (NACA 2412)', p2:'Épais et docile (NACA 2418)', p3:'Mince, grande vitesse (NACA 1408)', p4:'Très mince, symétrique (NACA 0006)', p5:'Très cambré, basse vitesse (NACA 6412)', p6:'Symétrique, voltige (NACA 0012)',
+  cpos:'Position de la cambrure', grpBase:'Formes de base', grpAc:'Avions (approximation)',
+  c172:'Cessna 172 (NACA 2412, exact)', pa28:'Piper PA-28 (NACA 65₂-415, approché)', da40:'Diamond DA40 (Wortmann FX 63-137, approché)', aquila:'Aquila A210 / A211 (profil HQ, approximation grossière)', a320:'Airbus A320 (supercritique, approximation grossière)', extra:'Extra 300 (symétrique, proche du NACA 0015)',
+  n_c172:'Le Cessna 172 utilise réellement le NACA 2412. Épaisseur moyenne, faible cambrure, décrochage doux depuis le bord de fuite. Le profil affiché correspond à l’original.',
+  n_pa28:'Le PA-28 utilise le profil laminaire NACA 65₂-415 : 15 % d’épaisseur, avec l’épaisseur maximale très en arrière pour garder la couche limite laminaire plus longtemps. Approché ici par l’épaisseur, la cambrure et sa position. Le contour réel et le décrochage un peu plus sec d’un profil laminaire ne sont pas reproduits exactement.',
+  n_da40:'Le DA40 a le profil très cambré Wortmann FX 63-137 (13,7 % d’épaisseur). Une forte cambrure donne un CL max élevé et une faible vitesse de décrochage, l’incidence de portance nulle est très négative. Approché ici, le contour réel diffère.',
+  n_aquila:'L’Aquila vole avec un profil laminaire moderne de Horstmann et Quast (série HQ). Je n’ai pas les données exactes du profil, l’épaisseur et la cambrure sont estimées ici. Prenez l’image comme un ordre de grandeur, pas comme des données Aquila.',
+  n_a320:'L’A320 a un profil supercritique pour environ Mach 0,78 : extrados plat, grand rayon de bord d’attaque, cambrure très en arrière, épaisseur d’environ 15 % à l’emplanture à 11 % vers l’extérieur. Un profil NACA ne reproduit cette forme que grossièrement, et l’écoulement est calculé ici lent et incompressible. À basse vitesse la vraie aile a besoin de becs et de volets, absents ici.',
+  n_extra:'L’Extra 300 a un profil symétrique (environ 15 % d’épaisseur) pour voler sur le dos comme à l’endroit. À 0° il n’y a pas de portance. Approché ici par un NACA 0015.',
   cl:'Coefficient de portance CL', cd:'Coefficient de traînée CD', ld:'Finesse L/D', sep:'Point de décollement', sepNone:'aucun', sepAt:'{x} % de la corde', cpm:'Pic de dépression Cp min', a0:'Incidence de portance nulle', clmax:'CL max', vs:'Décrochage vs NACA 2412',
   stA:'Écoulement attaché', stB:'Le décollement commence au bord de fuite', stC:'Proche du décrochage', stD:'Décroché', stN:'Incidence négative',
   lift:'Portance', drag:'Traînée ×5', wind:'Vent relatif', sepL:'Décollement',
@@ -3070,12 +3096,13 @@ fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseu
 POF_T.en.mem = POF_T.de.mem; POF_T.fr.mem = POF_T.de.mem;
 const PT = k => POF_T[LANG][k] ?? POF_T.de[k];
 const pofEl = $('#pof');
-const PS = {a: 4, t: 12, m: 2, view: 'speed', run: true, sweep: 0, ar: 0};
-const POF_PRE = {p1: [12, 2], p2: [18, 2], p3: [8, 1], p4: [6, 0], p5: [12, 6], p6: [12, 0]};
+const PS = {a: 4, t: 12, m: 2, p: 40, view: 'speed', run: true, sweep: 0, ar: 0, note: ''};
+const POF_PRE = {p1: [12, 2, 40], p2: [18, 2, 40], p3: [8, 1, 40], p4: [6, 0, 40], p5: [12, 6, 40], p6: [12, 0, 40]};
+const POF_AC = {c172: [12, 2, 40], pa28: [15, 2, 50], da40: [14, 6, 50], aquila: [15, 3, 45], a320: [12, 2, 65], extra: [15, 0, 40]};
 const D2R = Math.PI / 180;
 /* --- Geometrie: NACA 4 stellig, geschlossene Hinterkante. Reihenfolge: Hinterkante, Unterseite, Nase, Oberseite, Hinterkante --- */
-function nacaPts(tp, mp, n = 36) {
-  const t = tp / 100, m = mp / 100, p = 0.4, up = [], lo = [];
+function nacaPts(tp, mp, n = 36, pp = 40) {
+  const t = tp / 100, m = mp / 100, p = pp / 100, up = [], lo = [];
   for (let i = 0; i <= n; i++) {
     const x = 0.5 * (1 - Math.cos(Math.PI * i / n));
     const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x);
@@ -3164,8 +3191,8 @@ function pofAero(M, alpha) {
   for (let i = 0; i < N; i++) if (cp[i] < cpm) cpm = cp[i];
   return {cl, clPot, cd, f, g, k, cp, cpm, ae, upper: ae >= 0};
 }
-function pofModel(t, m) {
-  const geo = nacaPts(t, m), sol = solvePanels(geo.pts), M = {t, m, geo, sol, par: pofParams(t, m), a0: 0};
+function pofModel(t, m, pc = 40) {
+  const geo = nacaPts(t, m, 36, pc), sol = solvePanels(geo.pts), M = {t, m, pc, geo, sol, par: pofParams(t, m), a0: 0};
   // Nullauftriebswinkel aus der Kutta Lösung
   let lo = -12, hi = 6; const clK = a => { const ca = Math.cos(a * D2R), sa = Math.sin(a * D2R); return -(ca * sol.K[0] + sa * sol.K[1]) / sol.K[2]; };
   const s0 = Math.sign(clK(lo)); for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (Math.sign(clK(mid)) === s0) lo = mid; else hi = mid; } M.a0 = (lo + hi) / 2;
@@ -3176,7 +3203,7 @@ function pofModel(t, m) {
 const VW = {x0: -0.75, x1: 2.25, y0: -0.85, y1: 0.85, nx: 150, ny: 85, W: 960, H: 544};
 const PF = {M: null, F: null, ref: null, aero: null, ux: null, uy: null, wk: null, solid: null, eddies: [], parts: [], t: 0, shed: 0, flip: 1, els: {}, raf: 0, dirty: true, deb: 0, S: [0, 0], E: [0, 0], poly: []};
 const toDisp = (bx, by, ca, sa) => [0.25 + (bx - 0.25) * ca + by * sa, -(bx - 0.25) * sa + by * ca];
-function pofRebuild() { PF.M = pofModel(PS.t, PS.m); PF.F = bodyField(PF.M.sol, PF.M.geo.pts); if (!PF.ref) PF.ref = pofModel(12, 2).clmax; PF.dirty = true; }
+function pofRebuild() { PF.M = pofModel(PS.t, PS.m, PS.p); PF.F = bodyField(PF.M.sol, PF.M.geo.pts); if (!PF.ref) PF.ref = pofModel(12, 2).clmax; PF.dirty = true; }
 function pofField() {
   const M = PF.M, a = PS.a, ca = Math.cos(a * D2R), sa = Math.sin(a * D2R), A = pofAero(M, a), F = PF.F, n = VW.nx * VW.ny; PF.aero = A;
   if (!PF.ux) { PF.ux = new Float32Array(n); PF.uy = new Float32Array(n); PF.wk = new Float32Array(n); PF.solid = new Uint8Array(n); }
@@ -3315,7 +3342,8 @@ function pofReadouts() {
     E.lil.innerHTML = s; }
   // Erklärung
   const v = {x: xsPct, clmax: nf(M.clmax, 2), as: nf(M.as, 0), a0: nf(M.a0, 1), m: PS.m};
-  E.why.innerHTML = ''; E.why.append(el('p', '', fmt(PT(state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : PT('tSym')));
+  E.why.innerHTML = ''; if (PS.note) { const nb = el('p', 'pofnote'); nb.append(el('b', '', PT(PS.note) + ': '), PT('n_' + PS.note)); E.why.append(nb); }
+  E.why.append(el('p', '', fmt(PT(state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : PT('tSym')));
 }
 function pofSyncInputs() { for (const [k, [rg, nm]] of Object.entries(PF.inp || {})) { rg.value = PS[k]; if (document.activeElement !== nm) nm.value = k === 'a' ? (Math.round(PS.a * 10) / 10) : PS[k]; } }
 function renderPof() {
@@ -3323,8 +3351,9 @@ function renderPof() {
   pofEl.append(el('div', 'eyebrow', T('module') + ' 6'), el('h2', '', PT('title')), el('p', 'muted altintro', PT('intro')));
   const card = el('div', 'card'); card.style.gap = '10px';
   const tb = el('div', 'toolbar');
-  const sel = document.createElement('select'); sel.className = 'altsel'; sel.setAttribute('aria-label', PT('preset')); sel.append(new Option(PT('preset'), '')); for (const k of Object.keys(POF_PRE)) sel.append(new Option(PT(k), k));
-  sel.onchange = () => { const p = POF_PRE[sel.value]; if (p) { PS.t = p[0]; PS.m = p[1]; pofSyncInputs(); pofRebuild(); } sel.value = ''; }; tb.append(sel);
+  const sel = document.createElement('select'); sel.className = 'altsel'; sel.setAttribute('aria-label', PT('preset')); sel.append(new Option(PT('preset'), ''));
+  const g1 = document.createElement('optgroup'); g1.label = PT('grpAc'); for (const k of Object.keys(POF_AC)) g1.append(new Option(PT(k), k)); const g2 = document.createElement('optgroup'); g2.label = PT('grpBase'); for (const k of Object.keys(POF_PRE)) g2.append(new Option(PT(k), k)); sel.append(g1, g2);
+  sel.onchange = () => { const k = sel.value, p = POF_AC[k] || POF_PRE[k]; if (p) { PS.t = p[0]; PS.m = p[1]; PS.p = p[2]; PS.note = POF_AC[k] ? k : ''; pofSyncInputs(); pofRebuild(); } sel.value = ''; }; tb.append(sel);
   const vs = el('div', 'seg'); vs.title = PT('view'); for (const [k, l] of [['speed', 'vSpeed'], ['press', 'vPress']]) { const b = el('button', '', PT(l)); b.setAttribute('aria-pressed', String(PS.view === k)); b.onclick = () => { PS.view = k; for (const x of vs.children) x.setAttribute('aria-pressed', String(x === b)); leg.dataset.v = k; legTxt(); }; vs.append(b); } tb.append(vs);
   const bRun = btn(PS.run ? PT('pause') : PT('play'), () => { PS.run = !PS.run; bRun.textContent = PS.run ? PT('pause') : PT('play'); }); const bSw = btn(PT('sweep'), () => { PS.sweep = PS.sweep ? 0 : 1; bSw.setAttribute('aria-pressed', String(!!PS.sweep)); if (PS.sweep) PS.run = true, bRun.textContent = PT('pause'); }); bSw.setAttribute('aria-pressed', String(!!PS.sweep)); tb.append(bRun, bSw);
   const state = el('span', 'pofstate good', ''); tb.append(state); card.append(tb);
@@ -3335,9 +3364,9 @@ function renderPof() {
   Object.assign(PF.els, {heat, ctx: heat.getContext('2d'), small, hctx, img: hctx.createImageData(VW.nx, VW.ny), pctx: part.getContext('2d'), ov, state});
   const ctl = el('div', 'pofctl');
   const num = (label, key, min, max, step, unit, rebuild) => { const l = el('label', 'f'), head = el('span', 'numrow'); head.append(el('span', '', label)); const n = document.createElement('input'); n.type = 'text'; n.inputMode = 'decimal'; n.className = 'numin'; n.setAttribute('aria-label', label); const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step;
-    const commit = v => { v = parseFloat(String(v).replace(',', '.')); if (!isFinite(v)) return; PS[key] = Math.min(max, Math.max(min, v)); PS.sweep = 0; bSw.setAttribute('aria-pressed', 'false'); pofSyncInputs(); if (rebuild) { clearTimeout(PF.deb); PF.deb = setTimeout(pofRebuild, 120); } else PF.dirty = true; };
+    const commit = v => { v = parseFloat(String(v).replace(',', '.')); if (!isFinite(v)) return; PS[key] = Math.min(max, Math.max(min, v)); PS.sweep = 0; bSw.setAttribute('aria-pressed', 'false'); pofSyncInputs(); if (rebuild) { PS.note = ''; clearTimeout(PF.deb); PF.deb = setTimeout(pofRebuild, 120); } else PF.dirty = true; };
     n.onchange = () => commit(n.value); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; i.oninput = () => commit(i.value); head.append(n, el('span', 'muted', unit)); l.append(head, i); PF.inp[key] = [i, n]; return l; };
-  ctl.append(num(PT('aoa'), 'a', -6, 24, 0.5, '°', false), num(PT('thick'), 't', 6, 21, 1, '%', true), num(PT('camber'), 'm', 0, 6, 1, '%', true)); card.append(ctl);
+  ctl.append(num(PT('aoa'), 'a', -6, 24, 0.5, '°', false), num(PT('thick'), 't', 6, 21, 1, '%', true), num(PT('camber'), 'm', 0, 6, 1, '%', true), num(PT('cpos'), 'p', 20, 70, 5, '%', true)); card.append(ctl);
   const vals = el('div', 'vals pofvals'); card.append(vals); pofEl.append(card);
   const g = el('div', 'pofcharts'); const c1 = el('div', 'card'), c2 = el('div', 'card'), c3 = el('div', 'card'); const polar = el('div'), cp = el('div'), lil = el('div'); c1.append(el('h3', '', PT('polar')), polar); c2.append(el('h3', '', PT('cpT')), cp);
   const ls = el('div', 'seg'); for (const [v, l] of [[0, PT('lilP')], [6, PT('lilW') + ' 6'], [12, PT('lilW') + ' 12']]) { const b = el('button', '', l); b.setAttribute('aria-pressed', String(PS.ar === v)); b.onclick = () => { PS.ar = v; for (const x of ls.children) x.setAttribute('aria-pressed', String(x === b)); pofReadouts(); }; ls.append(b); }
@@ -3345,7 +3374,7 @@ function renderPof() {
   const wc = el('div', 'card'); const why = el('div', 'pofwhy'); wc.append(el('h3', '', PT('why')), why, el('div', 'hint', PT('model'))); pofEl.append(wc);
   const mm = el('div', 'card'); const ul = el('ul', 'memlist'); for (const m of PT('mem')) ul.append(el('li', '', m)); mm.append(el('h3', '', PT('memo')), ul); pofEl.append(mm);
   Object.assign(PF.els, {vals, polar, cp, lil, why}); PF.parts = []; PF.eddies = [];
-  pofSyncInputs(); if (!PF.M || PF.M.t !== PS.t || PF.M.m !== PS.m) pofRebuild(); else PF.dirty = true;
+  pofSyncInputs(); if (!PF.M || PF.M.t !== PS.t || PF.M.m !== PS.m || PF.M.pc !== PS.p) pofRebuild(); else PF.dirty = true;
   if (!PF.raf) PF.raf = requestAnimationFrame(pofFrame);
 }
 
