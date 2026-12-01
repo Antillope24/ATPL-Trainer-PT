@@ -179,6 +179,10 @@ details summary.hint{cursor:pointer}
 .pofstate{margin-left:auto;font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
 .pofstate.good{color:var(--good)}.pofstate.warn{color:#b7791f}.pofstate.bad{color:var(--bad);border-color:var(--bad)}
 .pofwhy p{margin:0 0 8px;line-height:1.55}
+.pofglo{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:6px 16px;margin:0}
+.pofglo dt{font-weight:700}
+.pofglo dd{margin:0;line-height:1.5}
+@media(max-width:640px){.pofglo{grid-template-columns:1fr}.pofglo dd{margin-bottom:6px}}
 .pofcharts{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .pofcharts .wide{grid-column:1/-1}
 .pofcharts .wide>div:not(.seg):not(.hint){max-width:560px}
@@ -3008,6 +3012,24 @@ de: { title:'Profil und Strömung', intro:'Stell Anstellwinkel, Dicke und Wölbu
   n_aquila:'Die Aquila fliegt mit einem modernen Laminarprofil von Horstmann und Quast (HQ Reihe). Die genauen Profildaten habe ich nicht, Dicke und Wölbung sind hier geschätzt. Nimm das Bild als Größenordnung, nicht als Aquila Daten.',
   n_a320:'Der A320 hat ein superkritisches Profil für etwa Mach 0,78: flache Oberseite, großer Nasenradius, Wölbung weit hinten, Dicke von rund 15 % an der Wurzel bis 11 % außen. Ein NACA Profil kann diese Form nur grob nachbilden, und die Strömung hier ist langsam und inkompressibel gerechnet. Im Langsamflug braucht der echte Flügel Slats und Flaps, die fehlen hier.',
   n_extra:'Die Extra 300 hat ein symmetrisches Profil (rund 15 % dick), damit sie im Rückenflug genauso fliegt wie normal. Bei 0° entsteht kein Auftrieb. Hier als NACA 0015 angenähert.',
+  fReal:'Reale Strömung (zäh)', fIdeal:'Ideale Strömung (reibungsfrei)', show:'Einblenden', oGeo:'Geometrie', oForce:'Auftrieb und Widerstand', oCp:'Druckpunkt und Luftkraft', oPts:'Strömungspunkte', oBl:'Grenzschicht', oSl:'Stromlinien', oPart:'Partikel',
+  stI:'Ideale Strömung, keine Ablösung',
+  wI:'Ideale Strömung ohne Zähigkeit (Potentialströmung): Es gibt keine Grenzschicht, also auch keine Ablösung und keinen Stall, egal wie groß der Anstellwinkel ist. Der Auftrieb wächst einfach weiter und der Widerstand ist null. Das ist das Paradoxon von d’Alembert: Ohne Reibung gäbe es keinen Widerstand. Erst die Zähigkeit erzeugt die Grenzschicht, den Widerstand und die Ablösung, sie sorgt aber auch dafür, dass die Strömung an der Hinterkante glatt abfließt (Kutta Bedingung) und überhaupt Auftrieb entsteht.',
+  gloss:'Begriffe', glo:[
+   ['Chord line','Profilsehne: gerade Linie von der Vorderkante zur Hinterkante. Bezugslinie für den Anstellwinkel.'],
+   ['Mean camber line','Skelettlinie: liegt überall genau in der Mitte zwischen Ober und Unterseite.'],
+   ['Camber','Wölbung: größter Abstand zwischen Skelettlinie und Sehne, in % der Sehne. Symmetrisches Profil: null.'],
+   ['Thickness','Dicke: größter Abstand zwischen Ober und Unterseite, in % der Sehne (thickness to chord ratio).'],
+   ['Leading edge radius','Nasenradius: Rundung der Nase. Kleine, spitze Nase bedeutet frühen, harten Stall.'],
+   ['Angle of attack α','Anstellwinkel: Winkel zwischen Sehne und Anströmung (relative airflow). Nicht verwechseln mit dem angle of incidence, dem festen Einstellwinkel zwischen Sehne und Flugzeuglängsachse.'],
+   ['Stagnation point','Staupunkt: hier kommt die Luft zum Stehen, der Druck ist am höchsten. Er wandert mit wachsendem α unter die Nase.'],
+   ['Upwash, downwash','Vor dem Profil wird die Luft schon nach oben abgelenkt, dahinter nach unten. Der Flügel lenkt Luft nach unten und bekommt dafür Auftrieb.'],
+   ['Boundary layer','Grenzschicht: dünne Schicht an der Oberfläche, in der die Luft von null auf volles Tempo kommt. Laminar: dünn, wenig Reibung, löst leicht ab. Turbulent: dicker, mehr Reibung, haftet länger.'],
+   ['Transition point','Umschlagpunkt: hier wird die Grenzschicht von laminar zu turbulent. Er wandert mit α nach vorn.'],
+   ['Separation point','Ablösepunkt: hier verlässt die Grenzschicht die Oberfläche. Dahinter liegt das Totwasser.'],
+   ['Centre of pressure (CP)','Druckpunkt: Angriffspunkt der gesamten Luftkraft auf der Sehne. Beim gewölbten Profil wandert er mit steigendem α nach vorn, im Stall wieder nach hinten.'],
+   ['Aerodynamic centre (AC)','Neutralpunkt bei etwa 25 % der Sehne: Um diesen Punkt bleibt das Nickmoment bei Änderung von α gleich.'],
+   ['Total reaction','Luftkraft: Summe aller Druck und Reibungskräfte. Zerlegt in Lift senkrecht und Drag parallel zur Anströmung.']],
   cl:'Auftriebsbeiwert CL', cd:'Widerstandsbeiwert CD', ld:'Gleitzahl L/D', sep:'Ablösepunkt', sepNone:'keine', sepAt:'{x} % Sehne', cpm:'Sogspitze Cp min', a0:'Nullauftriebswinkel', clmax:'CL max', vs:'Stallspeed vs. NACA 2412',
   stA:'Strömung liegt an', stB:'Ablösung beginnt an der Hinterkante', stC:'Kurz vor dem Stall', stD:'Überzogen (Stall)', stN:'Negativer Anstellwinkel',
   lift:'Auftrieb', drag:'Widerstand ×5', wind:'Anströmung', sepL:'Ablösung',
@@ -3045,6 +3067,24 @@ en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness and cam
   n_aquila:'The Aquila uses a modern laminar airfoil by Horstmann and Quast (HQ series). I do not have the exact airfoil data, thickness and camber are estimated here. Take the picture as an order of magnitude, not as Aquila data.',
   n_a320:'The A320 has a supercritical airfoil for about Mach 0.78: flat upper surface, large nose radius, camber far aft, thickness from about 15 % at the root to 11 % outboard. A NACA airfoil can only roughly reproduce this shape, and the flow here is computed slow and incompressible. At low speed the real wing needs slats and flaps, which are missing here.',
   n_extra:'The Extra 300 has a symmetric airfoil (about 15 % thick) so it flies inverted just like upright. At 0° there is no lift. Approximated here as NACA 0015.',
+  fReal:'Real flow (viscous)', fIdeal:'Ideal flow (inviscid)', show:'Show', oGeo:'Geometry', oForce:'Lift and drag', oCp:'Centre of pressure and total reaction', oPts:'Flow points', oBl:'Boundary layer', oSl:'Streamlines', oPart:'Particles',
+  stI:'Ideal flow, no separation',
+  wI:'Ideal flow without viscosity (potential flow): there is no boundary layer, so no separation and no stall, whatever the angle of attack. Lift simply keeps growing and drag is zero. This is d’Alembert’s paradox: without friction there would be no drag. Viscosity creates the boundary layer, the drag and the separation, but it is also what makes the flow leave the trailing edge smoothly (Kutta condition) and so produces lift in the first place.',
+  gloss:'Terms', glo:[
+   ['Chord line','Straight line from the leading edge to the trailing edge. Reference line for the angle of attack.'],
+   ['Mean camber line','Line that is everywhere halfway between the upper and lower surface.'],
+   ['Camber','Maximum distance between mean camber line and chord line, in % of chord. Zero for a symmetric airfoil.'],
+   ['Thickness','Maximum distance between upper and lower surface, in % of chord (thickness to chord ratio).'],
+   ['Leading edge radius','Roundness of the nose. A small, sharp nose means an early and abrupt stall.'],
+   ['Angle of attack α','Angle between chord line and relative airflow. Do not confuse with the angle of incidence, the fixed angle between chord line and the aircraft longitudinal axis.'],
+   ['Stagnation point','Here the air is brought to rest and the pressure is highest. It moves below the nose as α increases.'],
+   ['Upwash, downwash','Ahead of the airfoil the air is already deflected upwards, behind it downwards. The wing turns air down and gets lift in return.'],
+   ['Boundary layer','Thin layer at the surface in which the air goes from zero to full speed. Laminar: thin, little friction, separates easily. Turbulent: thicker, more friction, stays attached longer.'],
+   ['Transition point','Where the boundary layer changes from laminar to turbulent. It moves forward with α.'],
+   ['Separation point','Where the boundary layer leaves the surface. Behind it lies the dead air region.'],
+   ['Centre of pressure (CP)','Point on the chord where the total aerodynamic force acts. On a cambered airfoil it moves forward with increasing α and aft again in the stall.'],
+   ['Aerodynamic centre (AC)','At about 25 % chord: the pitching moment about this point does not change with α.'],
+   ['Total reaction','Sum of all pressure and friction forces. Resolved into lift perpendicular and drag parallel to the relative airflow.']],
   cl:'Lift coefficient CL', cd:'Drag coefficient CD', ld:'Lift to drag L/D', sep:'Separation point', sepNone:'none', sepAt:'{x} % chord', cpm:'Suction peak Cp min', a0:'Zero lift angle', clmax:'CL max', vs:'Stall speed vs NACA 2412',
   stA:'Flow attached', stB:'Separation starts at the trailing edge', stC:'Close to the stall', stD:'Stalled', stN:'Negative angle of attack',
   lift:'Lift', drag:'Drag ×5', wind:'Relative airflow', sepL:'Separation',
@@ -3074,6 +3114,24 @@ fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseu
   n_aquila:'L’Aquila vole avec un profil laminaire moderne de Horstmann et Quast (série HQ). Je n’ai pas les données exactes du profil, l’épaisseur et la cambrure sont estimées ici. Prenez l’image comme un ordre de grandeur, pas comme des données Aquila.',
   n_a320:'L’A320 a un profil supercritique pour environ Mach 0,78 : extrados plat, grand rayon de bord d’attaque, cambrure très en arrière, épaisseur d’environ 15 % à l’emplanture à 11 % vers l’extérieur. Un profil NACA ne reproduit cette forme que grossièrement, et l’écoulement est calculé ici lent et incompressible. À basse vitesse la vraie aile a besoin de becs et de volets, absents ici.',
   n_extra:'L’Extra 300 a un profil symétrique (environ 15 % d’épaisseur) pour voler sur le dos comme à l’endroit. À 0° il n’y a pas de portance. Approché ici par un NACA 0015.',
+  fReal:'Écoulement réel (visqueux)', fIdeal:'Écoulement idéal (non visqueux)', show:'Afficher', oGeo:'Géométrie', oForce:'Portance et traînée', oCp:'Centre de poussée et résultante', oPts:'Points d’écoulement', oBl:'Couche limite', oSl:'Lignes de courant', oPart:'Particules',
+  stI:'Écoulement idéal, pas de décollement',
+  wI:'Écoulement idéal sans viscosité (écoulement potentiel) : il n’y a pas de couche limite, donc ni décollement ni décrochage, quelle que soit l’incidence. La portance continue simplement de croître et la traînée est nulle. C’est le paradoxe de d’Alembert : sans frottement, pas de traînée. La viscosité crée la couche limite, la traînée et le décollement, mais c’est aussi elle qui fait quitter le bord de fuite en douceur (condition de Kutta) et donc qui permet la portance.',
+  gloss:'Vocabulaire', glo:[
+   ['Chord line','Corde : droite du bord d’attaque au bord de fuite. Référence pour l’incidence.'],
+   ['Mean camber line','Ligne moyenne : partout à mi-distance entre extrados et intrados.'],
+   ['Camber','Cambrure : écart maximal entre ligne moyenne et corde, en % de la corde. Nulle pour un profil symétrique.'],
+   ['Thickness','Épaisseur : écart maximal entre extrados et intrados, en % de la corde (épaisseur relative).'],
+   ['Leading edge radius','Rayon de bord d’attaque. Un nez petit et pointu donne un décrochage précoce et brutal.'],
+   ['Angle of attack α','Incidence : angle entre la corde et le vent relatif. À ne pas confondre avec l’angle de calage, fixe, entre la corde et l’axe longitudinal de l’avion.'],
+   ['Stagnation point','Point d’arrêt : l’air y est immobilisé, la pression y est maximale. Il descend sous le nez quand α augmente.'],
+   ['Upwash, downwash','Devant le profil l’air est déjà dévié vers le haut, derrière vers le bas. L’aile dévie l’air vers le bas et reçoit la portance en retour.'],
+   ['Boundary layer','Couche limite : fine couche où l’air passe de zéro à la pleine vitesse. Laminaire : mince, peu de frottement, décolle facilement. Turbulente : plus épaisse, plus de frottement, reste attachée plus longtemps.'],
+   ['Transition point','Point de transition : la couche limite passe de laminaire à turbulente. Il avance avec α.'],
+   ['Separation point','Point de décollement : la couche limite quitte la surface. Derrière se trouve la zone d’eau morte.'],
+   ['Centre of pressure (CP)','Centre de poussée : point de la corde où s’applique la résultante. Sur un profil cambré il avance quand α augmente et recule au décrochage.'],
+   ['Aerodynamic centre (AC)','Foyer, vers 25 % de la corde : le moment de tangage autour de ce point ne varie pas avec α.'],
+   ['Total reaction','Résultante aérodynamique : somme des forces de pression et de frottement. Décomposée en portance perpendiculaire et traînée parallèle au vent relatif.']],
   cl:'Coefficient de portance CL', cd:'Coefficient de traînée CD', ld:'Finesse L/D', sep:'Point de décollement', sepNone:'aucun', sepAt:'{x} % de la corde', cpm:'Pic de dépression Cp min', a0:'Incidence de portance nulle', clmax:'CL max', vs:'Décrochage vs NACA 2412',
   stA:'Écoulement attaché', stB:'Le décollement commence au bord de fuite', stC:'Proche du décrochage', stD:'Décroché', stN:'Incidence négative',
   lift:'Portance', drag:'Traînée ×5', wind:'Vent relatif', sepL:'Décollement',
@@ -3096,7 +3154,7 @@ fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseu
 POF_T.en.mem = POF_T.de.mem; POF_T.fr.mem = POF_T.de.mem;
 const PT = k => POF_T[LANG][k] ?? POF_T.de[k];
 const pofEl = $('#pof');
-const PS = {a: 4, t: 12, m: 2, p: 40, view: 'speed', run: true, sweep: 0, ar: 0, note: ''};
+const PS = {a: 4, t: 12, m: 2, p: 40, view: 'speed', run: true, sweep: 0, ar: 0, note: '', ideal: false, ov: {geo: false, force: true, cp: false, pts: true, bl: false, sl: false, part: true}};
 const POF_PRE = {p1: [12, 2, 40], p2: [18, 2, 40], p3: [8, 1, 40], p4: [6, 0, 40], p5: [12, 6, 40], p6: [12, 0, 40]};
 const POF_AC = {c172: [12, 2, 40], pa28: [15, 2, 50], da40: [14, 6, 50], aquila: [15, 3, 45], a320: [12, 2, 65], extra: [15, 0, 40]};
 const D2R = Math.PI / 180;
@@ -3173,11 +3231,12 @@ function pofParams(t, m) {
   return {a1, s1: Math.min(4, Math.max(0.6, 0.6 + (t - 6) * 0.24)), s2: Math.min(5, Math.max(0.45, 0.45 + (t - 6) * 0.3)), a1n: as - 0.4 * m};
 }
 function sepF(ae, a1, s1, s2) { return ae <= a1 ? 1 - 0.3 * Math.exp((ae - a1) / s1) : 0.03 + 0.67 * Math.exp((a1 - ae) / s2); }
-function pofAero(M, alpha) {
+function pofAero(M, alpha, ideal = false) {
   const ca = Math.cos(alpha * D2R), sa = Math.sin(alpha * D2R), {sol, par} = M, {P, N, Vt, K} = sol;
   const gK = -(ca * K[0] + sa * K[1]) / K[2];
   const clOf = g => { let cl = 0; for (let i = 0; i < N; i++) { const v = ca * Vt[0][i] + sa * Vt[1][i] + g * Vt[2][i]; cl -= (1 - v * v) * (-sa * P[i].nx + ca * P[i].ny) * P[i].L; } return cl; };
   const visc = 0.95 - Math.max(0, M.t - 12) * 0.006, clPot = clOf(gK) * visc, ae = alpha - M.a0;
+  if (ideal) { const cp = new Float64Array(N); let cpm = 0; for (let i = 0; i < N; i++) { const v = ca * Vt[0][i] + sa * Vt[1][i] + gK * Vt[2][i]; cp[i] = 1 - v * v; if (cp[i] < cpm) cpm = cp[i]; } const c0 = clOf(gK); return {cl: c0, clPot: c0, cd: 0, f: 1, g: gK, k: 1, cp, cpm, ae, upper: ae >= 0}; }
   const f = ae >= 0 ? sepF(ae, par.a1, par.s1, par.s2) : sepF(-ae, par.a1n, par.s1, par.s2);
   const k = Math.pow((1 + Math.sqrt(f)) / 2, 2), cl = clPot * k, g = gK * k;
   const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f);
@@ -3205,7 +3264,7 @@ const PF = {M: null, F: null, ref: null, aero: null, ux: null, uy: null, wk: nul
 const toDisp = (bx, by, ca, sa) => [0.25 + (bx - 0.25) * ca + by * sa, -(bx - 0.25) * sa + by * ca];
 function pofRebuild() { PF.M = pofModel(PS.t, PS.m, PS.p); PF.F = bodyField(PF.M.sol, PF.M.geo.pts); if (!PF.ref) PF.ref = pofModel(12, 2).clmax; PF.dirty = true; }
 function pofField() {
-  const M = PF.M, a = PS.a, ca = Math.cos(a * D2R), sa = Math.sin(a * D2R), A = pofAero(M, a), F = PF.F, n = VW.nx * VW.ny; PF.aero = A;
+  const M = PF.M, a = PS.a, ca = Math.cos(a * D2R), sa = Math.sin(a * D2R), A = pofAero(M, a, PS.ideal), F = PF.F, n = VW.nx * VW.ny; PF.aero = A;
   if (!PF.ux) { PF.ux = new Float32Array(n); PF.uy = new Float32Array(n); PF.wk = new Float32Array(n); PF.solid = new Uint8Array(n); }
   const pts = M.geo.pts, surf = A.upper ? M.geo.up : M.geo.lo, xs = Math.max(0.015, Math.min(1, A.f));
   let k = 0; while (k < surf.length - 2 && surf[k + 1][0] < xs) k++; const u = (xs - surf[k][0]) / Math.max(1e-6, surf[k + 1][0] - surf[k][0]);
@@ -3232,14 +3291,16 @@ function pofField() {
     }
     PF.ux[q] = ux; PF.uy[q] = uy; PF.wk[q] = w;
   }
+  PF.sl = [];
+  for (let y0 = VW.y0 + 0.05; y0 < VW.y1; y0 += 0.1) { const line = [[VW.x0, y0]]; let x = VW.x0, y = y0; for (let n = 0; n < 500; n++) { const v = pofVel(x, y, true), sp = Math.hypot(v[0], v[1]); if (sp < 0.04 || v[2] > 0.45) break; x += v[0] / sp * 0.012; y += v[1] / sp * 0.012; if (x > VW.x1 || y > VW.y1 || y < VW.y0) break; const gi = Math.floor((x - VW.x0) / (VW.x1 - VW.x0) * VW.nx), gj = Math.floor((y - VW.y0) / (VW.y1 - VW.y0) * VW.ny); if (PF.solid[gj * VW.nx + gi]) break; if (n % 2) line.push([x, y]); } PF.sl.push(line); }
   PF.dirty = false; pofReadouts();
 }
-function pofVel(x, y) {
+function pofVel(x, y, noEd) {
   const gx = (x - VW.x0) / (VW.x1 - VW.x0) * VW.nx - 0.5, gy = (y - VW.y0) / (VW.y1 - VW.y0) * VW.ny - 0.5;
   const i0 = Math.max(0, Math.min(VW.nx - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(VW.ny - 2, Math.floor(gy))), fx = Math.max(0, Math.min(1, gx - i0)), fy = Math.max(0, Math.min(1, gy - j0)), o = j0 * VW.nx + i0;
   const b = A => A[o] * (1 - fx) * (1 - fy) + A[o + 1] * fx * (1 - fy) + A[o + VW.nx] * (1 - fx) * fy + A[o + VW.nx + 1] * fx * fy;
   let ux = b(PF.ux), uy = b(PF.uy); const w = b(PF.wk);
-  if (w > 0.01) for (const e of PF.eddies) { const dx = x - e.x, dy = y - e.y, r2 = dx * dx + dy * dy + 1e-5, k = e.g / (2 * Math.PI * r2) * (1 - Math.exp(-r2 / (e.rc * e.rc))) * Math.min(1, w * 2); ux -= dy * k; uy += dx * k; }
+  if (w > 0.01 && !noEd) for (const e of PF.eddies) { const dx = x - e.x, dy = y - e.y, r2 = dx * dx + dy * dy + 1e-5, k = e.g / (2 * Math.PI * r2) * (1 - Math.exp(-r2 / (e.rc * e.rc))) * Math.min(1, w * 2); ux -= dy * k; uy += dx * k; }
   return [ux, uy, w];
 }
 const pofColor = (() => { const st = [[0, [28, 38, 110]], [0.2, [36, 110, 200]], [0.4, [60, 185, 190]], [0.55, [120, 200, 120]], [0.7, [235, 215, 85]], [0.85, [240, 140, 50]], [1, [200, 45, 40]]], lut = new Uint8Array(256 * 3);
@@ -3270,7 +3331,8 @@ function pofFrame() {
   hc.putImageData(img, 0, 0); const ctx = PF.els.ctx; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(PF.els.small, 0, 0, VW.W, VW.H);
   // Partikel
   const pc = PF.els.pctx, X = x => (x - VW.x0) / (VW.x1 - VW.x0) * VW.W, Y = y => (VW.y1 - y) / (VW.y1 - VW.y0) * VW.H;
-  if (PS.run) {
+  if (!PS.ov.part) pc.clearRect(0, 0, VW.W, VW.H);
+  if (PS.run && PS.ov.part) {
     pc.globalCompositeOperation = 'destination-out'; pc.fillStyle = 'rgba(0,0,0,0.075)'; pc.fillRect(0, 0, VW.W, VW.H); pc.globalCompositeOperation = 'source-over';
     pc.lineWidth = 1.3; pc.lineCap = 'round';
     while (PF.parts.length < 620) PF.parts.push({x: VW.x0 + Math.random() * (VW.x1 - VW.x0), y: VW.y0 + Math.random() * (VW.y1 - VW.y0), life: 200 + Math.random() * 300});
@@ -3291,20 +3353,69 @@ function pofReadouts() {
   const A = PF.aero, M = PF.M, E = PF.els; if (!E.ov) return;
   const X = x => (x - VW.x0) / (VW.x1 - VW.x0) * VW.W, Y = y => (VW.y1 - y) / (VW.y1 - VW.y0) * VW.H, S = PF.S, sg = A.upper ? 1 : -1;
   const sepOn = A.f < 0.985, stalled = A.f < 0.45, xsPct = Math.round(Math.max(1, A.f * 100));
-  let o = `<polygon points="${PF.poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="#1b2230" stroke="#f4f6f8" stroke-width="2" stroke-linejoin="round"/>`;
-  const ca = Math.cos(PS.a * D2R), sa = Math.sin(PS.a * D2R), le = toDisp(-0.25, 0, ca, sa), te = toDisp(1.35, 0, ca, sa);
-  o += `<line x1="${X(le[0])}" y1="${Y(le[1])}" x2="${X(te[0])}" y2="${Y(te[1])}" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 5" opacity=".55"/><line x1="${X(-0.6)}" y1="${Y(0)}" x2="${X(0.25)}" y2="${Y(0)}" stroke="#ffffff" stroke-width="1" opacity=".55"/>`;
-  o += `<text x="${X(-0.62)}" y="${Y(0) - 8}" font-size="15" fill="#fff" style="paint-order:stroke;stroke:#0008;stroke-width:3px">α ${nf(PS.a, 1)}°</text>`;
-  o += `<g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="18" y1="34" x2="92" y2="34"/><path d="M92 28l12 6l-12 6z"/></g><text x="18" y="22" font-size="14" fill="#fff" style="paint-order:stroke;stroke:#0008;stroke-width:3px">${PT('wind')}</text>`;
+  const ca = Math.cos(PS.a * D2R), sa = Math.sin(PS.a * D2R), Dp = (bx, by) => { const d = toDisp(bx, by, ca, sa); return [X(d[0]), Y(d[1])]; }, sc = VW.W / (VW.x1 - VW.x0), OV = PS.ov;
+  const lab = (x, y, t, c = '#fff', an = 'start', sz = 13, w = 600) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" font-size="${sz}" font-weight="${w}" fill="${c}" style="paint-order:stroke;stroke:#000b;stroke-width:3px">${t}</text>`;
+  const pl = (pts, c, w = 2, dash = '', fill = 'none', op = 1) => `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="${fill}" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} opacity="${op}" stroke-linejoin="round"/>`;
+  let o = '';
+  if (OV.sl && PF.sl) for (const l of PF.sl) o += pl(l.map(p => [X(p[0]), Y(p[1])]), '#ffffff', 1.3, '', 'none', 0.75);
+  o += `<polygon points="${PF.poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="#1b2230" stroke="#f4f6f8" stroke-width="2" stroke-linejoin="round"/>`;
+  const mF = M.m / 100, pF = M.pc / 100, ycF = x => mF === 0 ? 0 : x < pF ? mF / (pF * pF) * (2 * pF * x - x * x) : mF / ((1 - pF) * (1 - pF)) * (1 - 2 * pF + 2 * pF * x - x * x);
+  // Grenzschicht (nicht maßstäblich): laminar, Umschlag, turbulent, bis zur Ablösung
+  const aeP = Math.max(0, A.ae), xs = A.f < 0.985 ? Math.max(0.015, A.f) : 1, sideS = A.upper ? M.geo.up : M.geo.lo, sideO = A.upper ? M.geo.lo : M.geo.up, sgn2 = A.upper ? 1 : -1;
+  const xtrS = Math.max(0.03, Math.min(0.6, 0.55 - 0.04 * Math.abs(A.ae) - Math.max(0, 12 - M.t) * 0.03)), xtrO = Math.max(0.2, Math.min(0.9, 0.5 + 0.03 * Math.abs(A.ae))), lamSep = xtrS >= xs;
+  const band = (surf, sg, x0, x1, d0, grow, col) => { const a = [], b = []; for (let i = 0; i < surf.length - 1; i++) { const x = surf[i][0]; if (x < x0 - 1e-6 || x > x1 + 1e-6) continue; const tx = surf[i + 1][0] - surf[i][0], ty = surf[i + 1][1] - surf[i][1], L = Math.hypot(tx, ty) || 1, d = d0 + grow(Math.max(0, x - x0)); a.push(Dp(surf[i][0], surf[i][1])); b.push(Dp(surf[i][0] - sg * ty / L * d, surf[i][1] + sg * tx / L * d)); } return a.length > 1 ? `<polygon points="${a.concat(b.reverse()).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="${col}" opacity=".8"/>` : ''; };
+  const surfPt = (surf, x) => { let k = 0; while (k < surf.length - 2 && surf[k + 1][0] < x) k++; const u = (x - surf[k][0]) / Math.max(1e-6, surf[k + 1][0] - surf[k][0]); return [surf[k][0] + u * (surf[k + 1][0] - surf[k][0]), surf[k][1] + u * (surf[k + 1][1] - surf[k][1])]; };
+  if (OV.bl && !PS.ideal) {
+    const dl = x => 0.03 * Math.sqrt(x), xe = Math.min(xs, 1), xt = Math.min(xtrS, xe), dT0 = 0.004 + dl(xt);
+    o += band(sideS, sgn2, 0, xt, 0.004, dl, '#3aa0ff'); if (!lamSep) o += band(sideS, sgn2, xt, xe, dT0, x => 0.065 * Math.pow(x, 0.8), '#ff9f43');
+    o += band(sideO, -sgn2, 0, xtrO, 0.004, dl, '#3aa0ff') + band(sideO, -sgn2, xtrO, 1, 0.004 + dl(xtrO), x => 0.065 * Math.pow(x, 0.8), '#ff9f43');
+    const pT = surfPt(sideS, xt), dT = Dp(pT[0], pT[1]), pL = surfPt(sideS, xt * 0.5), dL = Dp(pL[0], pL[1]);
+    o += lab(dL[0], dL[1] - sgn2 * 34, 'Laminar boundary layer', '#8cc8ff', 'middle', 12);
+    if (!lamSep) { const pM = surfPt(sideS, (xt + xe) / 2), dM = Dp(pM[0], pM[1]); o += `<circle cx="${dT[0]}" cy="${dT[1]}" r="5" fill="#fff" stroke="#1b2230" stroke-width="2"/>` + lab(dT[0], dT[1] - sgn2 * 16, 'Transition point', '#fff', 'middle', 12) + lab(dM[0] + 20, dM[1] - sgn2 * 40, 'Turbulent boundary layer', '#ffc078', 'middle', 12); }
+    else o += lab(dT[0] + 30, dT[1] - sgn2 * 52, 'Laminar separation: no turbulent layer forms', '#ffd23f', 'start', 12);
+  }
+  // Geometrie
+  if (OV.geo) {
+    const le = Dp(0, 0), te = Dp(1, 0), cam = []; for (let i = 0; i <= 40; i++) cam.push(Dp(i / 40, ycF(i / 40)));
+    o += pl([le, te], '#ffffff', 2) + pl(cam, '#ffd23f', 2, '7 4');
+    const ext1 = Dp(-0.45, 0), ext2 = Dp(1.3, 0); o += pl([ext1, le], '#ffffff', 1, '5 5', 'none', .7) + pl([te, ext2], '#ffffff', 1, '5 5', 'none', .7);
+    o += lab(Dp(0.62, 0)[0], Dp(0.62, 0)[1] + 17, 'Chord line', '#fff', 'middle', 12);
+    if (M.m > 0) { const a = Dp(pF, 0), b = Dp(pF, ycF(pF)); o += pl([a, b], '#ffd23f', 2.5) + lab(Dp(0.78, ycF(0.78))[0], Dp(0.78, ycF(0.78))[1] - 30, 'Mean camber line', '#ffd23f', 'middle', 12) + lab(b[0] + 6, b[1] - 34, `Max camber ${M.m} % at ${M.pc} %`, '#ffd23f', 'start', 12) + `<line x1="${b[0]}" y1="${b[1]}" x2="${b[0] + 4}" y2="${b[1] - 30}" stroke="#ffd23f" stroke-width="1"/>`; }
+    const tu = surfPt(M.geo.up, 0.3), tl = surfPt(M.geo.lo, 0.3), a = Dp(tu[0], tu[1]), b = Dp(tl[0], tl[1]); o += pl([a, b], '#7dff9a', 2.5) + `<path d="M${a[0] - 5} ${a[1]}h10M${b[0] - 5} ${b[1]}h10" stroke="#7dff9a" stroke-width="2"/>` + lab(b[0] - 4, b[1] + 30, `Max thickness ${M.t} % at 30 %`, '#7dff9a', 'middle', 12) + `<line x1="${b[0]}" y1="${b[1]}" x2="${b[0]}" y2="${b[1] + 18}" stroke="#7dff9a" stroke-width="1"/>`;
+    const r = 1.1019 * Math.pow(M.t / 100, 2), c = Dp(r, 0); o += `<circle cx="${c[0]}" cy="${c[1]}" r="${Math.max(2, r * sc)}" fill="none" stroke="#ff8fd0" stroke-width="2"/>` + lab(le[0] - 12, le[1] + 44, 'Leading edge radius', '#ff8fd0', 'end', 12) + `<line x1="${c[0]}" y1="${c[1]}" x2="${le[0] - 14}" y2="${le[1] + 32}" stroke="#ff8fd0" stroke-width="1"/>`;
+    o += `<circle cx="${le[0]}" cy="${le[1]}" r="4" fill="#fff"/><circle cx="${te[0]}" cy="${te[1]}" r="4" fill="#fff"/>` + lab(le[0] - 10, le[1] - 12, 'Leading edge', '#fff', 'end', 12) + lab(te[0] + 10, te[1] + 18, 'Trailing edge', '#fff', 'start', 12);
+    // Anstellwinkel Bogen zwischen Anströmung (waagerecht) und verlängerter Sehne
+    const q0 = [X(0.25), Y(0)], R0 = 0.62 * sc, a1 = Math.PI, a2 = Math.PI - PS.a * D2R; if (Math.abs(PS.a) > 0.4) { o += `<path d="M${q0[0] + R0 * Math.cos(a1)} ${q0[1] - R0 * Math.sin(a1)} A${R0} ${R0} 0 0 ${PS.a > 0 ? 0 : 1} ${q0[0] + R0 * Math.cos(a2)} ${q0[1] - R0 * Math.sin(a2)}" fill="none" stroke="#fff" stroke-width="2"/>`; }
+    o += `<line x1="${X(-0.72)}" y1="${Y(0)}" x2="${X(0.25)}" y2="${Y(0)}" stroke="#ffffff" stroke-width="1.2"/>` + lab(X(-0.72), Y(0) - 8, `Angle of attack α ${nf(PS.a, 1)}°`, '#fff', 'start', 13) + lab(X(-0.72), Y(0) + 18, 'Relative airflow', '#fff', 'start', 12, 400);
+  } else {
+    const le = toDisp(-0.25, 0, ca, sa), te = toDisp(1.35, 0, ca, sa);
+    o += `<line x1="${X(le[0])}" y1="${Y(le[1])}" x2="${X(te[0])}" y2="${Y(te[1])}" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 5" opacity=".55"/><line x1="${X(-0.6)}" y1="${Y(0)}" x2="${X(0.25)}" y2="${Y(0)}" stroke="#ffffff" stroke-width="1" opacity=".55"/>` + lab(X(-0.62), Y(0) - 8, `α ${nf(PS.a, 1)}°`, '#fff', 'start', 15, 400);
+  }
+  o += `<g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="18" y1="34" x2="92" y2="34"/><path d="M92 28l12 6l-12 6z"/></g>` + lab(18, 22, PT('wind'), '#fff', 'start', 14, 400);
+  // Kräfte
   const q = [X(0.25), Y(0)], Ls = A.cl * 118, Ds = A.cd * 118 * 5;
-  if (Math.abs(Ls) > 4) o += `<g stroke="#39d98a" fill="#39d98a" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] - Ls + Math.sign(Ls) * 10}"/><path d="M${q[0] - 9} ${q[1] - Ls + Math.sign(Ls) * 12}L${q[0]} ${q[1] - Ls}L${q[0] + 9} ${q[1] - Ls + Math.sign(Ls) * 12}z" stroke-width="1"/></g><text x="${q[0] + 14}" y="${q[1] - Ls + (Ls > 0 ? 14 : -4)}" font-size="15" font-weight="700" fill="#39d98a" style="paint-order:stroke;stroke:#000a;stroke-width:3px">${PT('lift')}</text>`;
-  if (Ds > 6) o += `<g stroke="#ff6b6b" fill="#ff6b6b" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0] + Ds - 10}" y2="${q[1]}"/><path d="M${q[0] + Ds - 12} ${q[1] - 9}L${q[0] + Ds} ${q[1]}L${q[0] + Ds - 12} ${q[1] + 9}z" stroke-width="1"/></g><text x="${q[0] + Ds + 8}" y="${q[1] + 22}" font-size="14" font-weight="700" fill="#ff6b6b" style="paint-order:stroke;stroke:#000a;stroke-width:3px">${PT('drag')}</text>`;
-  if (sepOn) o += `<circle cx="${X(S[0])}" cy="${Y(S[1])}" r="7" fill="#ffd23f" stroke="#1b2230" stroke-width="2"/><text x="${X(S[0])}" y="${Y(S[1]) - sg * 16 + (sg < 0 ? 12 : 0)}" text-anchor="middle" font-size="14" font-weight="700" fill="#ffd23f" style="paint-order:stroke;stroke:#000a;stroke-width:3px">${PT('sepL')} ${xsPct} %</text>`;
+  if (OV.force) {
+    if (Math.abs(Ls) > 4) o += `<g stroke="#39d98a" fill="#39d98a" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] - Ls + Math.sign(Ls) * 10}"/><path d="M${q[0] - 9} ${q[1] - Ls + Math.sign(Ls) * 12}L${q[0]} ${q[1] - Ls}L${q[0] + 9} ${q[1] - Ls + Math.sign(Ls) * 12}z" stroke-width="1"/></g>` + lab(q[0] + 14, q[1] - Ls + (Ls > 0 ? 14 : -4), PT('lift'), '#39d98a', 'start', 15, 700);
+    if (Ds > 6) o += `<g stroke="#ff6b6b" fill="#ff6b6b" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0] + Ds - 10}" y2="${q[1]}"/><path d="M${q[0] + Ds - 12} ${q[1] - 9}L${q[0] + Ds} ${q[1]}L${q[0] + Ds - 12} ${q[1] + 9}z" stroke-width="1"/></g>` + lab(q[0] + Ds + 8, q[1] + 22, PT('drag'), '#ff6b6b', 'start', 14, 700);
+  }
+  if (OV.cp) {
+    const P = M.sol.P; let Fn = 0, Mx = 0; for (let i = 0; i < M.sol.N; i++) { const fn = -A.cp[i] * P[i].ny * P[i].L; Fn += fn; Mx += fn * P[i].cx; }
+    const ac = Dp(0.25, ycF(0.25) * 0); o += `<circle cx="${ac[0]}" cy="${ac[1]}" r="5" fill="#fff" stroke="#1b2230" stroke-width="2"/>` + lab(ac[0] - 8, ac[1] + 20, 'AC 25 %', '#fff', 'end', 12);
+    if (Math.abs(Fn) > 0.12) { const xcp = Math.max(0.02, Math.min(1.1, Mx / Fn)), c = Dp(xcp, 0), tx = c[0] + A.cd * 118, ty = c[1] - A.cl * 118, an = Math.atan2(ty - c[1], tx - c[0]);
+      o += `<line x1="${c[0]}" y1="${c[1]}" x2="${tx}" y2="${ty}" stroke="#ffd23f" stroke-width="4"/><path d="M${tx} ${ty}l${-14 * Math.cos(an - 0.4)} ${-14 * Math.sin(an - 0.4)}M${tx} ${ty}l${-14 * Math.cos(an + 0.4)} ${-14 * Math.sin(an + 0.4)}" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${c[0]}" cy="${c[1]}" r="6" fill="#ffd23f" stroke="#1b2230" stroke-width="2"/>` + lab(c[0] + 10, c[1] + 20, `CP ${Math.round(xcp * 100)} %`, '#ffd23f', 'start', 12, 700) + lab(tx + 10, ty + 4, 'Total reaction', '#ffd23f', 'start', 13, 700); }
+  }
+  // Strömungspunkte
+  if (OV.pts) {
+    const P = M.sol.P, Vt = M.sol.Vt; let bi = -1, bv = 9; for (let i = 0; i < M.sol.N; i++) { if (P[i].cx > 0.35) continue; const v = Math.abs(ca * Vt[0][i] + sa * Vt[1][i] + A.g * Vt[2][i]); if (v < bv) { bv = v; bi = i; } }
+    if (bi >= 0) { const s = Dp(P[bi].cx, P[bi].cy); o += `<circle cx="${s[0]}" cy="${s[1]}" r="6" fill="#35e0ff" stroke="#1b2230" stroke-width="2"/>` + lab(s[0] - 12, s[1] + (P[bi].ny < 0 ? 22 : -12), 'Stagnation point', '#35e0ff', 'end', 12, 700); }
+    if (A.cl > 0.25) o += lab(X(-0.42), Y(0.2) , 'Upwash ↗', '#fff', 'middle', 13, 400) + lab(X(1.75), Y(PF.E[1] + 0.33), 'Downwash ↘', '#fff', 'middle', 13, 400);
+    if (sepOn) o += `<circle cx="${X(S[0])}" cy="${Y(S[1])}" r="7" fill="#ffd23f" stroke="#1b2230" stroke-width="2"/>` + lab(X(S[0]), Y(S[1]) - sg * 16 + (sg < 0 ? 12 : 0), `Separation point ${xsPct} %`, '#ffd23f', 'middle', 13, 700);
+  }
   E.ov.innerHTML = o;
-  const state = A.ae < -0.5 && !sepOn ? 'stN' : !sepOn ? 'stA' : stalled ? 'stD' : A.f < 0.75 ? 'stC' : 'stB';
-  E.state.textContent = PT(state); E.state.className = 'pofstate ' + (state === 'stD' ? 'bad' : state === 'stC' ? 'warn' : state === 'stB' ? 'warn' : 'good');
+  const state = PS.ideal ? 'stI' : A.ae < -0.5 && !sepOn ? 'stN' : !sepOn ? 'stA' : stalled ? 'stD' : A.f < 0.75 ? 'stC' : 'stB';
+  E.state.textContent = PT(state); E.state.className = 'pofstate ' + (state === 'stI' ? 'good' : state === 'stD' ? 'bad' : state === 'stC' ? 'warn' : state === 'stB' ? 'warn' : 'good');
   const V = E.vals; V.innerHTML = ''; const tile = (l, v, s, c) => { const d = el('div'); d.append(el('span', '', l)); const b = el('b', '', v); if (c) b.style.color = c; d.append(b); if (s) d.append(el('small', '', s)); V.append(d); };
-  tile(PT('cl'), nf(A.cl, 2), '', 'var(--good)'); tile(PT('cd'), nf(A.cd, 3), '', 'var(--bad)'); tile(PT('ld'), nf(A.cl / A.cd, 0)); tile(PT('sep'), sepOn ? fmt(PT('sepAt'), {x: xsPct}) : PT('sepNone'));
+  tile(PT('cl'), nf(A.cl, 2), '', 'var(--good)'); tile(PT('cd'), nf(A.cd, 3), '', 'var(--bad)'); tile(PT('ld'), A.cd > 0 ? nf(A.cl / A.cd, 0) : '∞'); tile(PT('sep'), sepOn ? fmt(PT('sepAt'), {x: xsPct}) : PT('sepNone'));
   tile(PT('cpm'), nf(A.cpm, 1)); tile(PT('a0'), nf(M.a0, 1) + '°'); tile(PT('clmax'), nf(M.clmax, 2), '@ ' + nf(M.as, 0) + '°'); tile(PT('vs'), sgn((Math.sqrt(PF.ref / M.clmax) - 1) * 100, 0) + ' %');
   // Auftriebskurve
   { const W = 420, H = 250, L = 40, R = W - 10, T = 12, B = H - 30, ax = a => L + (a + 8) / 33 * (R - L), cy = c => B - (c + 0.6) / 2.6 * (B - T);
@@ -3343,7 +3454,7 @@ function pofReadouts() {
   // Erklärung
   const v = {x: xsPct, clmax: nf(M.clmax, 2), as: nf(M.as, 0), a0: nf(M.a0, 1), m: PS.m};
   E.why.innerHTML = ''; if (PS.note) { const nb = el('p', 'pofnote'); nb.append(el('b', '', PT(PS.note) + ': '), PT('n_' + PS.note)); E.why.append(nb); }
-  E.why.append(el('p', '', fmt(PT(state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : PT('tSym')));
+  E.why.append(el('p', '', fmt(PT(state === 'stI' ? 'wI' : state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : PT('tSym')));
 }
 function pofSyncInputs() { for (const [k, [rg, nm]] of Object.entries(PF.inp || {})) { rg.value = PS[k]; if (document.activeElement !== nm) nm.value = k === 'a' ? (Math.round(PS.a * 10) / 10) : PS[k]; } }
 function renderPof() {
@@ -3357,6 +3468,8 @@ function renderPof() {
   const vs = el('div', 'seg'); vs.title = PT('view'); for (const [k, l] of [['speed', 'vSpeed'], ['press', 'vPress']]) { const b = el('button', '', PT(l)); b.setAttribute('aria-pressed', String(PS.view === k)); b.onclick = () => { PS.view = k; for (const x of vs.children) x.setAttribute('aria-pressed', String(x === b)); leg.dataset.v = k; legTxt(); }; vs.append(b); } tb.append(vs);
   const bRun = btn(PS.run ? PT('pause') : PT('play'), () => { PS.run = !PS.run; bRun.textContent = PS.run ? PT('pause') : PT('play'); }); const bSw = btn(PT('sweep'), () => { PS.sweep = PS.sweep ? 0 : 1; bSw.setAttribute('aria-pressed', String(!!PS.sweep)); if (PS.sweep) PS.run = true, bRun.textContent = PT('pause'); }); bSw.setAttribute('aria-pressed', String(!!PS.sweep)); tb.append(bRun, bSw);
   const state = el('span', 'pofstate good', ''); tb.append(state); card.append(tb);
+  const tb2 = el('div', 'toolbar'); const fs = el('div', 'seg'); for (const [v, l] of [[false, 'fReal'], [true, 'fIdeal']]) { const b = el('button', '', PT(l)); b.setAttribute('aria-pressed', String(PS.ideal === v)); b.onclick = () => { PS.ideal = v; for (const x of fs.children) x.setAttribute('aria-pressed', String(x === b)); PF.eddies = []; PF.dirty = true; }; fs.append(b); } tb2.append(fs);
+  tb2.append(el('span', 'eyebrow', PT('show'))); for (const [k, l] of [['geo', 'oGeo'], ['force', 'oForce'], ['cp', 'oCp'], ['pts', 'oPts'], ['bl', 'oBl'], ['sl', 'oSl'], ['part', 'oPart']]) { const b = btn(PT(l), () => { PS.ov[k] = !PS.ov[k]; b.setAttribute('aria-pressed', String(PS.ov[k])); pofReadouts(); }); b.setAttribute('aria-pressed', String(PS.ov[k])); tb2.append(b); } card.append(tb2);
   const stage = el('div', 'pofstage'); const heat = document.createElement('canvas'); heat.width = VW.W; heat.height = VW.H; const part = document.createElement('canvas'); part.width = VW.W; part.height = VW.H;
   const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ov.setAttribute('viewBox', `0 0 ${VW.W} ${VW.H}`); ov.setAttribute('aria-hidden', 'true'); stage.append(heat, part, ov); card.append(stage);
   const leg = el('div', 'pofleg'); leg.dataset.v = PS.view; const l1 = el('span'), l2 = el('span'), bar = el('i'); const legTxt = () => { l1.textContent = PS.view === 'press' ? (LANG === 'en' ? 'low pressure (suction)' : LANG === 'fr' ? 'basse pression (dépression)' : 'niedriger Druck (Sog)') : (LANG === 'en' ? 'slow' : LANG === 'fr' ? 'lent' : 'langsam'); l2.textContent = PS.view === 'press' ? (LANG === 'en' ? 'high pressure' : LANG === 'fr' ? 'haute pression' : 'hoher Druck') : (LANG === 'en' ? 'fast' : LANG === 'fr' ? 'rapide' : 'schnell'); }; legTxt(); leg.append(l1, bar, l2); card.append(leg);
@@ -3372,6 +3485,7 @@ function renderPof() {
   const ls = el('div', 'seg'); for (const [v, l] of [[0, PT('lilP')], [6, PT('lilW') + ' 6'], [12, PT('lilW') + ' 12']]) { const b = el('button', '', l); b.setAttribute('aria-pressed', String(PS.ar === v)); b.onclick = () => { PS.ar = v; for (const x of ls.children) x.setAttribute('aria-pressed', String(x === b)); pofReadouts(); }; ls.append(b); }
   c3.append(el('h3', '', PT('lil')), ls, lil, el('div', 'hint', PT('lilHint'))); c3.classList.add('wide'); g.append(c1, c2, c3); pofEl.append(g);
   const wc = el('div', 'card'); const why = el('div', 'pofwhy'); wc.append(el('h3', '', PT('why')), why, el('div', 'hint', PT('model'))); pofEl.append(wc);
+  const gc = el('div', 'card'); const dl = el('dl', 'pofglo'); for (const [t, d] of PT('glo')) { dl.append(el('dt', '', t), el('dd', '', d)); } gc.append(el('h3', '', PT('gloss')), dl); pofEl.append(gc);
   const mm = el('div', 'card'); const ul = el('ul', 'memlist'); for (const m of PT('mem')) ul.append(el('li', '', m)); mm.append(el('h3', '', PT('memo')), ul); pofEl.append(mm);
   Object.assign(PF.els, {vals, polar, cp, lil, why}); PF.parts = []; PF.eddies = [];
   pofSyncInputs(); if (!PF.M || PF.M.t !== PS.t || PF.M.m !== PS.m || PF.M.pc !== PS.p) pofRebuild(); else PF.dirty = true;
