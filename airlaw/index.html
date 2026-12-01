@@ -177,6 +177,11 @@ details summary.hint{cursor:pointer}
 .pofstate{margin-left:auto;font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
 .pofstate.good{color:var(--good)}.pofstate.warn{color:#b7791f}.pofstate.bad{color:var(--bad);border-color:var(--bad)}
 .pofwhy p{margin:0 0 8px;line-height:1.55}
+.pofcharts{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.pofcharts .wide{grid-column:1/-1}
+.pofcharts .wide>div:not(.seg):not(.hint){max-width:560px}
+.pofcharts .seg{flex-wrap:wrap}
+@media(max-width:720px){.pofcharts{grid-template-columns:1fr}}
 .memlist{columns:2 320px;column-gap:28px;padding-left:18px;margin:0}
 .memlist li{break-inside:avoid;margin-bottom:6px}
 
@@ -2996,6 +3001,7 @@ de: { title:'Profil und Strömung', intro:'Stell Anstellwinkel, Dicke und Wölbu
   cl:'Auftriebsbeiwert CL', cd:'Widerstandsbeiwert CD', ld:'Gleitzahl L/D', sep:'Ablösepunkt', sepNone:'keine', sepAt:'{x} % Sehne', cpm:'Sogspitze Cp min', a0:'Nullauftriebswinkel', clmax:'CL max', vs:'Stallspeed vs. NACA 2412',
   stA:'Strömung liegt an', stB:'Ablösung beginnt an der Hinterkante', stC:'Kurz vor dem Stall', stD:'Überzogen (Stall)', stN:'Negativer Anstellwinkel',
   lift:'Auftrieb', drag:'Widerstand ×5', wind:'Anströmung', sepL:'Ablösung',
+  lil:'Lilienthal Polare (CL über CD)', lilP:'Profil allein', lilW:'Flügel, Streckung', lilBest:'bestes Gleiten', lilHint:'Jeder Punkt der Kurve ist ein Anstellwinkel. Die Tangente vom Ursprung berührt die Polare beim besten Gleiten (größtes CL/CD), ganz oben liegt CL max, ganz links der kleinste Widerstand. Mit endlicher Streckung kommt der induzierte Widerstand CL² / (π · e · Λ) dazu, die Polare kippt nach rechts.', cdmin:'CD min',
   polar:'Auftriebskurve CL über α', polarPot:'ohne Ablösung (Theorie)', cpT:'Druckverteilung (−Cp nach oben)', up:'Oberseite', lo:'Unterseite', xc:'x / Sehne',
   why:'Was passiert hier?',
   wA:'Die Luft folgt der Kontur. Über der Oberseite wird sie schneller, der Druck fällt (Sog), unten wird sie langsamer. Der Auftrieb wächst fast linear mit dem Anstellwinkel, etwa 0,1 pro Grad.',
@@ -3024,6 +3030,7 @@ en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness and cam
   cl:'Lift coefficient CL', cd:'Drag coefficient CD', ld:'Lift to drag L/D', sep:'Separation point', sepNone:'none', sepAt:'{x} % chord', cpm:'Suction peak Cp min', a0:'Zero lift angle', clmax:'CL max', vs:'Stall speed vs NACA 2412',
   stA:'Flow attached', stB:'Separation starts at the trailing edge', stC:'Close to the stall', stD:'Stalled', stN:'Negative angle of attack',
   lift:'Lift', drag:'Drag ×5', wind:'Relative airflow', sepL:'Separation',
+  lil:'Lilienthal polar (CL versus CD)', lilP:'Airfoil only', lilW:'Wing, aspect ratio', lilBest:'best glide', lilHint:'Every point of the curve is one angle of attack. The tangent from the origin touches the polar at best glide (maximum CL/CD), CL max is at the top, minimum drag at the far left. With a finite aspect ratio the induced drag CL² / (π · e · AR) is added and the polar leans to the right.', cdmin:'CD min',
   polar:'Lift curve CL versus α', polarPot:'without separation (theory)', cpT:'Pressure distribution (−Cp upwards)', up:'Upper surface', lo:'Lower surface', xc:'x / chord',
   why:'What is happening?',
   wA:'The air follows the contour. It speeds up over the upper surface and the pressure drops (suction), below it slows down. Lift grows almost linearly with angle of attack, about 0.1 per degree.',
@@ -3044,6 +3051,7 @@ fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseu
   cl:'Coefficient de portance CL', cd:'Coefficient de traînée CD', ld:'Finesse L/D', sep:'Point de décollement', sepNone:'aucun', sepAt:'{x} % de la corde', cpm:'Pic de dépression Cp min', a0:'Incidence de portance nulle', clmax:'CL max', vs:'Décrochage vs NACA 2412',
   stA:'Écoulement attaché', stB:'Le décollement commence au bord de fuite', stC:'Proche du décrochage', stD:'Décroché', stN:'Incidence négative',
   lift:'Portance', drag:'Traînée ×5', wind:'Vent relatif', sepL:'Décollement',
+  lil:'Polaire de Lilienthal (CL en fonction de CD)', lilP:'Profil seul', lilW:'Aile, allongement', lilBest:'finesse max', lilHint:'Chaque point de la courbe correspond à une incidence. La tangente issue de l’origine touche la polaire à la finesse maximale (CL/CD max), le CL max est en haut, la traînée minimale à gauche. Avec un allongement fini s’ajoute la traînée induite CL² / (π · e · λ) et la polaire s’incline vers la droite.', cdmin:'CD min',
   polar:'Courbe de portance CL en fonction de α', polarPot:'sans décollement (théorie)', cpT:'Répartition de pression (−Cp vers le haut)', up:'Extrados', lo:'Intrados', xc:'x / corde',
   why:'Que se passe-t-il ?',
   wA:'L’air suit le contour. Il accélère sur l’extrados et la pression baisse (dépression), il ralentit sous l’intrados. La portance croît presque linéairement avec l’incidence, environ 0,1 par degré.',
@@ -3062,7 +3070,7 @@ fr: { title:'Profil et écoulement', intro:'Réglez l’incidence, l’épaisseu
 POF_T.en.mem = POF_T.de.mem; POF_T.fr.mem = POF_T.de.mem;
 const PT = k => POF_T[LANG][k] ?? POF_T.de[k];
 const pofEl = $('#pof');
-const PS = {a: 4, t: 12, m: 2, view: 'speed', run: true, sweep: 0};
+const PS = {a: 4, t: 12, m: 2, view: 'speed', run: true, sweep: 0, ar: 0};
 const POF_PRE = {p1: [12, 2], p2: [18, 2], p3: [8, 1], p4: [6, 0], p5: [12, 6], p6: [12, 0]};
 const D2R = Math.PI / 180;
 /* --- Geometrie: NACA 4 stellig, geschlossene Hinterkante. Reihenfolge: Hinterkante, Unterseite, Nase, Oberseite, Hinterkante --- */
@@ -3124,7 +3132,6 @@ function bodyField(sol, pts) {
   const {P, N, S} = sol, n = BG.nx * BG.ny, F = [0, 1, 2, 3, 4, 5].map(() => new Float32Array(n));
   for (let j = 0; j < BG.ny; j++) for (let i = 0; i < BG.nx; i++) {
     const x = BG.x0 + i * BG.h, y = BG.y0 + j * BG.h; let a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
-    if (pts && x > -0.01 && x < 1.01 && Math.abs(y) < 0.3 && inPoly(x, y, pts)) continue; // im Profil: Geschwindigkeit null
     for (let k = 0; k < N; k++) { const [u, v] = panelInfl(x, y, P[k]), p = P[k]; const gx = u * p.tx + v * p.nx, gy = u * p.ty + v * p.ny; a += S[0][k] * gx; b += S[0][k] * gy; c += S[1][k] * gx; d += S[1][k] * gy; e += S[2][k] * gx - v * p.tx + u * p.nx; f += S[2][k] * gy - v * p.ty + u * p.ny; }
     const q = j * BG.nx + i; F[0][q] = a; F[1][q] = b; F[2][q] = c; F[3][q] = d; F[4][q] = e; F[5][q] = f;
   }
@@ -3145,7 +3152,7 @@ function pofAero(M, alpha) {
   const clOf = g => { let cl = 0; for (let i = 0; i < N; i++) { const v = ca * Vt[0][i] + sa * Vt[1][i] + g * Vt[2][i]; cl -= (1 - v * v) * (-sa * P[i].nx + ca * P[i].ny) * P[i].L; } return cl; };
   const visc = 0.95 - Math.max(0, M.t - 12) * 0.006, clPot = clOf(gK) * visc, ae = alpha - M.a0;
   const f = ae >= 0 ? sepF(ae, par.a1, par.s1, par.s2) : sepF(-ae, par.a1n, par.s1, par.s2);
-  const k = Math.pow((1 + Math.sqrt(f)) / 2, 2), cl = clPot * k, g = gK * k * visc;
+  const k = Math.pow((1 + Math.sqrt(f)) / 2, 2), cl = clPot * k, g = gK * k;
   const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f);
   // Druckverteilung: anliegende Lösung beim wirksamen Anstellwinkel (gleicher Auftrieb), hinter dem Ablösepunkt Druckplateau
   const aEff = (M.a0 + ae * k) * D2R, ce = Math.cos(aEff), se = Math.sin(aEff), gE = -(ce * K[0] + se * K[1]) / K[2], cp = new Float64Array(N), xs = Math.max(0.015, f), half = N / 2; let cpm = 0, plat = null;
@@ -3155,14 +3162,14 @@ function pofAero(M, alpha) {
     const tePlat = plat === null ? 0 : plat * 0.6; for (let s = 0; s < 4; s++) { const i = sideUp ? s : N - 1 - s; cp[i] = cp[i] + (tePlat - cp[i]) * (1 - s / 4) * (1 - f); }
   }
   for (let i = 0; i < N; i++) if (cp[i] < cpm) cpm = cp[i];
-  return {cl, clPot, cd, f, g, cp, cpm, ae, upper: ae >= 0};
+  return {cl, clPot, cd, f, g, k, cp, cpm, ae, upper: ae >= 0};
 }
 function pofModel(t, m) {
   const geo = nacaPts(t, m), sol = solvePanels(geo.pts), M = {t, m, geo, sol, par: pofParams(t, m), a0: 0};
   // Nullauftriebswinkel aus der Kutta Lösung
   let lo = -12, hi = 6; const clK = a => { const ca = Math.cos(a * D2R), sa = Math.sin(a * D2R); return -(ca * sol.K[0] + sa * sol.K[1]) / sol.K[2]; };
   const s0 = Math.sign(clK(lo)); for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (Math.sign(clK(mid)) === s0) lo = mid; else hi = mid; } M.a0 = (lo + hi) / 2;
-  M.curve = []; let best = {cl: -9, a: 0}, done = false; for (let a = -8; a <= 25.01; a += 0.25) { const r = pofAero(M, a); M.curve.push([a, r.cl, r.clPot]); if (!done && r.cl > best.cl) best = {cl: r.cl, a}; else if (a > 2 && r.cl < best.cl - 0.03) done = true; } M.clmax = best.cl; M.as = best.a;
+  M.curve = []; let best = {cl: -9, a: 0}, done = false; for (let a = -8; a <= 25.01; a += 0.25) { const r = pofAero(M, a); M.curve.push([a, r.cl, r.clPot, r.cd]); if (!done && r.cl > best.cl) best = {cl: r.cl, a}; else if (a > 2 && r.cl < best.cl - 0.03) done = true; } M.clmax = best.cl; M.as = best.a;
   return M;
 }
 /* --- Darstellung: Strömungsbild im Windsystem --- */
@@ -3178,14 +3185,18 @@ function pofField() {
   PF.S = toDisp(surf[k][0] + u * (surf[k + 1][0] - surf[k][0]), surf[k][1] + u * (surf[k + 1][1] - surf[k][1]), ca, sa); PF.E = toDisp(1, 0, ca, sa);
   PF.poly = pts.map(p => toDisp(p[0], p[1], ca, sa));
   const S = PF.S, E = PF.E, sg = A.upper ? 1 : -1, sepOn = A.f < 0.985, hx = (VW.x1 - VW.x0) / VW.nx, hy = (VW.y1 - VW.y0) / VW.ny, sm = (v, e) => Math.max(0, Math.min(1, v / e));
-  const str = Math.min(1, (1 - A.f) * 1.6 + 0.25);
+  const str = Math.min(1, (1 - A.f) * 1.6 + 0.25), PP = M.sol.P, NP = M.sol.N, SS = M.sol.S; let yLo = 9, yHi = -9; for (const q0 of pts) { if (q0[1] < yLo) yLo = q0[1]; if (q0[1] > yHi) yHi = q0[1]; } yLo -= 0.09; yHi += 0.09;
   for (let j = 0; j < VW.ny; j++) for (let i = 0; i < VW.nx; i++) {
     const xd = VW.x0 + (i + 0.5) * hx, yd = VW.y0 + (j + 0.5) * hy, dx = xd - 0.25, xb = 0.25 + dx * ca - yd * sa, yb = dx * sa + yd * ca, q = j * VW.nx + i;
     const gx = Math.min(BG.nx - 1.001, Math.max(0, (xb - BG.x0) / BG.h)), gy = Math.min(BG.ny - 1.001, Math.max(0, (yb - BG.y0) / BG.h)), i0 = gx | 0, j0 = gy | 0, fx = gx - i0, fy = gy - j0, o = j0 * BG.nx + i0;
     const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy, s = c => F[c][o] * w00 + F[c][o + 1] * w10 + F[c][o + BG.nx] * w01 + F[c][o + BG.nx + 1] * w11;
-    const ub = ca * s(0) + sa * s(2) + A.g * s(4), vb = ca * s(1) + sa * s(3) + A.g * s(5);
+    let ub, vb; const near = xb > -0.1 && xb < 1.1 && yb > yLo && yb < yHi;
+    PF.solid[q] = near && inPoly(xb, yb, pts) ? 1 : 0;
+    if (PF.solid[q]) { ub = 0; vb = 0; }
+    else if (near) { ub = ca; vb = sa; for (let n = 0; n < NP; n++) { const pn = PP[n], [us, vs] = panelInfl(xb, yb, pn), sg2 = ca * SS[0][n] + sa * SS[1][n] + A.g * SS[2][n]; ub += sg2 * (us * pn.tx + vs * pn.nx) + A.g * (-vs * pn.tx + us * pn.nx); vb += sg2 * (us * pn.ty + vs * pn.ny) + A.g * (-vs * pn.ty + us * pn.ny); } }
+    else { ub = ca * s(0) + sa * s(2) + A.g * s(4); vb = ca * s(1) + sa * s(3) + A.g * s(5); }
     let ux = ub * ca + vb * sa, uy = -ub * sa + vb * ca, w = 0;
-    PF.solid[q] = xb > -0.02 && xb < 1.02 && Math.abs(yb) < 0.3 && inPoly(xb, yb, pts) ? 1 : 0;
+    if (A.k < 0.98) { const rE = Math.hypot(xd - E[0], yd - E[1]), cap = 0.85 + 3 * rE, sp = Math.hypot(ux, uy); if (sp > cap) { ux *= cap / sp; uy *= cap / sp; } } // abgelöst: keine Umströmung der scharfen Hinterkante
     if (sepOn && xd > S[0]) {
       const top = S[1] + sg * (0.05 * Math.sqrt(xd - S[0]) * (1 - A.f) * 3 + 0.03 * Math.sin((xd - S[0]) * 4.2) * (1 - A.f)), botRaw = xd < E[0] ? S[1] + (E[1] - S[1]) * (xd - S[0]) / Math.max(1e-6, E[0] - S[0]) : E[1] - sg * 0.02 * (xd - E[0]);
       const dTop = sg * (top - yd), dBot = sg * (yd - botRaw);
@@ -3214,17 +3225,18 @@ function pofFrame() {
   // Wirbel im Totwasser
   if (PS.run) {
     PF.t += dt; const h = Math.abs(S[1] - E[1]) + 0.04;
-    if (A.f < 0.93 && PF.t > PF.shed) { PF.shed = PF.t + 0.16 + Math.random() * 0.1; PF.flip = -PF.flip; const fromS = PF.flip > 0; PF.eddies.push({x: (fromS ? S[0] : E[0]) + 0.04, y: (fromS ? S[1] - sg * 0.03 : E[1] + sg * 0.03), g: (fromS ? -1 : 1) * sg * (0.1 + 0.5 * h) * (0.7 + Math.random() * 0.6), rc: 0.04, vy: (Math.random() - 0.5) * 0.06}); }
-    for (const e of PF.eddies) { const v = e.x < E[0] ? 0.22 : 0.5; e.x += v * dt; e.y += e.vy * dt + ((S[1] + E[1]) / 2 - e.y) * 0.25 * dt; e.rc = Math.min(0.5 * h + 0.05, e.rc + 0.05 * dt); if (A.f > 0.95) e.g *= 0.93; }
-    PF.eddies = PF.eddies.filter(e => e.x < VW.x1 + 0.2 && Math.abs(e.g) > 0.004); if (PF.eddies.length > 14) PF.eddies.shift();
+    if (A.f < 0.93 && PF.t > PF.shed && PF.eddies.length < 10) { PF.shed = PF.t + 0.3 + Math.random() * 0.08; PF.flip = -PF.flip; const fromS = PF.flip > 0; PF.eddies.push({x: (fromS ? S[0] : E[0]) + 0.04, y: (fromS ? S[1] - sg * 0.03 : E[1] + sg * 0.03), g0: (fromS ? -1 : 1) * sg * (0.06 + 0.3 * h) * (0.85 + Math.random() * 0.3), g: 0, age: 0, rc: 0.07, vy: (Math.random() - 0.5) * 0.03}); }
+    for (const e of PF.eddies) { const v = e.x < E[0] ? 0.22 : 0.5; e.x += v * dt; e.y += e.vy * dt + ((S[1] + E[1]) / 2 - e.y) * 0.25 * dt; e.rc = Math.min(0.5 * h + 0.08, e.rc + 0.06 * dt); e.age += dt; if (A.f > 0.95) e.g0 *= 0.95; e.g = e.g0 * Math.min(1, e.age / 0.5) * Math.max(0, Math.min(1, (VW.x1 + 0.15 - e.x) / 0.7)); }
+    PF.eddies = PF.eddies.filter(e => e.x < VW.x1 + 0.15 && Math.abs(e.g0) > 0.004);
   }
   // Farbfeld
+  if (!PF.sm || PF.smV !== PS.view) { PF.sm = new Float32Array(VW.nx * VW.ny).fill(-1); PF.smV = PS.view; }
   const hc = PF.els.hctx, img = PF.els.img, d = img.data, n = VW.nx * VW.ny, hx = (VW.x1 - VW.x0) / VW.nx, hy = (VW.y1 - VW.y0) / VW.ny, press = PS.view === 'press';
   for (let j = 0; j < VW.ny; j++) for (let i = 0; i < VW.nx; i++) {
     const q = j * VW.nx + i, o = ((VW.ny - 1 - j) * VW.nx + i) * 4; let ux = PF.ux[q], uy = PF.uy[q]; const w = PF.wk[q];
-    if (w > 0.02) { const x = VW.x0 + (i + 0.5) * hx, y = VW.y0 + (j + 0.5) * hy; for (const e of PF.eddies) { const dx = x - e.x, dy = y - e.y, r2 = dx * dx + dy * dy + 1e-5, k = e.g / (2 * Math.PI * r2) * (1 - Math.exp(-r2 / (e.rc * e.rc))) * Math.min(1, w * 2); ux -= dy * k; uy += dx * k; } }
+    if (w > 0.02) { const x = VW.x0 + (i + 0.5) * hx, y = VW.y0 + (j + 0.5) * hy; for (const e of PF.eddies) { const dx = x - e.x, dy = y - e.y, r2 = dx * dx + dy * dy + 1e-5, k = e.g / (2 * Math.PI * r2) * (1 - Math.exp(-r2 / (e.rc * e.rc))) * Math.min(1, w * 2) * 0.4; ux -= dy * k; uy += dx * k; } }
     const v2 = ux * ux + uy * uy; const wp = Math.min(1, w * 2.5); let val = press ? (1 - Math.min(1, Math.max(-1.6, (1 - Math.min(v2, 2.6)) * (1 - wp) - 0.55 * wp))) / 2.6 : Math.sqrt(v2) / 1.75;
-    if (press) val = 1 - val; const c = Math.max(0, Math.min(255, val * 255 | 0)) * 3;
+    if (press) val = 1 - val; if (PF.sm[q] < 0) PF.sm[q] = val; else PF.sm[q] += (val - PF.sm[q]) * 0.12; const c = Math.max(0, Math.min(255, PF.sm[q] * 255 | 0)) * 3;
     d[o] = pofColor[c]; d[o + 1] = pofColor[c + 1]; d[o + 2] = pofColor[c + 2]; d[o + 3] = 255;
   }
   hc.putImageData(img, 0, 0); const ctx = PF.els.ctx; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(PF.els.small, 0, 0, VW.W, VW.H);
@@ -3285,6 +3297,21 @@ function pofReadouts() {
     s += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.2" points="${lo.join(' ')}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="${up.join(' ')}"/>`;
     s += `<text x="${R}" y="${B - 22}" text-anchor="end" font-size="11" font-weight="700" fill="var(--accent)">${PT('up')}</text><text x="${R}" y="${B - 8}" text-anchor="end" font-size="11" font-weight="700" fill="var(--bad)">${PT('lo')}</text><text x="${(L + R) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${PT('xc')}</text><text x="${L + 4}" y="${T + 10}" font-size="10" fill="var(--muted)">Cp</text></svg>`;
     E.cp.innerHTML = s; }
+  // Lilienthal Polare
+  { const W = 420, H = 250, L = 40, R = W - 10, T = 12, B = H - 30, ind = c => PS.ar ? c * c / (Math.PI * 0.85 * PS.ar) : 0, pts = M.curve.filter(p => p[0] >= -6).map(p => [p[0], p[1], p[3] + ind(p[1])]);
+    const xmax = PS.ar ? 0.24 : 0.16, cx = c => L + Math.min(1.02, c / xmax) * (R - L), cy = c => B - (c + 0.6) / 2.6 * (B - T);
+    let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('lil')}">`;
+    for (let c = -0.5; c <= 2.01; c += 0.5) s += `<line x1="${L}" x2="${R}" y1="${cy(c)}" y2="${cy(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${cy(c) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${nf(c, 1)}</text>`;
+    for (let c = 0; c <= xmax + 0.001; c += 0.04) s += `<line x1="${cx(c)}" x2="${cx(c)}" y1="${T}" y2="${B}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${cx(c)}" y="${B + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${nf(c, 2)}</text>`;
+    let best = pts[0], cmin = pts[0]; for (const p of pts) { if (p[1] > 0 && p[1] / p[2] > best[1] / best[2]) best = p; if (p[2] < cmin[2]) cmin = p; }
+    const kx = Math.min(xmax / best[2], 2.0 / best[1]); s += `<line x1="${cx(0)}" y1="${cy(0)}" x2="${cx(best[2] * kx)}" y2="${cy(best[1] * kx)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${pts.filter(p => p[2] <= xmax * 1.02).map(p => cx(p[2]).toFixed(1) + ',' + cy(Math.max(-0.6, p[1])).toFixed(1)).join(' ')}"/>`;
+    for (const p of pts) if (Math.abs(p[0] / 4 - Math.round(p[0] / 4)) < 0.01 && p[2] <= xmax) s += `<circle cx="${cx(p[2])}" cy="${cy(p[1])}" r="2.6" fill="var(--accent)"/><text x="${cx(p[2]) + 6}" y="${cy(p[1]) + 4}" font-size="10" fill="var(--muted)">${p[0]}°</text>`;
+    s += `<circle cx="${cx(best[2])}" cy="${cy(best[1])}" r="5" fill="none" stroke="var(--good)" stroke-width="2.2"/><text x="${cx(best[2] * kx) + 8}" y="${cy(best[1] * kx) + 16}" font-size="11" font-weight="700" fill="var(--good)">${PT('lilBest')} ${nf(best[1] / best[2], 0)} @ ${nf(best[0], 0)}°</text>`;
+    const mx = pts.reduce((a, p) => p[0] <= M.as + 0.01 && p[1] > a[1] ? p : a, pts[0]); if (mx[2] <= xmax) s += `<text x="${cx(mx[2])}" y="${cy(mx[1]) - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bad)">CL max</text>`;
+    const cur = A.cd + ind(A.cl); s += `<circle cx="${cx(cur)}" cy="${cy(Math.max(-0.6, A.cl))}" r="6.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
+    s += `<text x="${(L + R) / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="var(--muted)">CD</text><text x="${L + 4}" y="${T + 10}" font-size="10" fill="var(--muted)">CL</text></svg>`;
+    E.lil.innerHTML = s; }
   // Erklärung
   const v = {x: xsPct, clmax: nf(M.clmax, 2), as: nf(M.as, 0), a0: nf(M.a0, 1), m: PS.m};
   E.why.innerHTML = ''; E.why.append(el('p', '', fmt(PT(state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : PT('tSym')));
@@ -3311,10 +3338,12 @@ function renderPof() {
     n.onchange = () => commit(n.value); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; i.oninput = () => commit(i.value); head.append(n, el('span', 'muted', unit)); l.append(head, i); PF.inp[key] = [i, n]; return l; };
   ctl.append(num(PT('aoa'), 'a', -6, 24, 0.5, '°', false), num(PT('thick'), 't', 6, 21, 1, '%', true), num(PT('camber'), 'm', 0, 6, 1, '%', true)); card.append(ctl);
   const vals = el('div', 'vals pofvals'); card.append(vals); pofEl.append(card);
-  const g = el('div', 'altgrid'); const c1 = el('div', 'card'), c2 = el('div', 'card'); const polar = el('div'), cp = el('div'); c1.append(el('h3', '', PT('polar')), polar); c2.append(el('h3', '', PT('cpT')), cp); g.append(c1, c2); pofEl.append(g);
+  const g = el('div', 'pofcharts'); const c1 = el('div', 'card'), c2 = el('div', 'card'), c3 = el('div', 'card'); const polar = el('div'), cp = el('div'), lil = el('div'); c1.append(el('h3', '', PT('polar')), polar); c2.append(el('h3', '', PT('cpT')), cp);
+  const ls = el('div', 'seg'); for (const [v, l] of [[0, PT('lilP')], [6, PT('lilW') + ' 6'], [12, PT('lilW') + ' 12']]) { const b = el('button', '', l); b.setAttribute('aria-pressed', String(PS.ar === v)); b.onclick = () => { PS.ar = v; for (const x of ls.children) x.setAttribute('aria-pressed', String(x === b)); pofReadouts(); }; ls.append(b); }
+  c3.append(el('h3', '', PT('lil')), ls, lil, el('div', 'hint', PT('lilHint'))); c3.classList.add('wide'); g.append(c1, c2, c3); pofEl.append(g);
   const wc = el('div', 'card'); const why = el('div', 'pofwhy'); wc.append(el('h3', '', PT('why')), why, el('div', 'hint', PT('model'))); pofEl.append(wc);
   const mm = el('div', 'card'); const ul = el('ul', 'memlist'); for (const m of PT('mem')) ul.append(el('li', '', m)); mm.append(el('h3', '', PT('memo')), ul); pofEl.append(mm);
-  Object.assign(PF.els, {vals, polar, cp, why}); PF.parts = []; PF.eddies = [];
+  Object.assign(PF.els, {vals, polar, cp, lil, why}); PF.parts = []; PF.eddies = [];
   pofSyncInputs(); if (!PF.M || PF.M.t !== PS.t || PF.M.m !== PS.m) pofRebuild(); else PF.dirty = true;
   if (!PF.raf) PF.raf = requestAnimationFrame(pofFrame);
 }
