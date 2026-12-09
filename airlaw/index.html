@@ -2397,7 +2397,11 @@ function holdPath(r, {L, R}) {
   const ob = r.ob;
   const ibp = d => { const a = (hs.ib + 180) * Math.PI / 180; return [Math.sin(a) * d, Math.cos(a) * d]; }; // Punkt auf dem Inbound Leg
   const intercept = () => { trackTo(...ibp(L * 0.5)); trackTo(0, 0); x = 0; y = 0; hdg = hs.ib; push(); }; // Inbound Kurs anschneiden, dann zum Fix
-  if (r.entry === 'direct') { turn(ob, sgn); fly(L * 0.8); turn(hs.ib, sgn); intercept(); }
+  if (r.entry === 'direct') { // dem Holding folgen: erst auf die Outbound Seite versetzen, damit der Outbound Leg 2R neben dem Inbound liegt
+    const th = norm(sgn * (ob - hdg)), sr = (hs.ib + 90 * sgn) * Math.PI / 180, so = ob * Math.PI / 180;
+    const ex = Math.sin(sr) * 2 * R + Math.sin(so) * L, ey = Math.cos(sr) * 2 * R + Math.cos(so) * L; // Ende des Outbound Legs
+    if (th < 175) { const sn = Math.sin(th * Math.PI / 180); if (sn > 0.05) fly(Math.min(2.5 * R, Math.max(0, (2 * R - R * (1 - Math.cos(th * Math.PI / 180))) / sn))); }
+    turn(ob, sgn); trackTo(ex, ey); turn(hs.ib, sgn); intercept(); }
   else if (r.entry === 'parallel') { const dOut = rel180(ob - hdg) >= 0 ? 1 : -1; turn(ob, dOut); fly(L); turn(hs.ib, -sgn); intercept(); }
   else { turn(r.td, rel180(r.td - hdg) >= 0 ? 1 : -1); fly(L); turn(hs.ib, sgn); intercept(); }
   x = 0; y = 0; hdg = hs.ib; push();
