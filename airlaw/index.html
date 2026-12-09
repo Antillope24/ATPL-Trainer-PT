@@ -2470,7 +2470,7 @@ function h3dBuild() {
   else { w.add(wedge(ob, ob + 110, 0x2a8a52), wedge(ob - 70, ob, 0xb7791f), wedge(ob + 110, ob + 290, 0x0b6e8f)); }
   const lab = (ang, txt, col) => { const a = (ang + 180) * Math.PI / 180; const s = textSprite(txt, col, .036); s.position.set(Math.sin(a) * 108, 1.5, -Math.cos(a) * 108); w.add(s); };
   const sh = hs.dir === 'R' ? 1 : -1;
-  lab(ob - sh * 55, HT('parallel').split(' ')[0], 0x2a8a52); lab(ob + sh * 35, HT('teardrop').split(' ')[0], 0xb7791f); lab(ob + sh * 160, HT('direct').split(' ')[0], 0x0b6e8f);
+  lab(ob + sh * 55, HT('parallel').split(' ')[0], 0x2a8a52); lab(ob - sh * 35, HT('teardrop').split(' ')[0], 0xb7791f); lab(ob - sh * 160, HT('direct').split(' ')[0], 0x0b6e8f);
   w.add(tube(P.pts.slice(P.iEntry, P.iLoop + 1).map(p => v3(p)), 0x0b6e8f, .5));
   w.add(tube(P.pts.slice(P.iApproach, P.iEntry + 1).map(p => v3(p, ALT3 - .3)), 0x2a8a52, .35, true));
   w.add(tube(P.pts.slice(0, P.iApproach + 1).map(p => v3(p, ALT3 - .6)), 0xd9742b, .3));
