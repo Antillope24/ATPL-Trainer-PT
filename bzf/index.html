@@ -290,21 +290,30 @@ function vStart(){
 /* ---------- Lernen ---------- */
 const L = {topic: -1, filter: 'alle', q: null, i: 0, perm: null, picked: null, right: 0, wrong: 0};
 const QN = n => QS[n - 1];
-const lSave = () => store.set('bzf-learn', {topic: L.topic, filter: L.filter, ns: L.q ? L.q.map(q => q.n) : null, i: L.i, right: L.right, wrong: L.wrong});
-(function(){ const d = store.get('bzf-learn', null); if (!d) return; L.topic = d.topic ?? -1; L.filter = d.filter || 'alle'; if (d.ns && d.ns.every(n => QN(n))) { L.q = d.ns.map(QN); L.i = Math.min(d.i || 0, L.q.length); L.right = d.right || 0; L.wrong = d.wrong || 0; L.perm = L.q[L.i] ? shuffle([0,1,2,3]) : null; } })();
+const RUNS = store.get('bzf-learn-runs', {});
+const lKey = () => L.topic + '|' + L.filter;
+const lSave = () => { if (L.q) RUNS[lKey()] = {ns: L.q.map(q => q.n), i: L.i, right: L.right, wrong: L.wrong, a: L.picked != null}; store.set('bzf-learn-runs', RUNS); store.set('bzf-learn-cur', {topic: L.topic, filter: L.filter}); };
+(function(){ const old = store.get('bzf-learn', null); if (old && old.ns && !Object.keys(RUNS).length) RUNS[(old.topic ?? -1) + '|' + (old.filter || 'alle')] = {ns: old.ns, i: old.i || 0, right: old.right || 0, wrong: old.wrong || 0};
+  const c = store.get('bzf-learn-cur', old); if (c) { L.topic = c.topic ?? -1; L.filter = c.filter || 'alle'; } })();
+// Runde zur aktuellen Auswahl laden: bei "Alle" exakt an der letzten Stelle, bei Neu, Falsch und Markiert mit dem aktuellen Bestand
+function lLoad(){ const r = RUNS[lKey()]; if (!r || !r.ns || !r.ns.every(n => QN(n))) return lStart();
+  let q = r.ns.map(QN), i = Math.min(r.i + (r.a ? 1 : 0), q.length);
+  if (L.filter !== 'alle') { const pool = lPool(), inPool = new Set(pool.map(x => x.n)), rest = q.slice(i).filter(x => inPool.has(x.n)), have = new Set(rest.map(x => x.n)); q = rest.concat(shuffle(pool.filter(x => !have.has(x.n)))); i = 0; }
+  L.q = q; L.i = i; L.right = r.right || 0; L.wrong = r.wrong || 0; L.picked = null; L.perm = L.q[L.i] ? shuffle([0,1,2,3]) : null; lSave(); }
 function lPool(){ return QS.filter(q => (L.topic < 0 || topicOf(q.n) === L.topic) && (L.filter === 'alle' || (L.filter === 'markiert' ? (prog[q.n]||{}).m : stat(q.n) === L.filter))); }
 function lStart(){ L.q = shuffle(lPool()); L.i = 0; L.right = L.wrong = 0; lNext(0); }
 const BEST = store.get('bzf-funk-best', {});
 function bestSave(id, kind, ok, total, errs){ const k = id + '-' + kind, b = BEST[k]; if (!b || ok > b.ok || (ok === b.ok && (errs || 0) < (b.errs || 0))) { BEST[k] = {ok, total, errs: errs || 0}; store.set('bzf-funk-best', BEST); } }
 function lNext(d){ L.i += d; L.picked = null; L.perm = L.q[L.i] ? shuffle([0,1,2,3]) : null; lSave(); }
+if (RUNS[lKey()]) lLoad();
 const lkSeg = cur => h('div', {class:'seg'}, ...[['lernen','Üben'],['katalog','Katalog']].map(([k, t]) => h('button', {class: cur === k ? 'on' : '', onclick: () => { location.hash = k; }}, t)));
 function vLernen(){
-  const app = $('#app'); if (!L.q) lStart();
+  const app = $('#app'); if (!L.q) lLoad();
   app.append(h('div', {class:'hero', style:'display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap'}, h('h1', null, 'Lernen'), lkSeg('lernen')));
-  const sel = h('select', {onchange: e => { L.topic = +e.target.value; lStart(); render(); }}, h('option', {value:-1}, 'Alle Themen'), ...TOPICS.map((t, i) => h('option', {value:i}, t[2])));
+  const sel = h('select', {onchange: e => { lSave(); L.topic = +e.target.value; lLoad(); render(); }}, h('option', {value:-1}, 'Alle Themen'), ...TOPICS.map((t, i) => h('option', {value:i}, t[2])));
   sel.value = L.topic;
-  const seg = h('div', {class:'seg'}, ...[['alle','Alle'],['neu','Neu'],['falsch','Falsch'],['markiert','Markiert']].map(([k, t]) => h('button', {class: L.filter === k ? 'on' : '', onclick: () => { L.filter = k; lStart(); render(); }}, t)));
-  app.append(h('div', {class:'tools'}, sel, seg, h('span', {class:'muted'}, L.q.length + ' Fragen')));
+  const seg = h('div', {class:'seg'}, ...[['alle','Alle'],['neu','Neu'],['falsch','Falsch'],['markiert','Markiert']].map(([k, t]) => h('button', {class: L.filter === k ? 'on' : '', onclick: () => { lSave(); L.filter = k; L.ask = false; lLoad(); render(); }}, t)));
+  app.append(h('div', {class:'tools'}, sel, seg, h('span', {style:'margin-left:auto;display:flex;gap:8px;align-items:center'}, L.ask ? h('button', {class:'btn2', onclick: () => { L.ask = false; render(); }}, 'Abbrechen') : null, h('button', {class:'btn2', style: L.ask ? 'background:var(--bad);color:#fff' : '', onclick: () => { if (L.ask) { L.ask = false; lStart(); } else L.ask = true; render(); }}, L.ask ? 'Ja, von vorn' : 'Runde neu starten'))));
   const q = L.q[L.i];
   if (!q) { app.append(h('div', {class:'card res'}, L.q.length ? [h('b', null, L.right + ' / ' + (L.right + L.wrong)), h('div', {class:'muted', style:'margin-bottom:14px'}, 'richtig in dieser Runde'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, L.wrong ? h('button', {class:'btn', onclick: () => { L.filter = 'falsch'; lStart(); render(); }}, 'Falsche wiederholen') : null, h('button', {class:'btn2', onclick: () => { lStart(); render(); }}, 'Neue Runde'))] : h('div', {class:'muted'}, 'In dieser Auswahl gibt es keine Fragen.'))); return; }
   const reveal = L.picked != null, p = P(q.n);
@@ -313,7 +322,7 @@ function vLernen(){
   card.append(h('div', {class:'qhead'}, h('span', {class:'eyebrow'}, 'Frage ' + q.n + ' · ' + TOPICS[topicOf(q.n)][2]), h('span', {class:'muted'}, (L.i + 1) + ' / ' + L.q.length)));
   card.append(qCard(q, {perm: L.perm, picked: L.picked, reveal, onPick: oi => { L.picked = oi; record(q.n, oi === 0); oi === 0 ? L.right++ : L.wrong++; lSave(); render(); }}));
   card.append(h('div', {class:'foot'}, h('button', {class:'star' + (p.m ? ' on' : ''), onclick: () => { p.m = !p.m; saveProg(); render(); }}, p.m ? '★ Markiert' : '☆ Markieren'),
-    h('span', {class:'muted'}, reveal ? (L.picked === 0 ? 'Richtig.' : 'Falsch. Die richtige Antwort ist grün markiert.') : 'Tasten 1 bis 4 wählen, Enter geht weiter'),
+    h('span', {style:'font-weight:600;color:var(--' + (L.picked === 0 ? 'good' : 'bad') + ')'}, reveal ? (L.picked === 0 ? 'Richtig' : 'Falsch') : ''),
     h('button', {class:'btn', disabled: !reveal, onclick: () => { lNext(1); render(); scrollTo(0, 0); }}, L.i + 1 < L.q.length ? 'Weiter' : 'Auswertung')));
   app.append(card);
 }
