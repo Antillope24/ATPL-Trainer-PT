@@ -2,14 +2,14 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BZF Trainer</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0e1520"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BZF Trainer">
 <style>
 /* Plan: ruhiges Cockpit-Dunkelblau, ein Cyan-Akzent, Karten mit feinen Linien; hell und dunkel */
-:root{--bg:#0e1520;--panel:#172130;--panel2:#1d2a3c;--line:#2a3647;--text:#e8eef5;--muted:#8fa0b3;--acc:#4bb4d8;--accText:#06202b;--good:#3fb27f;--bad:#e2615a;--warn:#d9a13b;--grass:#1c3a2c;--tarmac:#3a4452;--rwy:#59636f}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f5f8;--panel:#fff;--panel2:#eef2f6;--line:#d5dce5;--text:#16202c;--muted:#5c6b7c;--acc:#0b7fa8;--accText:#fff;--good:#1f8a5b;--bad:#c9443d;--warn:#a8730f;--grass:#cfe3d0;--tarmac:#b9c2cc;--rwy:#8a949f}}
-:root[data-theme=light]{--bg:#f3f5f8;--panel:#fff;--panel2:#eef2f6;--line:#d5dce5;--text:#16202c;--muted:#5c6b7c;--acc:#0b7fa8;--accText:#fff;--good:#1f8a5b;--bad:#c9443d;--warn:#a8730f;--grass:#cfe3d0;--tarmac:#b9c2cc;--rwy:#8a949f}
+:root{--bg:#000;--panel:#1c1c1e;--panel2:#2c2c2e;--line:#38383a;--text:#fff;--muted:#98989f;--acc:#0a84ff;--accText:#fff;--good:#30d158;--bad:#ff453a;--warn:#ff9f0a;--grass:#1d3527;--tarmac:#48484a;--rwy:#636366;--bar:rgba(22,22,24,.72);--tint:rgba(10,132,255,.18)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f2f2f7;--panel:#fff;--panel2:#f2f2f7;--line:#d1d1d6;--text:#000;--muted:#6c6c70;--acc:#007aff;--accText:#fff;--good:#248a3d;--bad:#d70015;--warn:#b25000;--grass:#d5e8d4;--tarmac:#b7bcc4;--rwy:#8e8e93;--bar:rgba(249,249,249,.78);--tint:rgba(0,122,255,.12)}}
+:root[data-theme=light]{--bg:#f2f2f7;--panel:#fff;--panel2:#f2f2f7;--line:#d1d1d6;--text:#000;--muted:#6c6c70;--acc:#007aff;--accText:#fff;--good:#248a3d;--bad:#d70015;--warn:#b25000;--grass:#d5e8d4;--tarmac:#b7bcc4;--rwy:#8e8e93;--bar:rgba(249,249,249,.78);--tint:rgba(0,122,255,.12)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}h1,h2,h3{line-height:1.2;margin:0}
@@ -33,13 +33,7 @@ nav a.on{background:var(--acc);color:var(--accText);border-color:var(--acc)}
 @media(max-width:520px){.brand{display:none}nav{gap:4px}nav a{padding:6px 8px;font-size:.82rem}.bar{padding:10px 10px;gap:6px}nav .lg{display:none}.wrap{padding:14px 12px 50px}.card{padding:14px}.qtext{font-size:1.05rem}}
 #theme{border:1px solid var(--line);background:transparent;border-radius:999px;width:38px;height:38px;display:grid;place-items:center;flex:none}
 </style>
-<header><div class="bar">
-  <div class="brand">BZF Trainer</div>
-  <nav id="nav">
-    <a href="#start">Start</a><a href="#lernen">Lernen</a><a href="#pruefung">Prüfung</a><a href="#katalog">Katalog</a><a href="#funk">Funk<span class="lg">trainer</span></a><a href="#schema">Schema<span class="lg">ta</span></a>
-  </nav>
-  <button id="theme" title="Design wechseln" aria-label="Design wechseln"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-</div></header>
+<header><div class="bar"><div class="brand">BZF Trainer</div><nav id="nav" aria-label="Bereiche"><a href="#start" data-k="start"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Übersicht</span></a><a href="#lernen" data-k="lernen"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M17 8h2v12"/><path d="M8.5 9h5M8.5 12.5h5"/></svg><span>Lernen</span></a><a href="#pruefung" data-k="pruefung"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Prüfung</span></a><a href="#funk" data-k="funk"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M5 20a4 4 0 0 0 4 2h3"/></svg><span>Funk</span></a><a href="#schema" data-k="schema"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg><span>Schemata</span></a></nav><button id="theme" title="Design wechseln" aria-label="Design wechseln"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></header>
 
 <style>
 .hero{display:grid;gap:6px;margin:8px 0 18px}.hero h1{font-size:1.7rem}
@@ -138,6 +132,96 @@ select,input[type=search]{font:inherit;color:var(--text);background:var(--panel)
 .own{display:grid;gap:10px}.own .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
 
+
+<style>
+/* Apple-Ebene: Klarheit (Typo-Hierarchie, viel Luft), Zurückhaltung (Inhalt vor Chrome), Tiefe (durchscheinende Leisten), Konsistenz (ein Akzent, gleiche Bausteine) */
+html{scroll-padding-top:70px}
+body{font:17px/1.38 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:860px;padding:8px 20px 80px}
+h1,.hero h1{font-size:2.05rem;font-weight:800;letter-spacing:-.025em}.hero{margin:14px 0 18px;gap:4px}.hero .muted{font-size:1rem}
+.eyebrow{font-size:.76rem;letter-spacing:.02em;font-weight:600;text-transform:uppercase}
+.card{border:0;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.muted{color:var(--muted)}.note{font-size:.8rem;line-height:1.4;padding:0 4px}
+button,.btn,.btn2,a{transition:transform .12s ease,opacity .12s ease,background-color .15s ease}
+button:active:not(:disabled),a.mode:active,.topic:active{transform:scale(.975);opacity:.85}
+.btn{border-radius:14px;padding:13px 22px;font-weight:600;font-size:1.02rem;min-height:48px}
+.btn2{border:0;background:var(--tint);color:var(--acc);border-radius:14px;padding:11px 18px;font-weight:600;min-height:44px}
+.btn:disabled,.btn2:disabled{opacity:.35}
+/* Leisten */
+header{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{max-width:1000px;padding:8px 20px;gap:14px;min-height:52px}.brand{font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+nav{flex:none;margin:0 auto;gap:2px;background:var(--panel2);border-radius:999px;padding:3px;overflow:visible}
+:root[data-theme=dark] nav,:root:not([data-theme=light]) nav{background:rgba(118,118,128,.24)}
+nav a{border:0;border-radius:999px;padding:7px 15px;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:6px;color:var(--text)}
+nav a svg{display:none}nav a.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+:root[data-theme=dark] nav a.on,:root:not([data-theme=light]) nav a.on{background:#636366}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) nav{background:rgba(118,118,128,.12)}:root:not([data-theme=dark]) nav a.on{background:#fff}}
+:root[data-theme=light] nav{background:rgba(118,118,128,.12)}:root[data-theme=light] nav a.on{background:#fff}
+#theme{border:0;background:var(--tint);color:var(--acc);width:36px;height:36px}
+@media(max-width:700px){
+  header{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg);border-bottom:0}.brand{display:block;margin:0 auto 0 0}.bar{padding:6px 16px}
+  nav{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;padding:6px 4px calc(4px + env(safe-area-inset-bottom));background:var(--bar)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);justify-content:space-around;z-index:6}
+  nav a,nav a.on{flex:1;flex-direction:column;gap:2px;background:transparent!important;box-shadow:none;border-radius:10px;padding:3px 0;font-size:.64rem;font-weight:500;color:var(--muted)}
+  nav a svg{display:block}nav a.on{color:var(--acc)}nav .lg{display:inline}
+  .wrap{padding:4px 16px calc(96px + env(safe-area-inset-bottom))}h1,.hero h1{font-size:1.9rem}
+}
+/* Übersicht */
+.ringc{display:flex;gap:18px;align-items:center}.ring{flex:none;position:relative;width:108px;height:108px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.ringc h2{font-size:1.25rem;margin-bottom:2px}.kpis{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.86rem;color:var(--muted)}.kpis b{color:var(--text);font-size:1.02rem;margin-right:4px}
+.sect{font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin:26px 4px 10px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.act{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--panel);border-radius:18px;padding:14px 16px;min-height:104px}.act .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff}.act b{font-size:1rem}.act small{color:var(--muted);font-size:.8rem;line-height:1.3;display:block}
+.list{background:var(--panel);border-radius:18px;overflow:hidden}
+.topics{gap:0;background:var(--panel);border-radius:18px;overflow:hidden}
+.topic{border:0;border-radius:0;background:transparent;padding:12px 16px;position:relative;grid-template-columns:1fr auto auto;min-height:56px}
+.topic+.topic::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.topic b{font-weight:500}.topic small{font-size:.8rem}.topic .chev{color:var(--muted);opacity:.6;font-size:1.2rem;line-height:1}
+.pbar{height:4px;background:var(--panel2)}
+.stats,.modes{gap:12px}.stat{border:0;border-radius:16px}.mode{border-radius:18px}
+/* Steuerelemente */
+.tools{gap:10px;margin:6px 0 14px}
+.seg{border:0;background:rgba(118,118,128,.16);border-radius:10px;padding:2px;gap:0}.seg button{border-radius:8px;padding:7px 14px;font-size:.9rem;font-weight:500;min-height:34px}.seg button.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+:root[data-theme=dark] .seg button.on,:root:not([data-theme=light]) .seg button.on{background:#636366}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .seg button.on{background:#fff}}:root[data-theme=light] .seg button.on{background:#fff}
+select,input[type=search]{border:0;background:var(--panel);border-radius:12px;padding:10px 12px;min-height:44px;font-size:1rem}
+input[type=search]{background:rgba(118,118,128,.16)}
+.tabs button{border:0;background:rgba(118,118,128,.16);padding:7px 14px;font-weight:500;min-height:34px}.tabs button.on{background:var(--acc);color:#fff}
+/* Fragen */
+.qtext{font-size:1.28rem;font-weight:700;letter-spacing:-.02em;line-height:1.28;margin-bottom:18px}
+.qhead .eyebrow{color:var(--acc)}
+.opts{gap:10px}.opt{border:1.5px solid transparent;background:var(--panel2);border-radius:14px;padding:14px;min-height:54px;align-items:center;font-size:1rem}
+.opt .k{border:1.5px solid var(--line);background:transparent;font-size:.78rem;color:var(--muted)}
+.opt:not(:disabled):hover{border-color:transparent}.opt.sel{border-color:var(--acc);box-shadow:none;background:var(--tint)}.opt.sel .k{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt.ok{border-color:var(--good);box-shadow:none;background:color-mix(in srgb,var(--good) 14%,transparent)}.opt.no{border-color:var(--bad);box-shadow:none;background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt.ok .k,.opt.no .k{font-size:0}.opt.ok .k::after{content:"✓";font-size:.95rem}.opt.no .k::after{content:"✕";font-size:.85rem}
+.line{height:4px;background:var(--panel2)}.foot{margin-top:18px}
+.star{border:0;background:var(--tint);color:var(--acc);border-radius:12px;padding:9px 14px;min-height:40px;font-weight:500}.star.on{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.grid button{border:0;border-radius:10px;min-height:38px;font-weight:500}.grid .a{background:var(--tint);color:var(--acc)}
+.res b{font-size:3.2rem;font-weight:800;letter-spacing:-.04em}.timer{font-size:1.05rem;background:var(--panel2);border-radius:10px;padding:4px 10px}
+.kat{gap:0;background:var(--panel);border-radius:18px;overflow:hidden}.kat details{border:0;border-radius:0;border-bottom:.5px solid var(--line);padding:12px 16px}.kat summary{font-weight:500;list-style:none}.kat summary::-webkit-details-marker{display:none}
+.pill{border:0;background:var(--panel2)}
+/* Funk */
+.scene{border:0;border-radius:18px}.scene .cap{border-top:.5px solid var(--line);font-size:.76rem}
+.bub{border:0;border-radius:14px;background:var(--panel2);padding:12px 14px}.bub.atc{border-left:0;background:color-mix(in srgb,var(--warn) 13%,var(--panel2))}.bub .who{letter-spacing:.02em}.bub.atc .who{color:var(--warn)}
+.bub .say,.chip,.ex2 div,.efbh .cs,.kv .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.spk{white-space:nowrap;flex:none;border:0;background:var(--tint);color:var(--acc);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.82rem;min-height:32px}
+.chip{border:0;background:var(--panel2);padding:10px 14px;min-height:42px}.chip:hover{border-color:transparent}
+.tray{border:1.5px dashed var(--line);border-radius:14px;min-height:56px;padding:8px}.tray.ok{border:1.5px solid var(--good)}.tray.no{border:1.5px solid var(--bad)}
+.lbl{letter-spacing:.02em;font-weight:600}.hint{border:0;background:var(--tint);border-radius:14px}
+.why{border-left:0;background:var(--panel2);border-radius:14px;padding:12px 14px}
+.dots i{height:5px;width:18px}
+.efb{border:0;border-radius:18px}.efbh{padding:14px 16px;min-height:52px}.efbh b{letter-spacing:.02em}.efbh .cs{border:0;background:var(--tint);color:var(--acc);font-weight:700;border-radius:8px;padding:2px 9px}.efbh .ar{color:var(--acc);font-weight:500}.efbb{border-top:.5px solid var(--line)}
+.kv div{border:0;border-radius:12px}.kv small{letter-spacing:.02em}.kv input{border:0;background:var(--panel);min-height:40px}
+.chart{border:0;border-radius:14px}
+.goal{border-bottom:.5px solid var(--line);padding:12px 16px}.simctl{border-top:.5px solid var(--line);padding:12px 14px}
+.hold{border:0;border-radius:14px;background:var(--tint);color:var(--acc);width:62px;height:54px}.hold.on{background:var(--acc);color:#fff}
+.alert{border:0;border-radius:18px;background:color-mix(in srgb,var(--bad) 12%,var(--panel));border-left:0}
+.modes .mode{border:0}
+/* Schemata */
+.sch2 h2{font-size:1.3rem;font-weight:700;letter-spacing:-.02em}.call{border-top:.5px solid var(--line)}.fl span{border:0}.yn{border:0;background:var(--panel2);border-top:4px solid var(--good)}.tile{border:0}.ksg div{border:0}.sch2 .merk{background:var(--tint);border-left:0;border-radius:12px;padding:10px 14px}
+.w3 td,.w3 th{border-bottom:.5px solid var(--line)}
+@media print{body{padding:0}nav{display:none!important}.card{box-shadow:none}}
+</style>
 <main class="wrap" id="app"></main>
 
 <script>
@@ -175,32 +259,48 @@ function qCard(q, {perm, picked, reveal, onPick}){
 }
 
 /* ---------- Start ---------- */
+const ICO = {
+ play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', x:'<path d="M7 7l10 10M17 7 7 17"/>', star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>', search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', head:'<path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/>', doc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/>'};
+const ico = (k, col) => { const d = h('span', {class:'ic', style:'background:' + col}); d.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`; return d; };
 function vStart(){
-  const seen = QS.filter(q => stat(q.n) !== 'neu').length, ok = QS.filter(q => stat(q.n) === 'ok').length, bad = QS.filter(q => stat(q.n) === 'falsch').length, sure = QS.filter(q => (prog[q.n]||{}).r >= 2).length;
+  const N = QS.length, seen = QS.filter(q => stat(q.n) !== 'neu').length, ok = QS.filter(q => stat(q.n) === 'ok').length, bad = QS.filter(q => stat(q.n) === 'falsch').length, sure = QS.filter(q => (prog[q.n]||{}).r >= 2).length, marked = QS.filter(q => (prog[q.n]||{}).m).length;
   const app = $('#app');
-  app.append(h('div', {class:'hero'}, h('div', {class:'eyebrow'}, 'Flugfunkzeugnis BZF I und BZF II'), h('h1', null, 'BZF Trainer'), h('div', {class:'muted'}, 'Alle 261 amtlichen Prüfungsfragen der Bundesnetzagentur (gültig ab 1. Mai 2024) und eine Demo zum Üben der Sprechgruppen.')));
-  app.append(h('div', {class:'stats'}, ...[[seen + ' / ' + QS.length, 'bearbeitet'], [ok, 'zuletzt richtig'], [bad, 'zuletzt falsch'], [sure, 'sicher (2× richtig)']].map(([b, t]) => h('div', {class:'stat'}, h('b', null, String(b)), h('span', {class:'muted'}, t)))));
-  app.append(h('div', {class:'modes'},
-    h('a', {class:'card mode', href:'#lernen'}, h('h3', null, 'Lernen'), h('div', {class:'muted'}, 'Frage für Frage mit sofortiger Auflösung. Nach Thema, nur neue oder nur falsche.')),
-    h('a', {class:'card mode', href:'#pruefung'}, h('h3', null, 'Prüfung'), h('div', {class:'muted'}, EXAM.n + ' zufällige Fragen, ' + EXAM.min + ' Minuten, bestanden ab ' + EXAM.pass + ' richtigen.')),
-    h('a', {class:'card mode', href:'#katalog'}, h('h3', null, 'Katalog'), h('div', {class:'muted'}, 'Alle Fragen mit Lösung zum Nachschlagen und Durchsuchen.')),
-    h('a', {class:'card mode', href:'#funk'}, h('h3', null, 'Funktrainer (Demo)'), h('div', {class:'muted'}, 'An- und Abflug mit Situationsgrafik, auf Wunsch selbst rollen und fliegen. Deutsch und Englisch.')),
-    h('a', {class:'card mode', href:'#schema'}, h('h3', null, 'Schemata'), h('div', {class:'muted'}, 'Bausteine der Funksprüche, Zurücklesen, Kurzschrift und Kniebrett zum Ausdrucken.'))));
-  app.append(h('h2', {style:'font-size:1.1rem;margin-bottom:10px'}, 'Themen'));
+  app.append(h('div', {class:'hero'}, h('h1', null, 'Übersicht'), h('div', {class:'muted'}, 'Flugfunkzeugnis BZF I und BZF II')));
+  const C = 2 * Math.PI * 46, ring = h('div', {class:'ring'});
+  ring.innerHTML = `<svg viewBox="0 0 108 108" width="108" height="108"><circle cx="54" cy="54" r="46" fill="none" stroke="var(--panel2)" stroke-width="11"/>${ok + bad ? `<circle cx="54" cy="54" r="46" fill="none" stroke="var(--bad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(ok + bad) / N * C} ${C}"/>` : ''}${ok ? `<circle cx="54" cy="54" r="46" fill="none" stroke="var(--good)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${ok / N * C} ${C}"/>` : ''}</svg><b>${Math.round(ok / N * 100)}%</b>`;
+  const mid = L.q && L.q[L.i] && L.i > 0;
+  app.append(h('div', {class:'card'}, h('div', {class:'ringc'}, ring, h('div', {style:'min-width:0;flex:1'}, h('h2', null, ok + ' von ' + N + ' richtig'), h('div', {class:'muted', style:'font-size:.92rem'}, seen ? (N - seen) + ' Fragen sind noch neu' : 'Du hast noch keine Frage bearbeitet'), h('div', {class:'kpis'}, h('span', null, h('b', null, String(sure)), 'sicher'), h('span', null, h('b', {style:'color:var(--bad)'}, String(bad)), 'falsch'), h('span', null, h('b', null, String(marked)), 'markiert')))),
+    h('div', {style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:16px'}, h('button', {class:'btn', style:'flex:1;min-width:180px', onclick: () => { if (!mid) { L.topic = -1; L.filter = seen < N && seen ? 'neu' : 'alle'; L.q = null; } location.hash = 'lernen'; }}, mid ? 'Weiterlernen (Frage ' + (L.i + 1) + ' von ' + L.q.length + ')' : seen ? 'Neue Fragen lernen' : 'Lernen starten'), bad ? h('button', {class:'btn2', onclick: () => { L.topic = -1; L.filter = 'falsch'; L.q = null; location.hash = 'lernen'; }}, bad + ' falsche wiederholen') : null)));
+  const run = X && !X.done;
+  app.append(h('div', {class:'sect'}, 'Üben'));
+  app.append(h('div', {class:'acts'},
+    h('a', {class:'act', href:'#pruefung'}, ico('clock', '#ff9500'), h('div', null, h('b', null, 'Prüfung'), h('small', null, run ? 'Läuft: ' + X.qs.filter(e => e.a != null).length + ' von ' + X.qs.length + ' beantwortet' : EXAM.n + ' Fragen, ' + EXAM.min + ' Minuten'))),
+    h('a', {class:'act', href:'#funk'}, ico('head', '#0a84ff'), h('div', null, h('b', null, 'Funktrainer'), h('small', null, 'Sprechgruppen üben, selbst rollen und fliegen'))),
+    h('a', {class:'act', href:'#katalog'}, ico('search', '#8e8e93'), h('div', null, h('b', null, 'Katalog'), h('small', null, 'Alle ' + N + ' Fragen durchsuchen'))),
+    h('a', {class:'act', href:'#schema'}, ico('doc', '#30b0c7'), h('div', null, h('b', null, 'Schemata'), h('small', null, 'Merkhilfen und Kniebrett, auch als PDF')))));
+  app.append(h('div', {class:'sect'}, 'Themen'));
   const tl = h('div', {class:'topics'});
   TOPICS.forEach((t, i) => { const qs = QS.filter(q => q.n >= t[0] && q.n <= t[1]); const g = qs.filter(q => stat(q.n) === 'ok').length, b = qs.filter(q => stat(q.n) === 'falsch').length;
-    tl.append(h('button', {class:'topic', onclick: () => { L.topic = i; L.filter = 'alle'; L.q = null; location.hash = 'lernen'; }}, h('span', null, h('b', null, t[2]), ' ', h('small', null, 'Fragen ' + t[0] + ' bis ' + t[1])), h('small', null, g + ' / ' + qs.length), h('span', {class:'pbar'}, h('i', {class:'g', style:'width:' + g / qs.length * 100 + '%'}), h('i', {class:'b', style:'width:' + b / qs.length * 100 + '%'})))); });
+    tl.append(h('button', {class:'topic', onclick: () => { L.topic = i; L.filter = 'alle'; L.q = null; location.hash = 'lernen'; }}, h('span', null, h('b', null, t[2])), h('small', {class:'muted'}, g + ' / ' + qs.length), h('span', {class:'chev'}, '›'), h('span', {class:'pbar'}, h('i', {class:'g', style:'width:' + g / qs.length * 100 + '%'}), h('i', {class:'b', style:'width:' + b / qs.length * 100 + '%'})))); });
   app.append(tl);
-  app.append(h('div', {class:'note'}, 'Quelle der Fragen: Bundesnetzagentur, Prüfungsfragen im Prüfungsteil Kenntnisse BZF II und BZF I, gültig ab 01.05.2024. Verbindlich ist allein der Katalog der Bundesnetzagentur in der aktuellen Fassung. Der Lernstand wird nur in diesem Browser gespeichert.'));
+  app.append(h('div', {class:'note'}, 'Quelle der Fragen: Bundesnetzagentur, Prüfungsfragen im Prüfungsteil Kenntnisse BZF II und BZF I, gültig ab 01.05.2024. Verbindlich ist allein der Katalog der Bundesnetzagentur in der aktuellen Fassung. Dein Lernstand, eine laufende Prüfung und deine Einstellungen bleiben in diesem Browser gespeichert.'));
 }
 
 /* ---------- Lernen ---------- */
 const L = {topic: -1, filter: 'alle', q: null, i: 0, perm: null, picked: null, right: 0, wrong: 0};
+const QN = n => QS[n - 1];
+const lSave = () => store.set('bzf-learn', {topic: L.topic, filter: L.filter, ns: L.q ? L.q.map(q => q.n) : null, i: L.i, right: L.right, wrong: L.wrong});
+(function(){ const d = store.get('bzf-learn', null); if (!d) return; L.topic = d.topic ?? -1; L.filter = d.filter || 'alle'; if (d.ns && d.ns.every(n => QN(n))) { L.q = d.ns.map(QN); L.i = Math.min(d.i || 0, L.q.length); L.right = d.right || 0; L.wrong = d.wrong || 0; L.perm = L.q[L.i] ? shuffle([0,1,2,3]) : null; } })();
 function lPool(){ return QS.filter(q => (L.topic < 0 || topicOf(q.n) === L.topic) && (L.filter === 'alle' || (L.filter === 'markiert' ? (prog[q.n]||{}).m : stat(q.n) === L.filter))); }
 function lStart(){ L.q = shuffle(lPool()); L.i = 0; L.right = L.wrong = 0; lNext(0); }
-function lNext(d){ L.i += d; L.picked = null; L.perm = L.q[L.i] ? shuffle([0,1,2,3]) : null; }
+const BEST = store.get('bzf-funk-best', {});
+function bestSave(id, kind, ok, total, errs){ const k = id + '-' + kind, b = BEST[k]; if (!b || ok > b.ok || (ok === b.ok && (errs || 0) < (b.errs || 0))) { BEST[k] = {ok, total, errs: errs || 0}; store.set('bzf-funk-best', BEST); } }
+function lNext(d){ L.i += d; L.picked = null; L.perm = L.q[L.i] ? shuffle([0,1,2,3]) : null; lSave(); }
+const lkSeg = cur => h('div', {class:'seg'}, ...[['lernen','Üben'],['katalog','Katalog']].map(([k, t]) => h('button', {class: cur === k ? 'on' : '', onclick: () => { location.hash = k; }}, t)));
 function vLernen(){
   const app = $('#app'); if (!L.q) lStart();
+  app.append(h('div', {class:'hero', style:'display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap'}, h('h1', null, 'Lernen'), lkSeg('lernen')));
   const sel = h('select', {onchange: e => { L.topic = +e.target.value; lStart(); render(); }}, h('option', {value:-1}, 'Alle Themen'), ...TOPICS.map((t, i) => h('option', {value:i}, t[2])));
   sel.value = L.topic;
   const seg = h('div', {class:'seg'}, ...[['alle','Alle'],['neu','Neu'],['falsch','Falsch'],['markiert','Markiert']].map(([k, t]) => h('button', {class: L.filter === k ? 'on' : '', onclick: () => { L.filter = k; lStart(); render(); }}, t)));
@@ -211,7 +311,7 @@ function vLernen(){
   const card = h('div', {class:'card'});
   card.append(h('div', {class:'line'}, h('i', {style:'width:' + L.i / L.q.length * 100 + '%'})));
   card.append(h('div', {class:'qhead'}, h('span', {class:'eyebrow'}, 'Frage ' + q.n + ' · ' + TOPICS[topicOf(q.n)][2]), h('span', {class:'muted'}, (L.i + 1) + ' / ' + L.q.length)));
-  card.append(qCard(q, {perm: L.perm, picked: L.picked, reveal, onPick: oi => { L.picked = oi; record(q.n, oi === 0); oi === 0 ? L.right++ : L.wrong++; render(); }}));
+  card.append(qCard(q, {perm: L.perm, picked: L.picked, reveal, onPick: oi => { L.picked = oi; record(q.n, oi === 0); oi === 0 ? L.right++ : L.wrong++; lSave(); render(); }}));
   card.append(h('div', {class:'foot'}, h('button', {class:'star' + (p.m ? ' on' : ''), onclick: () => { p.m = !p.m; saveProg(); render(); }}, p.m ? '★ Markiert' : '☆ Markieren'),
     h('span', {class:'muted'}, reveal ? (L.picked === 0 ? 'Richtig.' : 'Falsch. Die richtige Antwort ist grün markiert.') : 'Tasten 1 bis 4 wählen, Enter geht weiter'),
     h('button', {class:'btn', disabled: !reveal, onclick: () => { lNext(1); render(); scrollTo(0, 0); }}, L.i + 1 < L.q.length ? 'Weiter' : 'Auswertung')));
@@ -220,16 +320,19 @@ function vLernen(){
 
 /* ---------- Prüfung ---------- */
 let X = null, xTick = null;
+const xSave = () => store.set('bzf-exam', X ? {qs: X.qs.map(e => [e.q.n, e.perm, e.a]), i: X.i, end: X.end, done: X.done, right: X.right} : null);
+(function(){ const d = store.get('bzf-exam', null); if (!d || !d.qs || !d.qs.every(e => QN(e[0]))) return; X = {qs: d.qs.map(e => ({q: QN(e[0]), perm: e[1], a: e[2]})), i: d.i, end: d.end, done: d.done, right: d.right, ask: false}; if (!X.done && Date.now() > X.end) { X.done = true; X.right = X.qs.filter(e => e.a === 0).length; X.i = -1; } })();
 function xStart(){ X = {qs: shuffle(QS).slice(0, EXAM.n).map(q => ({q, perm: shuffle([0,1,2,3]), a: null})), i: 0, end: Date.now() + EXAM.min * 60000, done: false, ask: false}; }
-function xFinish(){ X.done = true; X.ask = false; clearInterval(xTick); X.qs.forEach(e => record(e.q.n, e.a === 0)); X.right = X.qs.filter(e => e.a === 0).length; X.i = -1; }
+function xFinish(){ X.done = true; X.ask = false; clearInterval(xTick); X.qs.forEach(e => record(e.q.n, e.a === 0)); X.right = X.qs.filter(e => e.a === 0).length; X.i = -1; xSave(); }
 function vPruefung(){
-  const app = $('#app'); clearInterval(xTick);
+  const app = $('#app'); clearInterval(xTick); xSave();
+  if (!X || (X.done && X.i < 0)) app.append(h('div', {class:'hero'}, h('h1', null, 'Prüfung')));
   if (!X) { app.append(h('div', {class:'card'}, h('div', {class:'eyebrow'}, 'Prüfungssimulation'), h('h2', {style:'margin:6px 0 10px'}, 'Prüfungsteil Kenntnisse'), h('p', {class:'muted'}, EXAM.n + ' zufällige Fragen aus dem Katalog, ' + EXAM.min + ' Minuten Zeit, bestanden ab ' + EXAM.pass + ' richtigen Antworten. Die Antworten stehen wie in der Prüfung in zufälliger Reihenfolge, die Auflösung gibt es erst nach der Abgabe.'), h('button', {class:'btn', onclick: () => { xStart(); render(); }}, 'Prüfung starten'))); return; }
   if (X.done && X.i < 0) {
     const ok = X.right >= EXAM.pass;
     app.append(h('div', {class:'card res'}, h('div', {class:'eyebrow'}, 'Ergebnis'), h('b', {style:'color:var(--' + (ok ? 'good' : 'bad') + ')'}, X.right + ' / ' + X.qs.length), h('div', {style:'font-weight:700;margin-bottom:6px'}, ok ? 'Bestanden' : 'Nicht bestanden'), h('div', {class:'muted'}, 'Tippe auf eine Nummer, um die Frage mit Lösung anzusehen.'),
       h('div', {class:'grid'}, ...X.qs.map((e, i) => h('button', {class: e.a === 0 ? 'ok' : 'no', onclick: () => { X.i = i; render(); }}, String(i + 1)))),
-      h('div', {style:'margin-top:16px'}, h('button', {class:'btn', onclick: () => { xStart(); render(); }}, 'Neue Prüfung'))));
+      h('div', {style:'margin-top:16px'}, h('button', {class:'btn', onclick: () => { xStart(); render(); }}, 'Neue Prüfung'), ' ', h('button', {class:'btn2', onclick: () => { X = null; render(); }}, 'Schließen'))));
     return;
   }
   const e = X.qs[X.i], answered = X.qs.filter(e => e.a != null).length;
@@ -251,6 +354,7 @@ function vPruefung(){
 const K = {s: '', topic: -1};
 function vKatalog(){
   const app = $('#app');
+  app.append(h('div', {class:'hero', style:'display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap'}, h('h1', null, 'Katalog'), lkSeg('katalog')));
   const list = h('div', {class:'kat'}), cnt = h('span', {class:'muted'});
   const fill = () => { list.textContent = ''; const s = K.s.trim().toLowerCase(); const hit = QS.filter(q => (K.topic < 0 || topicOf(q.n) === K.topic) && (!s || String(q.n) === s || (q.q + ' ' + q.o.join(' ')).toLowerCase().includes(s)));
     cnt.textContent = hit.length + ' Fragen';
@@ -447,10 +551,10 @@ function vFunk(){
   const app = $('#app'); RR = () => render(); simStop();
   const langSeg = h('div', {class:'seg'}, ...[['en','Englisch (BZF I)'],['de','Deutsch (BZF II)']].map(([k, t]) => h('button', {class: F.lang === k ? 'on' : '', onclick: () => { F.lang = k; store.set('bzf-funk-lang', k); if (F.flow != null) fStep(); render(); }}, t)));
   if (F.flow == null) {
-    app.append(h('div', {class:'hero'}, h('div', {class:'eyebrow'}, 'Demo'), h('h1', null, 'Flugfunktrainer'), h('div', {class:'muted'}, 'Ein VFR Flug am kontrollierten Platz. Entweder Schritt für Schritt nur den Funk üben, oder selbst rollen und fliegen: dann meldet sich der Turm, wenn du etwas ohne Freigabe tust.')));
+    app.append(h('div', {class:'hero'}, h('h1', null, 'Funktrainer'), h('div', {class:'muted'}, 'Ein VFR Flug am kontrollierten Platz. Entweder Schritt für Schritt nur den Funk üben, oder selbst rollen und fliegen: dann meldet sich der Turm, wenn du etwas ohne Freigabe tust.')));
     app.append(h('div', {class:'tools'}, h('span', {class:'muted'}, 'Sprechfunk auf'), langSeg));
     app.append(efb());
-    app.append(h('div', {class:'modes'}, ...FLOWS.map((f, i) => h('div', {class:'card mode'}, h('h3', null, f.title), h('div', {class:'muted'}, f.sub), h('div', {class:'muted', style:'margin:8px 0 12px;font-size:.85rem'}, f.steps.length + ' Situationen'),
+    app.append(h('div', {class:'modes'}, ...FLOWS.map((f, i) => h('div', {class:'card mode'}, h('h3', null, f.title), h('div', {class:'muted'}, f.sub), h('div', {class:'muted', style:'margin:8px 0 12px;font-size:.85rem'}, f.steps.length + ' Situationen' + (BEST[f.id + '-funk'] ? ' · Bestwert Funk ' + BEST[f.id + '-funk'].ok + '/' + BEST[f.id + '-funk'].total : '') + (BEST[f.id + '-sim'] ? ' · Simulation ' + BEST[f.id + '-sim'].ok + '/' + BEST[f.id + '-sim'].total + ', ' + BEST[f.id + '-sim'].errs + ' Verstöße' : '')),
       h('div', {style:'display:flex;gap:8px;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { F.sim = false; F.flow = i; F.i = 0; F.res = []; fStep(); render(); scrollTo(0, 0); }}, 'Nur Funk'), SIMDEF[f.id] ? h('button', {class:'btn2', onclick: () => { F.sim = true; F.flow = i; F.i = 0; F.res = []; SIM = null; render(); scrollTo(0, 0); }}, 'Selbst steuern') : null)))));
     app.append(h('div', {class:'note'}, 'Die Grafiken zeigen Mönchengladbach (EDLN) stark vereinfacht und selbst gezeichnet: Piste 13/31, Rollwege A bis D, Pflichtmeldepunkte. Sie sind nicht für die Navigation gedacht, Freigaben, Wind und Verkehr sind ausgedacht, und die Rollkontrolle ist hier mit dem Turm zusammengelegt. Die Sprechgruppen orientieren sich an den deutschen Sprechfunkverfahren für VFR Flüge. Maßgeblich sind die veröffentlichten Verfahren (NfL, AIP) und euer Fluglehrer. Im praktischen Prüfungsteil kommen außerdem Lesen und Übersetzen eines englischen Textes dazu (BZF I), das deckt diese Demo nicht ab.'));
     return;
@@ -460,7 +564,7 @@ function vFunk(){
   app.append(h('div', {class:'tools'}, h('button', {class:'btn2', onclick: () => { F.flow = null; simStop(); try { speechSynthesis.cancel(); } catch(e){} render(); }}, '← Übersicht'), h('b', null, flow.title + (F.sim ? ' · Simulation' : '')), dots, h('span', {style:'margin-left:auto'}, langSeg)));
   app.append(efb());
   if (F.sim) { vSim(app, flow); return; }
-  if (!s) { const ok = F.res.filter(x => x).length; app.append(h('div', {class:'card res'}, h('b', null, ok + ' / ' + flow.steps.length), h('div', {class:'muted', style:'margin-bottom:14px'}, 'Funksprüche auf Anhieb richtig'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { F.i = 0; F.res = []; fStep(); render(); }}, 'Nochmal'), h('button', {class:'btn2', onclick: () => { F.flow = null; render(); }}, 'Zur Übersicht')))); return; }
+  if (!s) { const ok = F.res.filter(x => x).length; bestSave(flow.id, 'funk', ok, flow.steps.length); app.append(h('div', {class:'card res'}, h('b', null, ok + ' / ' + flow.steps.length), h('div', {class:'muted', style:'margin-bottom:14px'}, 'Funksprüche auf Anhieb richtig'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { F.i = 0; F.res = []; fStep(); render(); }}, 'Nochmal'), h('button', {class:'btn2', onclick: () => { F.flow = null; render(); }}, 'Zur Übersicht')))); return; }
   const sc = h('div', {class:'scene'}, sceneSvg(s), h('div', {class:'cap'}, POS[s.pos][0] === 'g' ? 'Mönchengladbach (EDLN), Bodenansicht, schematisch, nicht für die Navigation' : 'Kontrollzone Mönchengladbach mit Pflichtmeldepunkten, schematisch, nicht für die Navigation'));
   const card = stepCard(flow, F.i, {onNext: () => { F.i++; fStep(); render(); scrollTo(0, 0); }, nextLabel: F.i + 1 < flow.steps.length ? 'Weiter' : 'Auswertung'});
   app.append(h('div', {class:'funk'}, sc, card));
@@ -528,7 +632,7 @@ function vSim(app, flow){
     if (planeEl) planeEl.setAttribute('transform', `translate(${S.x} ${S.y}) rotate(${S.hd}) scale(${S.m === 'g' ? 1.15 : .95})`); };
   const sideDraw = () => { side.textContent = '';
     if (S.alert) { const a = TWR[S.alert[0]], lg = F.lang; side.append(h('div', {class:'alert'}, h('div', {class:'eyebrow', style:'color:var(--bad)'}, a.de ? (lg === 'de' ? 'Mönchengladbach Turm' : 'Mönchengladbach Tower') : 'Hoppla'), a.de ? h('div', {class:'say', style:'font-family:ui-monospace,Menlo,monospace;margin:6px 0'}, tx(a[lg])) : null, h('p', {style:'margin:6px 0 12px'}, a.why), h('button', {class:'btn', onclick: () => { simSet(S.alert[1]); S.alert = null; S.paused = false; sideDraw(); ctl(); upd(); }}, 'Zurücksetzen und weiter'))); return; }
-    if (S.over) { const ok = F.res.filter(x => x).length; side.append(h('div', {class:'card res'}, h('b', null, ok + ' / ' + flow.steps.length), h('div', {class:'muted'}, 'Funksprüche auf Anhieb richtig'), h('div', {style:'margin:8px 0 14px;font-weight:700;color:var(--' + (S.errs ? 'bad' : 'good') + ')'}, S.errs ? S.errs + ' Verstöße, bei denen der Turm eingreifen musste' : 'Keine Verstöße, sauber geflogen'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { SIM = null; F.res = []; render(); }}, 'Nochmal'), h('button', {class:'btn2', onclick: () => { F.flow = null; SIM = null; render(); }}, 'Zur Übersicht')))); return; }
+    if (S.over) { const ok = F.res.filter(x => x).length; bestSave(flow.id, 'sim', ok, flow.steps.length, S.errs); side.append(h('div', {class:'card res'}, h('b', null, ok + ' / ' + flow.steps.length), h('div', {class:'muted'}, 'Funksprüche auf Anhieb richtig'), h('div', {style:'margin:8px 0 14px;font-weight:700;color:var(--' + (S.errs ? 'bad' : 'good') + ')'}, S.errs ? S.errs + ' Verstöße, bei denen der Turm eingreifen musste' : 'Keine Verstöße, sauber geflogen'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { SIM = null; F.res = []; render(); }}, 'Nochmal'), h('button', {class:'btn2', onclick: () => { F.flow = null; SIM = null; render(); }}, 'Zur Übersicht')))); return; }
     if (S.radio) { const k = S.radio.list[S.radio.k], last = S.radio.k === S.radio.list.length - 1; side.append(stepCard(flow, k, {head:'Funk', nextLabel: last ? 'Weiter ' + (S.m === 'g' ? 'rollen' : 'fliegen') : 'Weiter', onNext: () => { if (last) { S.radio = null; S.st++; S.paused = false; if (!def.stages[S.st]) S.over = true; } else { S.radio.k++; F.i = S.radio.list[S.radio.k]; fStep(); } sideDraw(); upd(); }})); return; }
     side.append(h('div', {class:'card'}, h('div', {class:'eyebrow'}, 'So geht es'), h('p', {style:'margin:6px 0'}, 'Oben steht immer dein nächstes Ziel, der blaue Kreis zeigt, wo es liegt. Zum Funken hält die Simulation an.'), h('p', {class:'muted', style:'margin:0;font-size:.9rem'}, 'Tastatur: Pfeile links und rechts lenken, hoch und runter Schub, Leertaste Bremse, P Pause. Bisher ' + S.errs + ' Verstöße.'))); };
   const openRadio = () => { const sg = stage(); if (!sg.steps || S.radio) return; S.paused = true; S.radio = {list: sg.steps, k: 0}; F.i = sg.steps[0]; fStep(); F.hint = false; sideDraw(); upd(); if (innerWidth < 700) side.scrollIntoView({behavior:'smooth', block:'start'}); };
@@ -560,12 +664,12 @@ function vSim(app, flow){
 /* ---------- Schemata ---------- */
 function vSchema(){
   const app = $('#app');
-  app.append(h('div', {class:'hero'}, h('div', {class:'eyebrow'}, 'Zum Merken und Ausdrucken'), h('h1', null, 'Schemata für den Sprechfunk'), h('div', {class:'muted noprint'}, 'Die Bausteine jedes Funkspruchs, was zurückgelesen wird und eine Vorlage zum Mitschreiben. Beispiele mit deinem Kennzeichen aus dem EFB.')));
+  app.append(h('div', {class:'hero'}, h('h1', null, 'Schemata'), h('div', {class:'muted noprint'}, 'Die Bausteine jedes Funkspruchs, was zurückgelesen wird und eine Vorlage zum Mitschreiben. Beispiele mit deinem Kennzeichen aus dem EFB.')));
   const msg = h('span', {class:'muted', style:'font-size:.85rem'});
   app.append(h('div', {class:'tools noprint'}, h('button', {class:'btn', onclick: () => { try { window.print(); } catch(e){} setTimeout(() => { msg.textContent = 'Passiert nichts? In der Claude App ist Drucken gesperrt. Öffne den GitHub Link im Browser und drucke dort (auf dem iPad: Teilen, Drucken).'; }, 800); }}, 'Drucken'), h('a', {class:'btn2', style:'text-decoration:none;color:inherit', href:'https://antillope24.github.io/ATPL-Trainer-PT/bzf/schemata.pdf', target:'_blank', rel:'noopener'}, 'Als PDF öffnen'), msg));
   const R = AC.reg, K = acShort(), T = AC.type;
   const SECS = [['s-anruf','Anrufe aufbauen'],['s-read','Zurücklesen'],['s-wort','Feste Wörter'],['s-not','Notfall und Funktest'],['s-mit','Mitschreiben'],['s-azf','Ausblick AZF']];
-  app.append(h('div', {class:'tabs noprint', style:'position:sticky;top:59px;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:6px'}, ...SECS.map(([id, t]) => h('button', {onclick: () => { const e = document.getElementById(id); if (e) scrollTo({top: e.getBoundingClientRect().top + scrollY - 118, behavior:'smooth'}); }}, t))));
+  app.append(h('div', {class:'tabs noprint', style:'position:sticky;top:calc(53px + env(safe-area-inset-top));z-index:4;background:var(--bg);padding:8px 0;margin-bottom:6px'}, ...SECS.map(([id, t]) => h('button', {onclick: () => { const e = document.getElementById(id); if (e) scrollTo({top: e.getBoundingClientRect().top + scrollY - 118, behavior:'smooth'}); }}, t))));
   const flow = a => '<div class="fl">' + a.map((t, i) => `<span><i>${i + 1}</i>${t}</span>`).join('') + '</div>';
   const ex = (de, en) => `<div class="ex2"><div><small>Deutsch</small>${de}</div>` + (en ? `<div><small>Englisch</small>${en}</div>` : '') + '</div>';
   const call = (t, sub, steps, de, en) => `<div class="call"><div class="ct"><b>${t}</b><span>${sub}</span></div>${flow(steps)}${ex(de, en)}</div>`;
@@ -601,7 +705,7 @@ ${call('Funktest', 'vor dem Rollen', ['Gerufene Stelle','Rufzeichen','Radio Chec
 /* ---------- Router ---------- */
 const VIEWS = {start: vStart, lernen: vLernen, pruefung: vPruefung, katalog: vKatalog, funk: vFunk, schema: vSchema};
 function route(){ const k = location.hash.slice(1); return VIEWS[k] ? k : 'start'; }
-function render(){ const k = route(); clearInterval(xTick); simStop(); RR = () => render(); const app = $('#app'); const y = scrollY; app.textContent = ''; document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + k)); const act = document.querySelector('#nav a.on'); if (act && act.scrollIntoView) try { act.scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){} VIEWS[k](); scrollTo(0, y); }
+function render(){ const k = route(); clearInterval(xTick); simStop(); RR = () => render(); const app = $('#app'); const y = scrollY; app.textContent = ''; document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === (k === 'katalog' ? 'lernen' : k))); VIEWS[k](); scrollTo(0, y); }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 addEventListener('keydown', e => { if (route() !== 'lernen' || !L.q || !L.q[L.i] || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (L.picked == null && '1234'.includes(e.key)) { const oi = L.perm[+e.key - 1]; L.picked = oi; record(L.q[L.i].n, oi === 0); oi === 0 ? L.right++ : L.wrong++; render(); } else if (L.picked != null && e.key === 'Enter') { e.preventDefault(); lNext(1); render(); } });
 render();
