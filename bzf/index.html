@@ -36,7 +36,7 @@ nav a.on{background:var(--acc);color:var(--accText);border-color:var(--acc)}
 <header><div class="bar">
   <div class="brand">BZF Trainer</div>
   <nav id="nav">
-    <a href="#start">Start</a><a href="#lernen">Lernen</a><a href="#pruefung">Prüfung</a><a href="#katalog">Katalog</a><a href="#funk">Funk<span class="lg">trainer</span></a>
+    <a href="#start">Start</a><a href="#lernen">Lernen</a><a href="#pruefung">Prüfung</a><a href="#katalog">Katalog</a><a href="#funk">Funk<span class="lg">trainer</span></a><a href="#schema">Schema<span class="lg">ta</span></a>
   </nav>
   <button id="theme" title="Design wechseln" aria-label="Design wechseln"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </div></header>
@@ -90,6 +90,27 @@ select,input[type=search]{font:inherit;color:var(--text);background:var(--panel)
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 13px;font-family:ui-monospace,Menlo,monospace;font-size:.9rem}
 .chip:hover{border-color:var(--acc)}.tray{min-height:48px;border:1px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tray.ok{border:1px solid var(--good)}.tray.no{border:1px solid var(--bad)}
+
+.chip.used{background:var(--acc);color:var(--accText);border-color:var(--acc);font-weight:700}.chip .nr{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accText);color:var(--acc);font-size:.75rem;font-weight:800;margin-right:7px;font-family:system-ui,sans-serif}
+.tray .chip{background:var(--acc);color:var(--accText);border-color:var(--acc);font-weight:700}.tray .chip.g{background:var(--good);border-color:var(--good);color:#fff}.tray .chip.b{background:var(--bad);border-color:var(--bad);color:#fff}.tray .chip.o{background:var(--warn);border-color:var(--warn);color:#fff}
+.tray .chip.g .nr,.tray .chip.b .nr,.tray .chip.o .nr{background:#fff;color:#333}
+.lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:10px 0 4px}
+@media(min-width:701px){.funk.simg{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.hint{border:1px dashed var(--acc);border-radius:12px;padding:9px 12px;margin:10px 0;font-size:.93rem}
+.spkmsg{font-size:.8rem;color:var(--warn);margin-top:6px}
+.simctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.simctl button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold{width:58px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:1.3rem;touch-action:none}.hold.on{background:var(--acc);color:var(--accText)}
+.thr{display:flex;flex-direction:column;flex:1;min-width:130px;font-size:.75rem;color:var(--muted)}.thr input{width:100%;accent-color:var(--acc);height:30px}
+.goal{padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;display:flex;gap:10px;justify-content:space-between;align-items:center}.goal small{color:var(--muted);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alert{border:1px solid var(--bad);border-left:5px solid var(--bad);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.pulse{animation:pu 1.4s ease-in-out infinite}@keyframes pu{50%{opacity:.25}}
+.sch{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.sch .card{break-inside:avoid}.sch h3{font-size:1.02rem;margin-bottom:8px}.sch ol,.sch ul{margin:0;padding-left:20px}.sch li{margin:2px 0}
+.sch .ex{font-family:ui-monospace,Menlo,monospace;font-size:.84rem;background:var(--panel2);border-radius:8px;padding:7px 9px;margin-top:8px}
+.sch table{border-collapse:collapse;width:100%;font-size:.9rem}.sch td,.sch th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}.sch td.m{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.sch .wide{grid-column:1/-1}.yes{color:var(--good);font-weight:700}.nope{color:var(--bad);font-weight:700}
+.knee td{height:34px}.knee td:first-child{width:34%;color:var(--muted);font-size:.82rem}
+@media print{header,.noprint{display:none!important}body{background:#fff;color:#000;font-size:11pt}:root{--panel:#fff;--panel2:#f1f1f1;--line:#999;--text:#000;--muted:#444;--good:#060;--bad:#900}.wrap{max-width:none;padding:0}.sch{grid-template-columns:1fr 1fr;gap:8px}.card{border-radius:6px;padding:9px}}
 .why{border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin-top:12px}
 .dots{display:flex;gap:5px;flex-wrap:wrap}.dots i{width:22px;height:6px;border-radius:3px;background:var(--panel2)}.dots i.d{background:var(--good)}.dots i.x{background:var(--bad)}.dots i.c{background:var(--acc)}
 .note{font-size:.85rem;color:var(--muted);margin-top:16px}
@@ -152,7 +173,8 @@ function vStart(){
     h('a', {class:'card mode', href:'#lernen'}, h('h3', null, 'Lernen'), h('div', {class:'muted'}, 'Frage für Frage mit sofortiger Auflösung. Nach Thema, nur neue oder nur falsche.')),
     h('a', {class:'card mode', href:'#pruefung'}, h('h3', null, 'Prüfung'), h('div', {class:'muted'}, EXAM.n + ' zufällige Fragen, ' + EXAM.min + ' Minuten, bestanden ab ' + EXAM.pass + ' richtigen.')),
     h('a', {class:'card mode', href:'#katalog'}, h('h3', null, 'Katalog'), h('div', {class:'muted'}, 'Alle Fragen mit Lösung zum Nachschlagen und Durchsuchen.')),
-    h('a', {class:'card mode', href:'#funk'}, h('h3', null, 'Funktrainer (Demo)'), h('div', {class:'muted'}, 'An- und Abflug mit Situationsgrafik, Sprechgruppen auf Deutsch und Englisch.'))));
+    h('a', {class:'card mode', href:'#funk'}, h('h3', null, 'Funktrainer (Demo)'), h('div', {class:'muted'}, 'An- und Abflug mit Situationsgrafik, auf Wunsch selbst rollen und fliegen. Deutsch und Englisch.')),
+    h('a', {class:'card mode', href:'#schema'}, h('h3', null, 'Schemata'), h('div', {class:'muted'}, 'Bausteine der Funksprüche, Zurücklesen, Kurzschrift und Kniebrett zum Ausdrucken.'))));
   app.append(h('h2', {style:'font-size:1.1rem;margin-bottom:10px'}, 'Themen'));
   const tl = h('div', {class:'topics'});
   TOPICS.forEach((t, i) => { const qs = QS.filter(q => q.n >= t[0] && q.n <= t[1]); const g = qs.filter(q => stat(q.n) === 'ok').length, b = qs.filter(q => stat(q.n) === 'falsch').length;
@@ -301,7 +323,7 @@ const spell = r => r.replace('-', '').split('').map(c => ABC[c] || c).join(' ');
 const tx = t => t.replace(/D-EABC/g, AC.reg).replace(/D-BC/g, acShort()).replace(/Cessna 172/g, AC.type);
 const EFB = {open: false, tab: 'ac', own: null};
 const F = {lang: store.get('bzf-funk-lang', 'en'), flow: null, i: 0, res: [], perm: null, picked: null, bank: null, tray: [], checked: false};
-function fStep(){ const s = FLOWS[F.flow].steps[F.i]; F.picked = null; F.checked = false; F.tray = []; if (!s) return; const lg = (s.opt && !s.opt[F.lang]) || false ? 'de' : F.lang; F.slang = lg; if (s.opt) F.perm = shuffle(s.opt[lg].map((_, i) => i)); else F.bank = shuffle(s.build[lg].concat(s.extra[lg]).map((t, i) => ({t, i}))); }
+function fStep(){ const s = FLOWS[F.flow].steps[F.i]; F.picked = null; F.checked = false; F.tray = []; F.hint = false; if (!s) return; const lg = (s.opt && !s.opt[F.lang]) || false ? 'de' : F.lang; F.slang = lg; if (s.opt) F.perm = shuffle(s.opt[lg].map((_, i) => i)); else F.bank = shuffle(s.build[lg].concat(s.extra[lg]).map((t, i) => ({t, i}))); }
 function sceneSvg(s, only){
   const [sc, x, y, hd] = only ? [only, 0, 0, 0] : POS[s.pos]; const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 600 360'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Situationsgrafik');
@@ -336,7 +358,29 @@ function sceneSvg(s, only){
   plane(x, y, hd, 'var(--warn)', AC.reg);
   return svg;
 }
-function speak(t, lang){ try { const u = new SpeechSynthesisUtterance(t.replace(/D-EABC/g, spell(AC.reg)).replace(/D-BC/g, spell(acShort())).replace(/Cessna 172/g, AC.type).replace(/\(.*?\)/g, '')); u.lang = lang === 'de' ? 'de-DE' : 'en-GB'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+let VOICES = [], curU = null;
+function loadVoices(){ try { VOICES = speechSynthesis.getVoices() || []; } catch(e){} }
+try { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch(e){}
+function speak(t, lang, msgEl){
+  const say = m => { if (msgEl) msgEl.textContent = m; };
+  if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) { say('Dieses Gerät oder diese Ansicht bietet keine Sprachausgabe.'); return; }
+  try {
+    const text = t.replace(/D-EABC/g, spell(AC.reg)).replace(/D-BC/g, spell(acShort())).replace(/Cessna 172/g, AC.type).replace(/\(.*?\)/g, '').replace(/(\d)[,.](\d{3})/g, '$1 ' + (lang === 'de' ? 'Komma' : 'decimal') + ' $2').replace(/\b(\d{3,4})\b/g, m => m.split('').join(' '));
+    const u = new SpeechSynthesisUtterance(text); curU = u; // Referenz halten, sonst bricht Safari ab
+    const code = lang === 'de' ? 'de' : 'en'; if (!VOICES.length) loadVoices();
+    const v = VOICES.find(v => v.lang && v.lang.toLowerCase().startsWith(code) && v.localService) || VOICES.find(v => v.lang && v.lang.toLowerCase().startsWith(code));
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'de' ? 'de-DE' : 'en-GB';
+    u.rate = .95; u.volume = 1; let started = false;
+    u.onstart = () => { started = true; say(''); }; u.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') say('Die Sprachausgabe wurde vom Gerät abgelehnt (' + e.error + ').'); };
+    const go = () => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch(e){ say('Die Sprachausgabe ist hier blockiert.'); } };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); } else go();
+    setTimeout(() => { if (!started && curU === u) say('Kein Ton? Lautstärke und Stummschalter prüfen. In der Claude App ist Sprachausgabe gesperrt, öffne dann den GitHub Link in Safari.'); }, 2500);
+  } catch(e){ say('Die Sprachausgabe ist hier blockiert.'); }
+}
+const HINTS = {
+ dep:['Erstanruf am Boden: gerufene Stelle, volles Rufzeichen, Muster, Position am Platz, Flugregeln und Abflugrichtung, ATIS Kennung, Anliegen.','Zurücklesen: Rollziel, Rollweg, QNH. Das Rufzeichen kommt dazu, hier noch das volle.','Am Rollhalt: Rufzeichen, Standort, "abflugbereit". Das Wort Start gehört nur zur Freigabe.','Zurücklesen: Flugweg, Piste, Startfreigabe. Der Wind ist nur eine Information.','Standortmeldung: Rufzeichen, Meldepunkt, Höhe.'],
+ arr:['Erstanruf in der Luft: gerufene Stelle, volles Rufzeichen, Muster, Flugregeln und Herkunft, Position, Höhe, ATIS Kennung, Absicht.','Zurücklesen: Einflugweg, Höhe, Piste, QNH. Der Turm hat noch nicht abgekürzt, also volles Rufzeichen.','Anweisungen zum Flugweg wörtlich wiederholen, Rufzeichen dazu.','Reihenfolge bestätigen und sagen, ob du den Verkehr siehst.','Zurücklesen: Piste und Landefreigabe. Wind nicht.','Rollanweisung vollständig wiederholen: wo abrollen, wohin rollen.','Kurze Meldung: Rufzeichen und dass die Piste verlassen ist.'],
+ spec:['Funktest: gerufene Stelle, Rufzeichen, die Wörter "Radio Check", Frequenz.','Halteanweisungen immer wörtlich wiederholen.','Kurz bestätigen und fliegen. Die Anweisung selbst wiederholen.','Es gibt genau eine Sprechgruppe für die Bitte um Wiederholung.','Ohne Freigabe kein Einflug. Welcher Code steht für Funkausfall?','Notlage oder Dringlichkeit? Notmeldung: Art der Notlage, Absicht, Standort, Höhe, Kurs.']};
 function efb(){
   const box = h('div', {class:'efb'});
   box.append(h('button', {class:'efbh', 'aria-expanded': EFB.open, onclick: () => { EFB.open = !EFB.open; render(); }}, h('b', null, 'EFB'), h('span', {class:'cs'}, AC.reg), h('span', {class:'muted ty'}, AC.type + ' · EDLN'), h('span', {class:'ar'}, EFB.open ? 'Zuklappen ▴' : 'Aufklappen ▾')));
@@ -346,7 +390,7 @@ function efb(){
   const kv = rows => h('div', {class:'kv'}, ...rows.map(([k, v]) => h('div', null, h('small', null, k), v && v.nodeType ? v : h('span', {class:'mono'}, v))));
   if (EFB.tab === 'ac') {
     const msg = h('div', {class:'note', style:'margin-top:8px'}, 'Kennzeichen und Muster kannst du ändern, alle Funksprüche passen sich an. Format: D und vier Buchstaben, zum Beispiel D-EXYZ.');
-    const reg = h('input', {value: AC.reg, maxlength: 6, autocapitalize:'characters', autocomplete:'off', spellcheck:'false', 'aria-label':'Kennzeichen', onchange: e => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); if (/^D[A-Z]{4}$/.test(v)) { AC.reg = 'D-' + v.slice(1); store.set('bzf-efb-ac', AC); if (F.flow != null) fStep(); render(); } else { e.target.value = AC.reg; msg.textContent = 'Das Kennzeichen braucht die Form D und vier Buchstaben, zum Beispiel D-EXYZ.'; msg.style.color = 'var(--bad)'; } }});
+    const reg = h('input', {value: AC.reg, maxlength: 6, autocapitalize:'characters', autocomplete:'off', spellcheck:'false', 'aria-label':'Kennzeichen', onchange: e => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); if (/^D[A-Z]{4}$/.test(v)) { AC.reg = 'D-' + v.slice(1); store.set('bzf-efb-ac', AC); if (F.flow != null && !F.sim) fStep(); render(); } else { e.target.value = AC.reg; msg.textContent = 'Das Kennzeichen braucht die Form D und vier Buchstaben, zum Beispiel D-EXYZ.'; msg.style.color = 'var(--bad)'; } }});
     const typ = h('input', {class:'t', value: AC.type, maxlength: 24, 'aria-label':'Muster', onchange: e => { const v = e.target.value.trim(); if (v) { AC.type = v; store.set('bzf-efb-ac', AC); } render(); }});
     body.append(kv([['Kennzeichen', reg], ['Muster', typ], ['Gesprochen', spell(AC.reg)], ['Abgekürzt (erst nach dem Turm)', acShort() + ' · ' + spell(acShort())], ['Flugregeln', 'VFR'], ['Transponder', '7000 (VFR), 7600 Funkausfall, 7700 Notfall']]), msg);
   } else if (EFB.tab === 'ad') {
@@ -361,50 +405,174 @@ function efb(){
   }
   box.append(body); return box;
 }
+let RR = () => render();
+function stepCard(flow, idx, {onNext, nextLabel, head}){
+  const s = flow.steps[idx], lg = F.slang, done = s.opt ? F.picked != null : F.checked;
+  const card = h('div', {class:'card'});
+  card.append(h('div', {class:'eyebrow'}, head || ('Situation ' + (idx + 1) + ' von ' + flow.steps.length)), h('p', {style:'margin:6px 0 0'}, tx(s.sit)));
+  if (s.atc) { const msg = h('div', {class:'spkmsg'}); card.append(h('div', {class:'bub atc'}, h('div', {class:'who'}, lg === 'de' ? 'Mönchengladbach Turm' : 'Mönchengladbach Tower', h('button', {class:'spk', onclick: () => speak(s.atc[lg], lg, msg)}, '▶ Anhören')), h('div', {class:'say'}, tx(s.atc[lg])), msg)); }
+  card.append(h('div', {style:'font-weight:700;margin:12px 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:center'}, h('span', null, s.ask), !done ? h('button', {class:'spk', onclick: () => { F.hint = !F.hint; RR(); }}, F.hint ? 'Hilfe aus' : '💡 Hilfe') : null));
+  if (F.hint && !done) card.append(h('div', {class:'hint'}, HINTS[flow.id][idx], ' ', h('a', {href:'#schema', style:'color:var(--acc)'}, 'Zu den Schemata')));
+  if (s.opt) {
+    const opts = h('div', {class:'opts'});
+    F.perm.forEach((oi, i) => { let cls = 'opt'; if (done) { if (oi === 0) cls += ' ok'; else if (F.picked === oi) cls += ' no'; }
+      opts.append(h('button', {class: cls, disabled: done, onclick: () => { F.picked = oi; F.res[idx] = oi === 0; RR(); }}, h('span', {class:'k'}, 'ABCD'[i]), h('span', null, tx(s.opt[lg][oi])))); });
+    card.append(opts);
+  } else {
+    const good = s.build[lg], seq = F.tray.map(c => c.t);
+    const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    const alt = [good[good.length - 1]].concat(good.slice(0, -1)), right = eq(seq, good) || eq(seq, alt), ref = seq[0] === alt[0] ? alt : good;
+    card.append(h('div', {class:'lbl'}, 'Dein Funkspruch (' + F.tray.length + ' Bausteine gewählt)'));
+    card.append(h('div', {class:'tray' + (done ? (right ? ' ok' : ' no') : '')}, F.tray.length ? F.tray.map((c, i) => h('button', {class:'chip' + (done ? (c.t === ref[i] ? ' g' : good.includes(c.t) ? ' o' : ' b') : ''), disabled: done, title:'Antippen zum Entfernen', onclick: () => { F.tray = F.tray.filter(x => x !== c); RR(); }}, h('span', {class:'nr'}, String(i + 1)), tx(c.t), done ? '' : '  ✕')) : h('span', {class:'muted', style:'padding:0 8px'}, 'Noch nichts gewählt. Tippe unten die Bausteine in der richtigen Reihenfolge an.')));
+    if (!done) card.append(h('div', {class:'lbl'}, 'Bausteine zur Auswahl'), h('div', {class:'chips'}, ...F.bank.map(c => { const k = F.tray.indexOf(c); return h('button', {class:'chip' + (k >= 0 ? ' used' : ''), onclick: () => { if (k >= 0) F.tray = F.tray.filter(x => x !== c); else F.tray.push(c); RR(); }}, k >= 0 ? h('span', {class:'nr'}, String(k + 1)) : null, tx(c.t)); })),
+      h('div', {style:'display:flex;gap:8px;flex-wrap:wrap'}, h('button', {class:'btn', disabled: !F.tray.length, onclick: () => { F.checked = true; F.res[idx] = right; RR(); }}, 'Prüfen'), h('button', {class:'btn2', disabled: !F.tray.length, onclick: () => { F.tray = []; RR(); }}, 'Leeren')));
+    else if (!right) card.append(h('div', {class:'note', style:'margin-top:6px'}, 'Grün: richtig. Gelb: gehört dazu, aber an anderer Stelle. Rot: gehört nicht in die Bestätigung.'), h('div', {class:'bub'}, h('div', {class:'who'}, 'Richtig wäre'), h('div', {class:'say'}, tx(good.join(', ')) + '.')));
+  }
+  if (done) card.append(h('div', {class:'why'}, h('b', null, F.res[idx] ? 'Richtig. ' : 'Nicht ganz. '), tx(s.why)), h('div', {class:'foot'}, h('span'), h('button', {class:'btn', onclick: onNext}, nextLabel)));
+  if (s.opt && !s.opt[F.lang]) card.append(h('div', {class:'note'}, 'Diese Situation ist eine Verfahrensfrage und nur auf Deutsch vorhanden.'));
+  return card;
+}
 function vFunk(){
-  const app = $('#app');
+  const app = $('#app'); RR = () => render(); simStop();
   const langSeg = h('div', {class:'seg'}, ...[['en','Englisch (BZF I)'],['de','Deutsch (BZF II)']].map(([k, t]) => h('button', {class: F.lang === k ? 'on' : '', onclick: () => { F.lang = k; store.set('bzf-funk-lang', k); if (F.flow != null) fStep(); render(); }}, t)));
   if (F.flow == null) {
-    app.append(h('div', {class:'hero'}, h('div', {class:'eyebrow'}, 'Demo'), h('h1', null, 'Flugfunktrainer'), h('div', {class:'muted'}, 'Ein VFR Flug am kontrollierten Platz, Schritt für Schritt. Du siehst, wo du stehst, hörst den Turm und wählst oder baust den passenden Funkspruch.')));
+    app.append(h('div', {class:'hero'}, h('div', {class:'eyebrow'}, 'Demo'), h('h1', null, 'Flugfunktrainer'), h('div', {class:'muted'}, 'Ein VFR Flug am kontrollierten Platz. Entweder Schritt für Schritt nur den Funk üben, oder selbst rollen und fliegen: dann meldet sich der Turm, wenn du etwas ohne Freigabe tust.')));
     app.append(h('div', {class:'tools'}, h('span', {class:'muted'}, 'Sprechfunk auf'), langSeg));
     app.append(efb());
-    app.append(h('div', {class:'modes'}, ...FLOWS.map((f, i) => h('button', {class:'card mode', style:'text-align:left', onclick: () => { F.flow = i; F.i = 0; F.res = []; fStep(); render(); }}, h('h3', null, f.title), h('div', {class:'muted'}, f.sub), h('div', {class:'muted', style:'margin-top:8px;font-size:.85rem'}, f.steps.length + ' Situationen')))));
+    app.append(h('div', {class:'modes'}, ...FLOWS.map((f, i) => h('div', {class:'card mode'}, h('h3', null, f.title), h('div', {class:'muted'}, f.sub), h('div', {class:'muted', style:'margin:8px 0 12px;font-size:.85rem'}, f.steps.length + ' Situationen'),
+      h('div', {style:'display:flex;gap:8px;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { F.sim = false; F.flow = i; F.i = 0; F.res = []; fStep(); render(); scrollTo(0, 0); }}, 'Nur Funk'), SIMDEF[f.id] ? h('button', {class:'btn2', onclick: () => { F.sim = true; F.flow = i; F.i = 0; F.res = []; SIM = null; render(); scrollTo(0, 0); }}, 'Selbst steuern') : null)))));
     app.append(h('div', {class:'note'}, 'Die Grafiken zeigen Mönchengladbach (EDLN) stark vereinfacht und selbst gezeichnet: Piste 13/31, Rollwege A bis D, Pflichtmeldepunkte. Sie sind nicht für die Navigation gedacht, Freigaben, Wind und Verkehr sind ausgedacht, und die Rollkontrolle ist hier mit dem Turm zusammengelegt. Die Sprechgruppen orientieren sich an den deutschen Sprechfunkverfahren für VFR Flüge. Maßgeblich sind die veröffentlichten Verfahren (NfL, AIP) und euer Fluglehrer. Im praktischen Prüfungsteil kommen außerdem Lesen und Übersetzen eines englischen Textes dazu (BZF I), das deckt diese Demo nicht ab.'));
     return;
   }
   const flow = FLOWS[F.flow], s = flow.steps[F.i];
   const dots = h('div', {class:'dots'}, ...flow.steps.map((_, i) => h('i', {class: F.res[i] === true ? 'd' : F.res[i] === false ? 'x' : i === F.i ? 'c' : ''})));
-  app.append(h('div', {class:'tools'}, h('button', {class:'btn2', onclick: () => { F.flow = null; try { speechSynthesis.cancel(); } catch(e){} render(); }}, '← Übersicht'), h('b', null, flow.title), dots, h('span', {style:'margin-left:auto'}, langSeg)));
+  app.append(h('div', {class:'tools'}, h('button', {class:'btn2', onclick: () => { F.flow = null; simStop(); try { speechSynthesis.cancel(); } catch(e){} render(); }}, '← Übersicht'), h('b', null, flow.title + (F.sim ? ' · Simulation' : '')), dots, h('span', {style:'margin-left:auto'}, langSeg)));
   app.append(efb());
+  if (F.sim) { vSim(app, flow); return; }
   if (!s) { const ok = F.res.filter(x => x).length; app.append(h('div', {class:'card res'}, h('b', null, ok + ' / ' + flow.steps.length), h('div', {class:'muted', style:'margin-bottom:14px'}, 'Funksprüche auf Anhieb richtig'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { F.i = 0; F.res = []; fStep(); render(); }}, 'Nochmal'), h('button', {class:'btn2', onclick: () => { F.flow = null; render(); }}, 'Zur Übersicht')))); return; }
-  const lg = F.slang, done = s.opt ? F.picked != null : F.checked;
   const sc = h('div', {class:'scene'}, sceneSvg(s), h('div', {class:'cap'}, POS[s.pos][0] === 'g' ? 'Mönchengladbach (EDLN), Bodenansicht, schematisch, nicht für die Navigation' : 'Kontrollzone Mönchengladbach mit Pflichtmeldepunkten, schematisch, nicht für die Navigation'));
-  const card = h('div', {class:'card'});
-  card.append(h('div', {class:'eyebrow'}, 'Situation ' + (F.i + 1) + ' von ' + flow.steps.length), h('p', {style:'margin:6px 0 0'}, tx(s.sit)));
-  if (s.atc) card.append(h('div', {class:'bub atc'}, h('div', {class:'who'}, lg === 'de' ? 'Mönchengladbach Turm' : 'Mönchengladbach Tower', ('speechSynthesis' in window) ? h('button', {class:'spk', onclick: () => speak(s.atc[lg], lg)}, '▶ Anhören') : null), h('div', {class:'say'}, tx(s.atc[lg]))));
-  card.append(h('div', {style:'font-weight:700;margin:12px 0 8px'}, s.ask));
-  if (s.opt) {
-    const opts = h('div', {class:'opts'});
-    F.perm.forEach((oi, i) => { let cls = 'opt'; if (done) { if (oi === 0) cls += ' ok'; else if (F.picked === oi) cls += ' no'; }
-      opts.append(h('button', {class: cls, disabled: done, onclick: () => { F.picked = oi; F.res[F.i] = oi === 0; render(); }}, h('span', {class:'k'}, 'ABCD'[i]), h('span', null, tx(s.opt[lg][oi])))); });
-    card.append(opts);
-  } else {
-    const good = s.build[lg], seq = F.tray.map(c => c.t);
-    const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-    const right = eq(seq, good) || eq(seq, [good[good.length - 1]].concat(good.slice(0, -1)));
-    card.append(h('div', {class:'tray' + (done ? (right ? ' ok' : ' no') : '')}, F.tray.length ? F.tray.map(c => h('button', {class:'chip', disabled: done, onclick: () => { F.tray = F.tray.filter(x => x !== c); render(); }}, tx(c.t))) : h('span', {class:'muted', style:'padding:0 8px'}, 'Tippe die Bausteine in der richtigen Reihenfolge an')));
-    if (!done) card.append(h('div', {class:'chips'}, ...F.bank.filter(c => !F.tray.includes(c)).map(c => h('button', {class:'chip', onclick: () => { F.tray.push(c); render(); }}, tx(c.t)))), h('button', {class:'btn', disabled: !F.tray.length, onclick: () => { F.checked = true; F.res[F.i] = right; render(); }}, 'Prüfen'));
-    else if (!right) card.append(h('div', {class:'bub'}, h('div', {class:'who'}, 'Richtig wäre'), h('div', {class:'say'}, tx(good.join(', ')) + '.')));
-  }
-  if (done) card.append(h('div', {class:'why'}, h('b', null, F.res[F.i] ? 'Richtig. ' : 'Nicht ganz. '), tx(s.why)), h('div', {class:'foot'}, h('span'), h('button', {class:'btn', onclick: () => { F.i++; fStep(); render(); scrollTo(0, 0); }}, F.i + 1 < flow.steps.length ? 'Weiter' : 'Auswertung')));
-  if (s.opt && !s.opt[F.lang]) card.append(h('div', {class:'note'}, 'Diese Situation ist eine Verfahrensfrage und nur auf Deutsch vorhanden.'));
+  const card = stepCard(flow, F.i, {onNext: () => { F.i++; fStep(); render(); scrollTo(0, 0); }, nextLabel: F.i + 1 < flow.steps.length ? 'Weiter' : 'Auswertung'});
   app.append(h('div', {class:'funk'}, sc, card));
 }
 
+/* ---------- Simulation: selbst rollen und fliegen ---------- */
+const PAVE = [[60,94,480,32],[70,157,463,16],[70,118,16,47],[217,118,16,47],[372,118,16,47],[517,118,16,47],[150,186,270,62],[192,170,16,20],[332,170,16,20]];
+const CTRP = [[200,600],[410,350],[725,628],[693,648],[958,998],[720,1140],[225,745]].map(p => MP(...p));
+const inRect = (S, r, t = 0) => S.x >= r[0] - t && S.x <= r[0] + r[2] + t && S.y >= r[1] - t && S.y <= r[1] + r[3] + t;
+const onPave = S => PAVE.some(r => inRect(S, r, 8));
+const onRwy = S => inRect(S, PAVE[0], 1);
+const inCtr = S => { let c = false; for (let i = 0, j = CTRP.length - 1; i < CTRP.length; j = i++) { const [xi, yi] = CTRP[i], [xj, yj] = CTRP[j]; if ((yi > S.y) !== (yj > S.y) && S.x < (xj - xi) * (S.y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const dist = (S, p) => Math.hypot(S.x - p[0], S.y - p[1]);
+const hdiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+const PT = {golf: MP(565,1060), mike: MP(645,468), base:[340,258], fin:[333,321], thr:[301,295.5], field:[280,279]};
+const TWR = {
+ roll:{de:'D-EABC, halten Sie Position, Sie haben keine Rollfreigabe.', en:'D-EABC, hold position, you have no taxi clearance.', why:'Ohne Rollfreigabe bewegst du dich auf einem kontrollierten Platz nicht vom Abstellplatz weg.'},
+ hold:{de:'D-BC, sofort anhalten! Sie haben den Rollhalt ohne Freigabe überrollt.', en:'D-BC, stop immediately! You crossed the holding point without clearance.', why:'Die Rollfreigabe endet am Rollhalt. Auf die Piste darfst du nur mit ausdrücklicher Freigabe.'},
+ gras:{why:'Du bist von der befestigten Fläche abgekommen. Rolle langsamer und lenke früher ein.'},
+ over:{why:'Du bist über das Pistenende hinausgerollt. Nimm den Schub früher raus und bremse.'},
+ ctrout:{de:'D-BC, Sie weichen von Ihrer Freigabe ab. Freigegeben ist das Verlassen der Kontrollzone über GOLF.', en:'D-BC, you are deviating from your clearance. You are cleared to leave the control zone via GOLF.', why:'Der freigegebene Flugweg führt über GOLF im Süden.'},
+ ctrin:{de:'D-EABC, Sie sind ohne Freigabe in die Kontrollzone eingeflogen. Verlassen Sie die Kontrollzone sofort.', en:'D-EABC, you entered the control zone without clearance. Leave the control zone immediately.', why:'In den Luftraum D darfst du erst nach erteilter und bestätigter Einflugfreigabe.'},
+ notmike:{de:'D-BC, Sie weichen von Ihrer Freigabe ab. Freigegeben ist der Einflug über MIKE.', en:'D-BC, you are deviating from your clearance. You are cleared to enter via MIKE.', why:'Erst MIKE überfliegen und melden, dann weiter zum Platz.'},
+ noclr:{de:'D-BC, starten Sie durch, Sie haben keine Landefreigabe.', en:'D-BC, go around, you have no landing clearance.', why:'Ohne Landefreigabe wird nicht gelandet. Flieg den Queranflug noch einmal an und melde den Endanflug.'}};
+const G0 = {m:'g', x:270, y:216, hd:90}, A0 = {m:'a', x:356, y:118, hd:200};
+const SIMDEF = {
+ dep:{start:G0, stages:[
+  {txt:'Du stehst auf dem Vorfeld. Hol dir zuerst die Rollfreigabe: tippe auf Funken.', steps:[0,1], avail: S => true, guard: S => !inRect(S, PAVE[6], 2) ? ['roll', G0] : null},
+  {txt:'Rolle über A zum Rollhalt der Piste 31, halte vor der gelben Linie und funke.', mark:[525,148], steps:[2,3], avail: S => S.x > 515 && S.y < 160 && S.y > 137 && S.spd < 2, guard: S => S.y < 128 ? ['hold', {m:'g', x:525, y:150, hd:0}] : null},
+  {txt:'Start frei: rolle auf die Piste 31, richte dich nach Westen aus und gib vollen Schub.', mark:[300,110], done: S => { if (onRwy(S) && S.spd > 74 && hdiff(S.hd, 270) < 25) { simSet({m:'a', x:PT.field[0], y:PT.field[1], hd:309}); return true; } }, guard: S => S.x < 64 ? ['over', {m:'g', x:505, y:110, hd:270}] : null},
+  {txt:'Du bist in der Luft. Verlasse die Kontrollzone über GOLF im Süden.', mark:PT.golf, steps:[4], auto:true, avail: S => dist(S, PT.golf) < 20, guard: S => !inCtr(S) && dist(S, PT.golf) > 42 ? ['ctrout', {m:'a', x:PT.field[0], y:PT.field[1], hd:220}] : null}]},
+ arr:{start:A0, stages:[
+  {txt:'Du bist nordöstlich von MIKE. Ruf den Turm, bevor du einfliegst: tippe auf Funken.', steps:[0,1], avail: S => true, guard: S => inCtr(S) ? ['ctrin', A0] : null},
+  {txt:'Einflug frei: fliege zum Pflichtmeldepunkt MIKE.', mark:PT.mike, steps:[2], auto:true, avail: S => dist(S, PT.mike) < 18, guard: S => inCtr(S) ? ['notmike', A0] : null},
+  {txt:'Fliege nach Süden in den rechten Queranflug der Piste 31.', mark:PT.base, steps:[3], auto:true, avail: S => dist(S, PT.base) < 20, guard: S => dist(S, PT.thr) < 12 ? ['noclr', {m:'a', x:340, y:215, hd:185}] : null},
+  {txt:'Drehe rechts in den Endanflug (Kurs 309) und melde ihn.', mark:PT.fin, steps:[4], auto:true, avail: S => dist(S, PT.fin) < 22, guard: S => dist(S, PT.thr) < 12 ? ['noclr', {m:'a', x:340, y:215, hd:185}] : null},
+  {txt:'Landung frei: fliege auf die Schwelle der Piste 31 zu.', mark:PT.thr, done: S => { if (dist(S, PT.thr) < 14 && hdiff(S.hd, 309) < 50) { simSet({m:'g', x:470, y:110, hd:270}); SIM.spd = 60; return true; } }},
+  {txt:'Aufgesetzt. Bremse und höre auf den Turm.', steps:[5], auto:true, avail: S => S.spd < 30, guard: S => S.x < 64 ? ['over', {m:'g', x:300, y:110, hd:270}] : null},
+  {txt:'Verlasse die Piste nach links über C und rolle hinter den Rollhalt.', mark:[225,150], steps:[6], auto:true, avail: S => !onRwy(S) && S.y > 141 && S.y < 170, guard: S => S.x < 64 ? ['over', {m:'g', x:300, y:110, hd:270}] : null},
+  {txt:'Rolle über A zum Vorfeld und halte dort an.', mark:[285,216], done: S => inRect(S, PAVE[6], -4) && S.spd < 1}]}};
+let SIM = null;
+function simStop(){ if (SIM && SIM.raf) cancelAnimationFrame(SIM.raf); if (SIM) SIM.raf = 0; }
+function simSet(p){ const ch = SIM.m !== p.m; SIM.m = p.m; SIM.x = p.x; SIM.y = p.y; SIM.hd = p.hd; SIM.spd = p.m === 'a' ? 20 : 0; SIM.thr = 0; SIM.safe = [p.x, p.y, p.hd]; if (ch && SIM.draw) SIM.draw(); }
+function vSim(app, flow){
+  const def = SIMDEF[flow.id];
+  if (!SIM || SIM.id !== flow.id) { SIM = {id: flow.id, st: 0, errs: 0, t0: 0, steer: 0, brake: false, paused: false, radio: null, alert: null, over: false, keys: {}}; simSet(def.start); }
+  const S = SIM; simStop();
+  const gT = h('span'), gS = h('small'), goal = h('div', {class:'goal'}, gT, gS), holder = h('div'), side = h('div'), cap = h('div', {class:'cap'});
+  let planeEl = null, markEl = null;
+  S.draw = () => { holder.textContent = ''; const svg = sceneSvg(null, S.m); const NS = svg.namespaceURI;
+    markEl = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({r: S.m === 'g' ? 16 : 14, fill:'none', stroke:'var(--acc)', 'stroke-width':3, class:'pulse'})) markEl.setAttribute(k, v); svg.append(markEl);
+    planeEl = document.createElementNS(NS, 'path'); planeEl.setAttribute('d', PLANE); planeEl.setAttribute('fill', 'var(--warn)'); planeEl.setAttribute('stroke', '#0008'); planeEl.setAttribute('stroke-width', .6); svg.append(planeEl);
+    holder.append(svg); cap.textContent = S.m === 'g' ? 'Am Boden: Schub und Lenken. Die Zeit läuft schneller als in echt.' : 'In der Luft: nur Lenken, das Flugzeug fliegt von selbst.'; ctl(); };
+  const thr = h('input', {type:'range', min:0, max:100, value:0, 'aria-label':'Schub', oninput: e => { S.thr = e.target.value / 100; S.brake = false; }});
+  const holdBtn = (txt, v, lab) => { const b = h('button', {class:'hold', 'aria-label': lab}, txt); const on = e => { e.preventDefault(); S.steer = v; b.classList.add('on'); }, off = () => { if (S.steer === v) S.steer = 0; b.classList.remove('on'); }; b.onpointerdown = on; b.onpointerup = off; b.onpointerleave = off; b.onpointercancel = off; b.oncontextmenu = e => e.preventDefault(); return b; };
+  const ctlBox = h('div', {class:'simctl'});
+  const funkBtn = h('button', {class:'btn', onclick: () => openRadio()}, '🎙 Funken'), pauseBtn = h('button', {class:'btn2', onclick: () => { S.paused = !S.paused; ctl(); }}, 'Pause');
+  const ctl = () => { ctlBox.textContent = ''; ctlBox.append(holdBtn('◀', -1, 'Links lenken'), holdBtn('▶', 1, 'Rechts lenken'));
+    if (S.m === 'g') { thr.value = Math.round(S.thr * 100); ctlBox.append(h('label', {class:'thr'}, 'Schub', thr), h('button', {class:'btn2', onclick: () => { S.thr = 0; S.brake = true; thr.value = 0; }}, 'Bremse')); } else ctlBox.append(h('span', {class:'muted', style:'flex:1;font-size:.85rem'}, 'Lenken mit den Pfeilen oder den Pfeiltasten'));
+    pauseBtn.textContent = S.paused ? 'Weiter' : 'Pause'; ctlBox.append(pauseBtn, funkBtn); };
+  const stage = () => def.stages[S.st];
+  const upd = () => { const sg = stage() || {}; const g1 = S.over ? 'Geschafft.' : sg.txt, g2 = (S.m === 'g' ? Math.round(S.spd * .45) + ' kt' : '95 kt') + ' · ' + String(Math.round(S.hd) % 360).padStart(3, '0') + '°'; if (gT.textContent !== g1) gT.textContent = g1; if (gS.textContent !== g2) gS.textContent = g2;
+    const can = !S.over && sg.steps && !S.radio && !S.alert && sg.avail(S); funkBtn.disabled = !can; funkBtn.classList.toggle('pulse', !!can && !sg.auto);
+    if (markEl) { if (sg && sg.mark && !S.over) { markEl.setAttribute('cx', sg.mark[0]); markEl.setAttribute('cy', sg.mark[1]); markEl.style.display = ''; } else markEl.style.display = 'none'; }
+    if (planeEl) planeEl.setAttribute('transform', `translate(${S.x} ${S.y}) rotate(${S.hd}) scale(${S.m === 'g' ? 1.15 : .95})`); };
+  const sideDraw = () => { side.textContent = '';
+    if (S.alert) { const a = TWR[S.alert[0]], lg = F.lang; side.append(h('div', {class:'alert'}, h('div', {class:'eyebrow', style:'color:var(--bad)'}, a.de ? (lg === 'de' ? 'Mönchengladbach Turm' : 'Mönchengladbach Tower') : 'Hoppla'), a.de ? h('div', {class:'say', style:'font-family:ui-monospace,Menlo,monospace;margin:6px 0'}, tx(a[lg])) : null, h('p', {style:'margin:6px 0 12px'}, a.why), h('button', {class:'btn', onclick: () => { simSet(S.alert[1]); S.alert = null; S.paused = false; sideDraw(); ctl(); upd(); }}, 'Zurücksetzen und weiter'))); return; }
+    if (S.over) { const ok = F.res.filter(x => x).length; side.append(h('div', {class:'card res'}, h('b', null, ok + ' / ' + flow.steps.length), h('div', {class:'muted'}, 'Funksprüche auf Anhieb richtig'), h('div', {style:'margin:8px 0 14px;font-weight:700;color:var(--' + (S.errs ? 'bad' : 'good') + ')'}, S.errs ? S.errs + ' Verstöße, bei denen der Turm eingreifen musste' : 'Keine Verstöße, sauber geflogen'), h('div', {style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'}, h('button', {class:'btn', onclick: () => { SIM = null; F.res = []; render(); }}, 'Nochmal'), h('button', {class:'btn2', onclick: () => { F.flow = null; SIM = null; render(); }}, 'Zur Übersicht')))); return; }
+    if (S.radio) { const k = S.radio.list[S.radio.k], last = S.radio.k === S.radio.list.length - 1; side.append(stepCard(flow, k, {head:'Funk', nextLabel: last ? 'Weiter ' + (S.m === 'g' ? 'rollen' : 'fliegen') : 'Weiter', onNext: () => { if (last) { S.radio = null; S.st++; S.paused = false; if (!def.stages[S.st]) S.over = true; } else { S.radio.k++; F.i = S.radio.list[S.radio.k]; fStep(); } sideDraw(); upd(); }})); return; }
+    side.append(h('div', {class:'card'}, h('div', {class:'eyebrow'}, 'So geht es'), h('p', {style:'margin:6px 0'}, 'Oben steht immer dein nächstes Ziel, der blaue Kreis zeigt, wo es liegt. Zum Funken hält die Simulation an.'), h('p', {class:'muted', style:'margin:0;font-size:.9rem'}, 'Tastatur: Pfeile links und rechts lenken, hoch und runter Schub, Leertaste Bremse, P Pause. Bisher ' + S.errs + ' Verstöße.'))); };
+  const openRadio = () => { const sg = stage(); if (!sg.steps || S.radio) return; S.paused = true; S.radio = {list: sg.steps, k: 0}; F.i = sg.steps[0]; fStep(); F.hint = false; sideDraw(); upd(); if (innerWidth < 700) side.scrollIntoView({behavior:'smooth', block:'start'}); };
+  RR = () => sideDraw();
+  const violate = v => { S.errs++; S.alert = v; S.paused = true; S.spd = S.m === 'a' ? 20 : 0; S.thr = 0; thr.value = 0; sideDraw(); const a = TWR[v[0]]; if (a.de && S.spoke) speak(a[F.lang], F.lang); };
+  let last = 0;
+  const tick = t => { if (SIM !== S || !document.body.contains(holder)) return; S.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+    if (!S.paused && !S.over) {
+      const st = S.steer || (S.keys.ArrowLeft ? -1 : S.keys.ArrowRight ? 1 : 0);
+      if (S.m === 'g') { if (S.keys.ArrowUp) { S.thr = Math.min(1, S.thr + dt * .6); S.brake = false; thr.value = S.thr * 100; } if (S.keys.ArrowDown) { S.thr = Math.max(0, S.thr - dt * .9); thr.value = S.thr * 100; }
+        const tgt = S.thr * (onRwy(S) ? 96 : 34); if (S.spd < tgt) S.spd = Math.min(tgt, S.spd + 26 * dt); else S.spd = Math.max(tgt, S.spd - (S.brake || S.keys[' '] ? 75 : 14) * dt);
+        S.hd = (S.hd + st * 110 * Math.min(1, S.spd / 12) * dt + 360) % 360; }
+      else { S.spd = 20; S.hd = (S.hd + st * 52 * dt + 360) % 360; }
+      const r = S.hd * Math.PI / 180; S.x += Math.sin(r) * S.spd * dt; S.y -= Math.cos(r) * S.spd * dt;
+      if (S.m === 'a') { S.x = Math.max(8, Math.min(592, S.x)); S.y = Math.max(8, Math.min(512, S.y)); }
+      const sg = stage();
+      if (S.m === 'g') { if (onPave(S)) { if (S.spd < 40) S.safe = [S.x, S.y, S.hd]; } else if (!(sg.guard && sg.guard(S))) violate(['gras', {m:'g', x:S.safe[0], y:S.safe[1], hd:S.safe[2]}]); }
+      const g = !S.alert && sg.guard && sg.guard(S); if (g) violate(g);
+      else if (!S.alert) { if (sg.done) { if (sg.done(S)) { S.st++; if (!def.stages[S.st]) { S.over = true; sideDraw(); } ctl(); } } else if (sg.auto && sg.avail(S)) openRadio(); }
+    }
+    upd(); };
+  const kd = e => { if (route() !== 'funk' || !F.sim || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return; if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)) { S.keys[e.key] = e.type === 'keydown'; if (e.key === ' ' && e.type === 'keydown') { S.thr = 0; S.brake = true; } e.preventDefault(); } else if (e.key.toLowerCase() === 'p' && e.type === 'keydown') { S.paused = !S.paused; ctl(); } };
+  if (!window._simKeys) { window._simKeys = true; addEventListener('keydown', e => SIM && SIM.kd && SIM.kd(e)); addEventListener('keyup', e => SIM && SIM.kd && SIM.kd(e)); }
+  S.kd = kd; S.spoke = true;
+  app.append(h('div', {class:'funk simg'}, h('div', {class:'scene'}, goal, holder, ctlBox, cap), side));
+  S.draw(); sideDraw(); upd(); S.raf = requestAnimationFrame(tick);
+}
+
+/* ---------- Schemata ---------- */
+function vSchema(){
+  const app = $('#app');
+  app.append(h('div', {class:'hero'}, h('div', {class:'eyebrow'}, 'Zum Merken und Ausdrucken'), h('h1', null, 'Schemata für den Sprechfunk'), h('div', {class:'muted noprint'}, 'Die Bausteine jedes Funkspruchs, was zurückgelesen wird und eine Vorlage zum Mitschreiben. Beispiele mit deinem Kennzeichen aus dem EFB.')));
+  const msg = h('span', {class:'muted', style:'font-size:.85rem'});
+  app.append(h('div', {class:'tools noprint'}, h('button', {class:'btn', onclick: () => { try { window.print(); } catch(e){} setTimeout(() => { msg.textContent = 'Passiert nichts? In der Claude App ist Drucken gesperrt. Öffne den GitHub Link im Browser und drucke dort (auf dem iPad: Teilen, Drucken).'; }, 800); }}, 'Drucken'), msg));
+  const R = AC.reg, K = acShort(), T = AC.type;
+  const box = h('div', {class:'sch'});
+  box.innerHTML = `
+<div class="card"><h3>1. Grundmuster</h3><ol><li><b>Wen</b> rufe ich?</li><li><b>Wer</b> bin ich?</li><li><b>Wo</b> bin ich?</li><li><b>Was</b> will ich?</li></ol><p style="margin:8px 0 0">Bestätigungen: erst der Inhalt, dann das eigene Rufzeichen. Abgekürzt (${K}) erst, nachdem die Bodenfunkstelle abgekürzt hat.</p></div>
+<div class="card"><h3>2. Erstanruf am Boden</h3><ol><li>Gerufene Stelle</li><li>Volles Rufzeichen</li><li>Muster</li><li>Position am Platz</li><li>Flugregeln und Abflugrichtung</li><li>ATIS Kennung</li><li>Anliegen</li></ol><div class="ex">Mönchengladbach Turm, ${R}, ${T}, Vorfeld, VFR über GOLF, Information BRAVO, erbitte Rollen.</div><div class="ex">Mönchengladbach Tower, ${R}, ${T}, apron, VFR via GOLF, information BRAVO, request taxi.</div></div>
+<div class="card"><h3>3. Erstanruf in der Luft</h3><ol><li>Gerufene Stelle</li><li>Volles Rufzeichen</li><li>Muster</li><li>Flugregeln und Herkunft</li><li>Position (zum Meldepunkt)</li><li>Höhe</li><li>ATIS Kennung</li><li>Absicht</li></ol><div class="ex">Mönchengladbach Turm, ${R}, ${T}, VFR von Dortmund, 5 Minuten nordöstlich MIKE, 2000 Fuß, Information CHARLIE, zur Landung.</div><div class="ex">Mönchengladbach Tower, ${R}, ${T}, VFR from Dortmund, 5 minutes north-east of MIKE, 2000 feet, information CHARLIE, for landing.</div><p style="margin:8px 0 0">Rechtzeitig vor dem Einflug rufen. Ohne Einflugfreigabe bleibst du draußen.</p></div>
+<div class="card"><h3>4. Zurücklesen: ja oder nein?</h3><p style="margin:0 0 6px"><span class="yes">Wörtlich zurücklesen</span></p><ul><li>Freigaben: Start, Landung, Einflug, Flugweg</li><li>Rollanweisungen und Halteanweisungen</li><li>Piste</li><li>QNH</li><li>Transpondercode (Squawk)</li><li>Höhe, Steuerkurs, Geschwindigkeit</li><li>Neue Frequenz beim Frequenzwechsel</li></ul><p style="margin:8px 0 6px"><span class="nope">Nicht zurücklesen</span> (nur quittieren)</p><ul><li>Wind</li><li>Sicht, Wolken, sonstiges Wetter</li><li>Verkehrshinweise: "Verkehr in Sicht" oder "nicht in Sicht"</li></ul><p style="margin:8px 0 0"><b>Merksatz:</b> Was ich tun, einstellen oder einhalten soll, lese ich zurück. Was ich nur wissen soll, quittiere ich.</p></div>
+<div class="card"><h3>5. Standortmeldungen</h3><table><tr><th>Wo</th><th>Inhalt</th></tr><tr><td>Pflichtmeldepunkt</td><td>Rufzeichen, Meldepunkt, Höhe</td></tr><tr><td>Platzrunde</td><td>Rufzeichen, Standort mit Piste</td></tr><tr><td>Am Rollhalt</td><td>Rufzeichen, Rollhalt Piste, abflugbereit</td></tr><tr><td>Nach der Landung</td><td>Rufzeichen, Piste verlassen</td></tr></table><div class="ex">${K}, GOLF, 2000 Fuß. / ${K}, GOLF, 2000 feet.</div><div class="ex">${K}, Endanflug Piste 31. / ${K}, final runway 31.</div></div>
+<div class="card"><h3>6. Feste Wörter</h3><table><tr><td class="m">Verstanden / Roger</td><td>Meldung vollständig erhalten</td></tr><tr><td class="m">Wilco</td><td>Verstanden und ich handle danach</td></tr><tr><td class="m">Positiv / Affirm</td><td>Ja</td></tr><tr><td class="m">Negativ / Negative</td><td>Nein, nicht erteilt, nicht richtig</td></tr><tr><td class="m">Wiederholen Sie / Say again</td><td>Bitte alles oder einen Teil wiederholen</td></tr><tr><td class="m">Berichtigung / Correction</td><td>Ich habe mich versprochen, richtig ist</td></tr><tr><td class="m">Bestätigen Sie / Confirm</td><td>Habe ich das richtig verstanden?</td></tr><tr><td class="m">Standby</td><td>Warten Sie, ich melde mich</td></tr><tr><td class="m">Frei / Cleared</td><td>Genehmigung unter den genannten Bedingungen</td></tr></table><p style="margin:8px 0 0">"Start" und "takeoff" nur in der Startfreigabe und ihrer Bestätigung. Sonst "Abflug" und "departure".</p></div>
+<div class="card"><h3>7. Notfall, Dringlichkeit, Funkausfall</h3><table><tr><td class="m">MAYDAY ×3</td><td>Notlage, unmittelbare Gefahr, sofortige Hilfe nötig. Squawk 7700</td></tr><tr><td class="m">PAN PAN ×3</td><td>Dringlichkeit, Sicherheit betroffen, keine sofortige Hilfe nötig</td></tr><tr><td class="m">7600</td><td>Funkausfall. Ohne Einflugfreigabe nicht in die Kontrollzone</td></tr></table><p style="margin:8px 0 4px"><b>Notmeldung:</b></p><ol><li>MAYDAY MAYDAY MAYDAY</li><li>Gerufene Stelle, Rufzeichen</li><li>Art der Notlage</li><li>Absicht</li><li>Standort, Höhe, Kurs</li></ol><p style="margin:8px 0 0">Auf der benutzten Frequenz oder auf 121,500.</p></div>
+<div class="card"><h3>8. Funktest</h3><div class="ex">Mönchengladbach Turm, ${R}, Radio Check 120,455.</div><table style="margin-top:8px"><tr><td class="m">1</td><td>unverständlich</td></tr><tr><td class="m">2</td><td>zeitweise verständlich</td></tr><tr><td class="m">3</td><td>schwer verständlich</td></tr><tr><td class="m">4</td><td>verständlich</td></tr><tr><td class="m">5</td><td>sehr gut verständlich</td></tr></table></div>
+<div class="card"><h3>9. Kurzschrift zum Mitschreiben</h3><table><tr><td class="m">T HP31 / A</td><td>Rollen zum Rollhalt Piste 31 über A</td></tr><tr><td class="m">Q1013</td><td>QNH 1013</td></tr><tr><td class="m">CTR ↗ G</td><td>Kontrollzone verlassen über GOLF</td></tr><tr><td class="m">CTR ↘ M</td><td>Einflug über MIKE</td></tr><tr><td class="m">20↓</td><td>2000 Fuß oder tiefer</td></tr><tr><td class="m">R BASE 31</td><td>Rechter Queranflug Piste 31</td></tr><tr><td class="m">#2 → PA28</td><td>Nummer 2, folgen Sie der PA28</td></tr><tr><td class="m">H/S 31</td><td>Halten vor Piste 31</td></tr><tr><td class="m">CTO / CTL</td><td>Start frei / Landung frei</td></tr><tr><td class="m">SQ 4521</td><td>Transpondercode</td></tr><tr><td class="m">→ 121.930</td><td>Frequenzwechsel</td></tr></table><p style="margin:8px 0 0">Die Kürzel sind ein Vorschlag. Wichtig ist nur, dass du sie selbst sofort wieder lesen kannst.</p></div>
+<div class="card wide"><h3>10. Kniebrett: VFR Freigabe mitschreiben</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><table class="knee"><tr><th colspan="2">ATIS</th></tr><tr><td>Kennung, Zeit</td><td></td></tr><tr><td>Piste</td><td></td></tr><tr><td>Wind</td><td></td></tr><tr><td>Sicht, Wolken</td><td></td></tr><tr><td>QNH</td><td></td></tr></table><table class="knee"><tr><th colspan="2">Abflug</th></tr><tr><td>Rollen bis, über</td><td></td></tr><tr><td>Piste</td><td></td></tr><tr><td>Ausflug über, Höhe</td><td></td></tr><tr><td>Squawk</td><td></td></tr><tr><td>Sonstiges</td><td></td></tr></table><table class="knee"><tr><th colspan="2">Anflug</th></tr><tr><td>Einflug über, Höhe</td><td></td></tr><tr><td>Piste, QNH</td><td></td></tr><tr><td>Platzrunde</td><td></td></tr><tr><td>Reihenfolge, Verkehr</td><td></td></tr><tr><td>Abrollen, Rollweg</td><td></td></tr></table></div></div>
+<div class="card wide"><h3>Ausblick AZF und IFR</h3><p style="margin:0">Für das AZF kommt später die Streckenfreigabe dazu. Das gängige Merkschema zum Mitschreiben ist <b>CRAFT</b>: <b>C</b>learance limit (Freigabegrenze), <b>R</b>oute (Abflugstrecke, Strecke), <b>A</b>ltitude (Höhe), <b>F</b>requency (Abflugfrequenz), <b>T</b>ransponder (Squawk). Das ist hier nur als Merker notiert und noch kein eigener Trainingsteil.</p></div>`;
+  app.append(box, h('div', {class:'note'}, 'Die Schemata sind eine Lernhilfe nach den deutschen Sprechfunkverfahren und dem Fragenkatalog. Verbindlich sind die veröffentlichten Verfahren (NfL, AIP) und die Vorgaben eurer Flugschule.'));
+}
+
 /* ---------- Router ---------- */
-const VIEWS = {start: vStart, lernen: vLernen, pruefung: vPruefung, katalog: vKatalog, funk: vFunk};
+const VIEWS = {start: vStart, lernen: vLernen, pruefung: vPruefung, katalog: vKatalog, funk: vFunk, schema: vSchema};
 function route(){ const k = location.hash.slice(1); return VIEWS[k] ? k : 'start'; }
-function render(){ const k = route(); clearInterval(xTick); const app = $('#app'); const y = scrollY; app.textContent = ''; document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + k)); VIEWS[k](); scrollTo(0, y); }
+function render(){ const k = route(); clearInterval(xTick); simStop(); RR = () => render(); const app = $('#app'); const y = scrollY; app.textContent = ''; document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + k)); const act = document.querySelector('#nav a.on'); if (act && act.scrollIntoView) try { act.scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){} VIEWS[k](); scrollTo(0, y); }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 addEventListener('keydown', e => { if (route() !== 'lernen' || !L.q || !L.q[L.i] || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (L.picked == null && '1234'.includes(e.key)) { const oi = L.perm[+e.key - 1]; L.picked = oi; record(L.q[L.i].n, oi === 0); oi === 0 ? L.right++ : L.wrong++; render(); } else if (L.picked != null && e.key === 'Enter') { e.preventDefault(); lNext(1); render(); } });
 render();
