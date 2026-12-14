@@ -208,7 +208,27 @@ details summary.hint{cursor:pointer}
 body.video-on header,body.video-on main{visibility:hidden}
 
 </style>
-<style id="apple">
+<style id="engcss">
+.engstage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#07090d}
+@media(max-width:700px){.engstage{aspect-ratio:1/1}}
+.engstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.englabs{position:absolute;inset:0;pointer-events:none}
+.englab{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,18,.72);color:#fff;border-radius:999px;padding:4px 11px;font:600 12.5px var(--body);white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.englab[aria-pressed="true"]{background:#ffb02e;color:#1b1206;border-color:#ffb02e}
+.englever{position:absolute;right:10px;top:10px;bottom:10px;width:64px;border-radius:14px;background:rgba(20,22,28,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;color:#c8ccd4;font:600 10.5px var(--body);letter-spacing:.06em}
+.englever input{flex:1;min-height:0;width:34px;writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;accent-color:#fff;touch-action:none}
+.englever b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:0}.englever small{font-size:9.5px;text-transform:uppercase;text-align:center;line-height:1.2}
+.engfail{position:absolute;inset:0;display:grid;place-items:center;color:#c8ccd4;padding:20px;text-align:center}
+.enggauges{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:700px){.enggauges{grid-template-columns:1fr}}
+.engarcs{display:flex;gap:6px;justify-content:space-around}.engarcs svg{width:min(31%,150px);height:auto}
+.engnums{display:grid;gap:10px}.engnums>div{background:var(--surface2);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.engnums span{flex-basis:100%;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}.engnums b{font-size:1.6rem;font-variant-numeric:tabular-nums}.engnums small{color:var(--muted)}
+.engbar{flex-basis:100%;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.engbar i{display:block;height:100%;background:#ffb02e;border-radius:3px}
+.engtab{width:100%;border-collapse:collapse;font-size:.95rem}.engtab th,.engtab td{text-align:left;padding:8px 8px;border-bottom:.5px solid var(--line);vertical-align:top}.engtab th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.engtab td:first-child{font-weight:600}.engtab td small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}.engtab td:not(:first-child){font-variant-numeric:tabular-nums}
+.engsit{margin-top:10px;border-radius:14px;padding:12px 14px;background:var(--surface2);display:grid;gap:8px}.engsit[data-k="surge"]{background:var(--bad-soft)}.engsit[data-k="flame"]{background:var(--warn-soft)}.engsit p{margin:0}.engsit .btn{justify-self:start}
+</style><style id="apple">
 /* Apple-Ebene: iOS Systemfarben, Systemschrift, durchscheinende Leiste, Karten ohne Rahmen, ein Akzent */
 :root{--bg:#f2f2f7;--surface:#fff;--surface2:#e9e9ee;--fg:#000;--muted:#6c6c70;--line:#d1d1d6;--accent:#007aff;--accent-fg:#fff;--accent-soft:rgba(0,122,255,.12);--good:#248a3d;--good-soft:#e3f5e8;--bad:#d70015;--bad-soft:#fde7e5;--warn:#b25000;--warn-soft:#fff1d9;--sky:#dfe9f3;--barbg:rgba(249,249,249,.8);color-scheme:light;--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--fg:#fff;--muted:#98989f;--line:#38383a;--accent:#0a84ff;--accent-fg:#fff;--accent-soft:rgba(10,132,255,.22);--good:#30d158;--good-soft:rgba(48,209,88,.18);--bad:#ff453a;--bad-soft:rgba(255,69,58,.18);--warn:#ff9f0a;--warn-soft:rgba(255,159,10,.18);--sky:#1a2634;--barbg:rgba(22,22,24,.74);color-scheme:dark}}
@@ -278,6 +298,7 @@ select.chip{-webkit-appearance:none;appearance:none}
   <section class="view" id="v-hold" hidden><div class="wrap" id="hold"></div></section>
   <section class="view" id="v-alt" hidden><div class="wrap" id="alt"></div></section>
   <section class="view" id="v-pof" hidden><div class="wrap" id="pof"></div></section>
+  <section class="view" id="v-eng" hidden><div class="wrap" id="eng"></div></section>
   <section class="view" id="v-soon" hidden><div class="wrap" id="soon"></div></section>
 </main>
 
@@ -1334,11 +1355,11 @@ select.chip{-webkit-appearance:none;appearance:none}
 <script>
 const I18N = {
 de: {
-  lang:'Deutsch', title:'ATPL Explorer', start:'Start', mAir:'Luftraumklassen', mVmc:'VMC Rechner', mFl:'Flugflächen', mHold:'Holding', mAlt:'Höhenmesser', mPof:'Airfoil and stall', mRow:'Ausweichregeln', mSig:'Signale', mLic:'Lizenzen', mIcao:'ICAO',
+  lang:'Deutsch', title:'ATPL Explorer', start:'Start', mAir:'Luftraumklassen', mVmc:'VMC Rechner', mFl:'Flugflächen', mHold:'Holding', mAlt:'Höhenmesser', mPof:'Airfoil and stall', mEng:'Jet engines', mRow:'Ausweichregeln', mSig:'Signale', mLic:'Lizenzen', mIcao:'ICAO',
   soonT:'Kommt als Nächstes', soonP:'Dieses Modul ist geplant. Reihenfolge: Ausweichregeln, Signale, Lizenzen und Fristen, ICAO Struktur.',
   homeEyebrow:'ATPL 010 Air Law', homeT:'Nachschlagen, anschauen, verstehen', homeP:'Die trockenen Teile von Air Law als interaktive Werkzeuge. Jedes Modul ist für das iPad gebaut und läuft offline. Zum Üben der passenden Fragen geht es in den ATPL Progress Trainer.',
   module:'Modul', ready:'verfügbar', planned:'geplant', toTrainer:'Zum ATPL Progress Trainer',
-  mod:[['Luftraumklassen A bis G','ICAO Klassen und deutsche Struktur in 3D, Vergleichstabelle mit Freigabe, Staffelung, Funk, Transponder und VMC.'],['VMC Minima Rechner','Luftraum, Höhe und Geschwindigkeit einstellen, Flugsicht und Wolkenabstand ablesen, mit Skizze.'],['Flugflächen und Halbkreisregel','Kurs drehen, erlaubte Flugflächen sehen, Transition Altitude und Level, RVSM.'],['Holding Explainer und Rechner','Einflug nach ICAO, Windkorrektur, Outbound Zeit, Schritt für Schritt mit deinen Werten erklärt, in 3D vorgeflogen, mit Video Modus zum Besprechen.'],['Höhenmesser und Druckhöhen','QNH, QFE, 1013, Temperaturkorrektur, True, Indicated, Pressure und Density Altitude interaktiv, mit MUFL Rechner und Selbsttest.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve, pressure distribution and Lilienthal polar.'],['Ausweichregeln','Szenen von oben: wer weicht aus? Mit Positionslichtern bei Nacht.'],['Signale und Zeichen','Lichtsignale, Bodensignale, Abfangsignale, Marshalling.'],['Lizenzen, Medical, Fristen','Zeitleiste mit Gültigkeiten und Recency nach Part-FCL und Part-MED.'],['ICAO und Annexe','Chicago Convention, 19 Annexe, Freiheiten der Luft.']],
+  mod:[['Luftraumklassen A bis G','ICAO Klassen und deutsche Struktur in 3D, Vergleichstabelle mit Freigabe, Staffelung, Funk, Transponder und VMC.'],['VMC Minima Rechner','Luftraum, Höhe und Geschwindigkeit einstellen, Flugsicht und Wolkenabstand ablesen, mit Skizze.'],['Flugflächen und Halbkreisregel','Kurs drehen, erlaubte Flugflächen sehen, Transition Altitude und Level, RVSM.'],['Holding Explainer und Rechner','Einflug nach ICAO, Windkorrektur, Outbound Zeit, Schritt für Schritt mit deinen Werten erklärt, in 3D vorgeflogen, mit Video Modus zum Besprechen.'],['Höhenmesser und Druckhöhen','QNH, QFE, 1013, Temperaturkorrektur, True, Indicated, Pressure und Density Altitude interaktiv, mit MUFL Rechner und Selbsttest.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve, pressure distribution and Lilienthal polar.'],['Jet engines: turbofan and turbojet','3D cutaway with running spools, airflow and thrust lever, surge and flame out, and a side by side comparison of both engine types.'],['Ausweichregeln','Szenen von oben: wer weicht aus? Mit Positionslichtern bei Nacht.'],['Signale und Zeichen','Lichtsignale, Bodensignale, Abfangsignale, Marshalling.'],['Lizenzen, Medical, Fristen','Zeitleiste mit Gültigkeiten und Recency nach Part-FCL und Part-MED.'],['ICAO und Annexe','Chicago Convention, 19 Annexe, Freiheiten der Luft.']],
   germany:'Deutschland', icao:'ICAO A bis G', zones:'Zonen', data:'Daten', compare:'Vergleich', help:'Hilfe', close:'Panel schließen', fab:'Zonen und Daten',
   views:['Übersicht','Von vorn','Flughafen','TMZ + CTR','Alpen','Von oben'], viewsIcao:['Übersicht','Von vorn','Unten (E bis G)','Oben (A bis C)'],
   hintIcao:'Die sieben ICAO Klassen als Stapel, A oben, G unten (schematisch, nicht maßstäblich). Antippen zeigt die Regeln.', hintDe:'Antippen zeigt die Daten und fliegt die Kamera hin. Das Auge blendet die Zone aus.',
@@ -1360,11 +1381,11 @@ de: {
   k:{lower:'Untergrenze', upper:'Obergrenze', clr:'Freigabe', sep:'Staffelung', tx:'Transponder', vmc:'VMC', note:'Hinweis', radio:'Funk'},
 },
 en: {
-  lang:'English', title:'ATPL Explorer', start:'Home', mAir:'Airspace classes', mVmc:'VMC calculator', mFl:'Flight levels', mHold:'Holding', mAlt:'Altimetry', mPof:'Airfoil and stall', mRow:'Right of way', mSig:'Signals', mLic:'Licences', mIcao:'ICAO',
+  lang:'English', title:'ATPL Explorer', start:'Home', mAir:'Airspace classes', mVmc:'VMC calculator', mFl:'Flight levels', mHold:'Holding', mAlt:'Altimetry', mPof:'Airfoil and stall', mEng:'Jet engines', mRow:'Right of way', mSig:'Signals', mLic:'Licences', mIcao:'ICAO',
   soonT:'Coming next', soonP:'This module is planned. Order: right of way, signals, licences and validity, ICAO structure.',
   homeEyebrow:'ATPL 010 Air Law', homeT:'Look it up, see it, understand it', homeP:'The dry parts of Air Law as interactive tools. Every module is built for the iPad and works offline. To practise the matching questions, go to the ATPL Progress Trainer.',
   module:'Module', ready:'available', planned:'planned', toTrainer:'Open ATPL Progress Trainer',
-  mod:[['Airspace classes A to G','ICAO classes and the German structure in 3D, comparison table with clearance, separation, radio, transponder and VMC.'],['VMC minima calculator','Set airspace, altitude and speed, read flight visibility and cloud clearance, with a sketch.'],['Flight levels and semicircular rule','Turn the heading, see the allowed flight levels, transition altitude and level, RVSM.'],['Holding explainer and calculator','ICAO entry, wind correction, outbound time, explained step by step with your values, flown in 3D, with a video mode for voice-over.'],['Altimeter and altitudes','QNH, QFE, 1013, temperature correction, true, indicated, pressure and density altitude, interactive, with a MUFL calculator and self test.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve and pressure distribution.'],['Right of way','Scenes from above: who gives way? With navigation lights at night.'],['Signals','Light signals, ground signals, interception signals, marshalling.'],['Licences, medical, validity','Timeline with validity periods and recency under Part-FCL and Part-MED.'],['ICAO and annexes','Chicago Convention, 19 annexes, freedoms of the air.']],
+  mod:[['Airspace classes A to G','ICAO classes and the German structure in 3D, comparison table with clearance, separation, radio, transponder and VMC.'],['VMC minima calculator','Set airspace, altitude and speed, read flight visibility and cloud clearance, with a sketch.'],['Flight levels and semicircular rule','Turn the heading, see the allowed flight levels, transition altitude and level, RVSM.'],['Holding explainer and calculator','ICAO entry, wind correction, outbound time, explained step by step with your values, flown in 3D, with a video mode for voice-over.'],['Altimeter and altitudes','QNH, QFE, 1013, temperature correction, true, indicated, pressure and density altitude, interactive, with a MUFL calculator and self test.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve and pressure distribution.'],['Jet engines: turbofan and turbojet','3D cutaway with running spools, airflow and thrust lever, surge and flame out, and a side by side comparison of both engine types.'],['Right of way','Scenes from above: who gives way? With navigation lights at night.'],['Signals','Light signals, ground signals, interception signals, marshalling.'],['Licences, medical, validity','Timeline with validity periods and recency under Part-FCL and Part-MED.'],['ICAO and annexes','Chicago Convention, 19 annexes, freedoms of the air.']],
   germany:'Germany', icao:'ICAO A to G', zones:'Zones', data:'Data', compare:'Compare', help:'Help', close:'Close panel', fab:'Zones and data',
   views:['Overview','From the front','Airport','TMZ + CTR','Alps','From above'], viewsIcao:['Overview','From the front','Lower (E to G)','Upper (A to C)'],
   hintIcao:'The seven ICAO classes as a stack, A on top, G at the bottom (schematic, not to scale). Tap to see the rules.', hintDe:'Tap to show the data and fly the camera there. The eye hides a zone.',
@@ -1386,11 +1407,11 @@ en: {
   k:{lower:'Lower limit', upper:'Upper limit', clr:'Clearance', sep:'Separation', tx:'Transponder', vmc:'VMC', note:'Note', radio:'Radio'},
 },
 fr: {
-  lang:'Français', title:'ATPL Explorer', start:'Accueil', mAir:'Classes d’espace', mVmc:'Calculateur VMC', mFl:'Niveaux de vol', mHold:'Attente', mAlt:'Altimétrie', mPof:'Airfoil and stall', mRow:'Priorités', mSig:'Signaux', mLic:'Licences', mIcao:'OACI',
+  lang:'Français', title:'ATPL Explorer', start:'Accueil', mAir:'Classes d’espace', mVmc:'Calculateur VMC', mFl:'Niveaux de vol', mHold:'Attente', mAlt:'Altimétrie', mPof:'Airfoil and stall', mEng:'Jet engines', mRow:'Priorités', mSig:'Signaux', mLic:'Licences', mIcao:'OACI',
   soonT:'À venir', soonP:'Ce module est prévu. Ordre : priorités, signaux, licences et validités, structure OACI.',
   homeEyebrow:'ATPL 010 Air Law', homeT:'Consulter, visualiser, comprendre', homeP:'Les parties arides du droit aérien sous forme d’outils interactifs. Chaque module est conçu pour l’iPad et fonctionne hors ligne. Pour s’entraîner sur les questions, direction l’ATPL Progress Trainer.',
   module:'Module', ready:'disponible', planned:'prévu', toTrainer:'Ouvrir l’ATPL Progress Trainer',
-  mod:[['Classes d’espace A à G','Classes OACI et structure allemande en 3D, tableau comparatif : clairance, séparation, radio, transpondeur et VMC.'],['Calculateur de minima VMC','Régler l’espace, l’altitude et la vitesse, lire la visibilité en vol et la distance aux nuages, avec schéma.'],['Niveaux de vol et règle semi-circulaire','Tourner le cap, voir les niveaux autorisés, altitude et niveau de transition, RVSM.'],['Attente : explications et calculateur','Entrée OACI, correction de vent, temps d’éloignement, expliqués pas à pas avec vos valeurs, volés en 3D, avec un mode vidéo pour commenter.'],['Altimètre et altitudes','QNH, QFE, 1013, correction de température, altitude vraie, indiquée, pression et densité en interactif, avec calculateur MUFL et auto-test.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve, pressure distribution and Lilienthal polar.'],['Règles de priorité','Scènes vues de dessus : qui s’écarte ? Avec feux de navigation la nuit.'],['Signaux','Signaux lumineux, signaux au sol, interception, signaux de guidage au sol.'],['Licences, médical, validités','Frise avec validités et expérience récente selon Part-FCL et Part-MED.'],['OACI et annexes','Convention de Chicago, 19 annexes, libertés de l’air.']],
+  mod:[['Classes d’espace A à G','Classes OACI et structure allemande en 3D, tableau comparatif : clairance, séparation, radio, transpondeur et VMC.'],['Calculateur de minima VMC','Régler l’espace, l’altitude et la vitesse, lire la visibilité en vol et la distance aux nuages, avec schéma.'],['Niveaux de vol et règle semi-circulaire','Tourner le cap, voir les niveaux autorisés, altitude et niveau de transition, RVSM.'],['Attente : explications et calculateur','Entrée OACI, correction de vent, temps d’éloignement, expliqués pas à pas avec vos valeurs, volés en 3D, avec un mode vidéo pour commenter.'],['Altimètre et altitudes','QNH, QFE, 1013, correction de température, altitude vraie, indiquée, pression et densité en interactif, avec calculateur MUFL et auto-test.'],['Airfoil and airflow','Principles of Flight: change angle of attack, thickness and camber and watch in the flow field when and why an airfoil stalls. With lift curve, pressure distribution and Lilienthal polar.'],['Jet engines: turbofan and turbojet','3D cutaway with running spools, airflow and thrust lever, surge and flame out, and a side by side comparison of both engine types.'],['Règles de priorité','Scènes vues de dessus : qui s’écarte ? Avec feux de navigation la nuit.'],['Signaux','Signaux lumineux, signaux au sol, interception, signaux de guidage au sol.'],['Licences, médical, validités','Frise avec validités et expérience récente selon Part-FCL et Part-MED.'],['OACI et annexes','Convention de Chicago, 19 annexes, libertés de l’air.']],
   germany:'Allemagne', icao:'OACI A à G', zones:'Zones', data:'Données', compare:'Comparer', help:'Aide', close:'Fermer le panneau', fab:'Zones et données',
   views:['Vue d’ensemble','De face','Aéroport','TMZ + CTR','Alpes','Vue de dessus'], viewsIcao:['Vue d’ensemble','De face','Bas (E à G)','Haut (A à C)'],
   hintIcao:'Les sept classes OACI empilées, A en haut, G en bas (schéma, pas à l’échelle). Toucher pour voir les règles.', hintDe:'Toucher affiche les données et déplace la caméra. L’œil masque la zone.',
@@ -1551,20 +1572,20 @@ const sel = $('#lang');
 for (const [k, v] of Object.entries(I18N)) { const o = el('option', '', v.lang); o.value = k; o.selected = k === LANG; sel.append(o); }
 sel.onchange = () => { LANG = sel.value; try { localStorage.setItem('airlaw-lang', LANG); } catch (e) {} document.documentElement.lang = LANG; renderAll(); };
 let view = 'home';
-const NAV = [['home','start'],['air','mAir'],['vmc','mVmc'],['fl','mFl'],['hold','mHold'],['alt','mAlt'],['pof','mPof'],['soon','mRow'],['soon','mSig'],['soon','mLic'],['soon','mIcao']];
+const NAV = [['home','start'],['air','mAir'],['vmc','mVmc'],['fl','mFl'],['hold','mHold'],['alt','mAlt'],['pof','mPof'],['eng','mEng'],['soon','mRow'],['soon','mSig'],['soon','mLic'],['soon','mIcao']];
 function renderNav() {
   const n = $('#nav'); n.innerHTML = '';
-  NAV.forEach(([v, k], i) => { const b = el('button', 'chip' + (v === 'soon' ? ' soon' : ''), T(k)); b.dataset.v = v; b.setAttribute('aria-pressed', v === view && (v !== 'soon' || i === 7)); b.onclick = () => go(v); n.append(b); });
+  NAV.forEach(([v, k], i) => { const b = el('button', 'chip' + (v === 'soon' ? ' soon' : ''), T(k)); b.dataset.v = v; b.setAttribute('aria-pressed', v === view && (v !== 'soon' || i === 8)); b.onclick = () => go(v); n.append(b); });
 }
-function go(v) { view = v; location.hash = v; for (const b of $('#nav').children) b.setAttribute('aria-pressed', b.dataset.v === v && v !== 'soon'); for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== 'v-' + v; if (v === 'air') { initScene(); resize(); } if (v === 'hold') h3dMount(); }
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['home','air','vmc','fl','hold','alt','pof','soon'].includes(v) && v !== view) go(v); });
+function go(v) { view = v; location.hash = v; for (const b of $('#nav').children) b.setAttribute('aria-pressed', b.dataset.v === v && v !== 'soon'); for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== 'v-' + v; if (v === 'air') { initScene(); resize(); } if (v === 'hold') h3dMount(); if (v === 'eng') engMount(); }
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['home','air','vmc','fl','hold','alt','pof','eng','soon'].includes(v) && v !== view) go(v); });
 
 function renderHome() {
   const h = $('#home'); h.innerHTML = '';
   h.append(el('div', 'eyebrow', T('homeEyebrow')), el('h2', '', T('homeT')), el('p', 'muted', T('homeP')));
   const g = el('div', 'grid');
   T('mod').forEach(([title, desc], i) => {
-    const v = NAV[i+1][0], ready = i < 6;
+    const v = NAV[i+1][0], ready = i < 7;
     const c = el('button', 'card link'); c.append(el('span', 'num', T('module') + ' ' + (i+1)), el('h3', '', title), el('span', 'muted', desc), el('span', 'tag', ready ? T('ready') : T('planned')));
     c.onclick = () => go(v); if (!ready) c.style.opacity = .6; g.append(c);
   });
@@ -1573,7 +1594,7 @@ function renderHome() {
   const so = $('#soon'); so.innerHTML = ''; so.append(el('h2', '', T('soonT')), el('p', 'muted', T('soonP')));
 }
 function renderAll() {
-  renderNav(); renderHome(); renderVmc(); renderFl(); renderHold(); renderAlt(); renderPof();
+  renderNav(); renderHome(); renderVmc(); renderFl(); renderHold(); renderAlt(); renderPof(); renderEng();
   const m = $('#mode'); m.children[0].textContent = T('germany'); m.children[1].textContent = T('icao');
   $('#tab-list').textContent = T('zones'); $('#tab-info').textContent = T('data'); $('#tab-cmp').textContent = T('compare'); $('#tab-help').textContent = T('help'); $('#fab').textContent = T('fab'); $('#btn-close').setAttribute('aria-label', T('close'));
   renderViews(); if (sceneReady) renderBody();
@@ -3655,6 +3676,215 @@ function renderPof() {
   if (!PF.raf) PF.raf = requestAnimationFrame(pofFrame);
 }
 
+/* --- Kreisprozess (Joule / Brayton) mit Komponentenwirkungsgraden, vereinfachtes Teillastverhalten --- */
+const ENG_DEF = {
+  fan: {name:'Turbofan', bpr:5.5, fpr:1.65, opr:29, t4max:1560, t4idle:840, mc:46, n1idle:0.21, n2idle:0.60, spools:2},   // etwa CFM56 Klasse
+  jet: {name:'Turbojet', bpr:0, fpr:1, opr:12, t4max:1240, t4idle:800, mc:74, n1idle:0.52, n2idle:0.52, spools:1}};      // etwa J79 Klasse ohne Nachbrenner
+function engAtmos(hm) { const T = hm < 11000 ? 288.15 - 0.0065 * hm : 216.65, p = hm < 11000 ? 101325 * Math.pow(T / 288.15, 5.2559) : 22632 * Math.exp(-(hm - 11000) / 6341.6); return {T, p, a: Math.sqrt(1.4 * 287 * T)}; }
+function engCycle(type, n1, n2, lit, hm, M0) {
+  const D = ENG_DEF[type], at = engAtmos(hm), V0 = M0 * at.a, cpa = 1005, cpg = 1148, ec = 0.86, et = 0.89, ef = 0.89, LHV = 43e6;
+  const Tt2 = at.T * (1 + 0.2 * M0 * M0), pt2 = at.p * Math.pow(1 + 0.2 * M0 * M0, 3.5) * (1 - 0.012 * Math.min(1, M0 / 0.3));
+  const nc = D.spools === 2 ? n2 : n1, rel = x0 => Math.max(0, (x0 - 0.02) / 0.98);
+  const corr = (pt2 / 101325) / Math.sqrt(Tt2 / 288.15);                                   // Dichteeinfluss auf den Massenstrom
+  const opr = 1 + (D.opr - 1) * Math.pow(rel(nc), 3.2), fpr = D.bpr ? 1 + (D.fpr - 1) * Math.pow(rel(n1), 2.1) : 1;
+  const mc = D.mc * corr * (0.04 + 0.96 * Math.pow(rel(nc), 2.4)) , bpr = D.bpr ? D.bpr * (1 + 0.35 * (1 - n1)) * Math.min(1, n1 / Math.max(0.05, nc) * 1.0 + 0.15) : 0, mb = mc * bpr;
+  const Tt13 = Tt2 * (1 + (Math.pow(fpr, 0.2857) - 1) / ef), pt13 = pt2 * fpr;
+  const Tt3 = Tt2 * (1 + (Math.pow(opr, 0.2857) - 1) / ec), pt3 = pt2 * opr;
+  // Brennkammer: T4 folgt der Drehzahl (Regler), aus = Durchströmung ohne Wärmezufuhr
+  const tq = D.t4idle + (D.t4max - D.t4idle) * Math.pow(Math.max(0, (nc - (D.spools === 2 ? D.n2idle : D.n1idle)) / (1 - (D.spools === 2 ? D.n2idle : D.n1idle))), 1.25);
+  const Tt4 = lit ? Math.max(Tt3 + 60, tq * Math.pow(Tt2 / 288.15, 0.5)) : Tt3, pt4 = pt3 * 0.95;
+  const f = lit ? (cpg * Tt4 - cpa * Tt3) / (LHV * 0.995 - cpg * Tt4) : 0, mf = f * mc;
+  // Turbinen liefern genau die Arbeit für Verdichter und Fan
+  const wC = cpa * (Tt3 - Tt2) + bpr * cpa * (Tt13 - Tt2), dT = wC / (cpg * (1 + f)) / 0.99;
+  let Tt5 = Tt4 - dT, pt5 = pt4 * Math.pow(Math.max(0.02, 1 - dT / (et * Tt4)), 4);
+  if (!lit) { Tt5 = Tt3 * 0.98; pt5 = Math.max(at.p, pt2 * 0.97); }
+  const wH = D.spools === 2 ? cpa * (Tt3 - Tt2 * (1 + (Math.pow(Math.min(opr, 1 + 1.1 * Math.pow(rel(n1), 2.1)), 0.2857) - 1) / ec)) : wC, Tt45 = Tt4 - wH / (cpg * (1 + f));
+  const vj = (Tt, pt, cp, ex) => pt > at.p ? Math.sqrt(2 * cp * Tt * (1 - Math.pow(at.p / pt, ex)) * 0.97) : 0;
+  const Vc = vj(Tt5, pt5 * 0.99, cpg, 0.25), Vb = bpr ? vj(Tt13, pt13 * 0.995, cpa, 0.2857) : 0;
+  const Fc = mc * ((1 + f) * Vc - V0), Fb = mb * (Vb - V0), F = Fc + Fb;
+  const mdot = mc + mb, Vm = mdot > 0 ? (mc * (1 + f) * Vc + mb * Vb) / mdot : 0, etaP = V0 > 1 && Vm > V0 ? 2 / (1 + Vm / V0) : 0;
+  const etaTh = mf > 0 ? (0.5 * mc * (1 + f) * Vc * Vc + 0.5 * mb * Vb * Vb - 0.5 * mdot * V0 * V0) / (mf * LHV) : 0;
+  return {D, at, V0, Tt2, pt2, Tt13, pt13, Tt3, pt3, Tt4, pt4, Tt45, Tt5, pt5, f, mf, mc, mb, bpr, opr, fpr, Vc, Vb, Vm, F, Fc, Fb, etaP, etaTh, tsfc: F > 500 && mf > 0 ? mf / F * 1e6 : 0, egt: (D.spools === 2 ? Tt45 : Tt5) - 273.15};
+}
+/* ================= Modul 7: Strahltriebwerke (Turbofan und Turbojet), 3D Schnittmodell mit Kreisprozess ================= */
+const engEl = $('#eng');
+const ES = {type: 'fan', thr: 0.3, n1: 0.21, n2: 0.6, lit: true, sit: 'norm', sitT: 0, alt: 0, mach: 0, cut: true, flow: true, labels: true, part: 'whole', yaw: -0.42, pitch: 0.16, dist: 6.4, tx: 0, egt: 400, run: true};
+const EG = {ren: null, scene: null, cam: null, root: null, s1: null, s2: null, clip: null, shells: [], glow: null, light: null, pts: null, P: [], els: {}, raf: 0, cyc: null, last: 0, lab: []};
+/* Strömungskanal: Radien über der Achse x (Einlauf links, Düse rechts) */
+const lerpT = (tab, x) => { if (x <= tab[0][0]) return tab[0][1]; for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const a = tab[i - 1], b = tab[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return tab[tab.length - 1][1]; };
+const EGEO = {
+  fan: {xin: -2.5, xfan: -1.75, xsplit: -1.45, xbyp: 0.75, xnoz: 2.35, xplug: 2.95, rfan: 1.12,
+    cO: [[-1.45, 0.60], [-1.35, 0.58], [-0.95, 0.52], [-0.75, 0.50], [0.25, 0.41], [0.35, 0.47], [0.95, 0.47], [1.02, 0.46], [1.22, 0.47], [1.35, 0.50], [1.95, 0.66], [2.35, 0.55]],
+    cI: [[-1.75, 0.34], [-1.35, 0.36], [-0.95, 0.38], [-0.75, 0.22], [0.25, 0.33], [0.35, 0.24], [0.95, 0.26], [1.02, 0.34], [1.22, 0.36], [1.35, 0.36], [1.95, 0.40], [2.35, 0.34], [2.95, 0.02]],
+    bI: [[-1.45, 0.64], [-0.6, 0.74], [0.6, 0.80], [0.75, 0.80], [1.6, 0.76], [2.35, 0.60]], bO: [[-2.5, 1.10], [-1.9, 1.15], [-0.6, 1.15], [0.75, 1.05]],
+    cowl: [[1.16, -2.5], [1.30, -2.1], [1.34, -0.9], [1.25, 0.1], [1.10, 0.75], [1.05, 0.75], [1.15, -0.6], [1.15, -1.9], [1.10, -2.46]],
+    core: [[0.62, -1.45], [0.74, -0.6], [0.80, 0.6], [0.76, 1.6], [0.60, 2.35], [0.55, 2.35], [0.66, 1.95], [0.50, 1.35], [0.46, 1.05], [0.47, 0.6], [0.50, -0.75], [0.58, -1.35]],
+    st1: [[-1.32, 14], [-1.18, 16], [-1.04, 18], [1.42, 22], [1.57, 22], [1.72, 20], [1.87, 20]], st2: [[-0.70, 18], [-0.56, 20], [-0.42, 22], [-0.28, 24], [-0.14, 26], [0.0, 28], [0.14, 30], [1.06, 30], [1.18, 28]],
+    comb: [0.38, 0.92], labels: [['fan', 'Fan', -1.75, 0.95], ['byp', 'Bypass duct', -0.3, 0.98], ['lpc', 'LP compressor', -1.18, 0.5], ['hpc', 'HP compressor', -0.28, 0.42], ['comb', 'Combustion chamber', 0.65, 0.44], ['hpt', 'HP turbine', 1.12, 0.44], ['lpt', 'LP turbine', 1.65, 0.56], ['noz', 'Core nozzle', 2.4, 0.5], ['gbx', 'Accessory gearbox', -0.2, -0.95]]},
+  jet: {xin: -2.1, xfan: -1.7, xsplit: -1.7, xbyp: 0, xnoz: 2.7, xplug: 2.3, rfan: 0.56,
+    cO: [[-2.1, 0.58], [-1.7, 0.56], [0.1, 0.42], [0.22, 0.48], [0.92, 0.48], [1.0, 0.50], [1.3, 0.52], [2.0, 0.50], [2.7, 0.36]],
+    cI: [[-1.7, 0.20], [0.1, 0.33], [0.22, 0.24], [0.92, 0.26], [1.0, 0.36], [1.3, 0.36], [2.3, 0.02]],
+    bI: null, bO: null, cowl: null,
+    core: [[0.60, -2.1], [0.66, -1.7], [0.62, 0.0], [0.60, 1.4], [0.56, 2.0], [0.41, 2.7], [0.36, 2.7], [0.50, 2.0], [0.52, 1.3], [0.48, 0.92], [0.48, 0.22], [0.42, 0.1], [0.56, -1.7], [0.58, -2.08]],
+    st1: [[-1.62, 16], [-1.44, 18], [-1.26, 20], [-1.08, 22], [-0.9, 24], [-0.72, 26], [-0.54, 28], [-0.36, 30], [-0.18, 30], [0.0, 32], [1.04, 30], [1.22, 28]], st2: [],
+    comb: [0.25, 0.9], labels: [['lpc', 'Compressor', -0.8, 0.52], ['comb', 'Combustion chamber', 0.56, 0.46], ['hpt', 'Turbine', 1.13, 0.5], ['noz', 'Jet pipe and nozzle', 2.3, 0.44], ['inl', 'Air intake', -2.0, 0.58]]}};
+const ENG_INFO = {
+  whole: ['The whole engine', 'Suck, squeeze, bang, blow. Air is drawn in, compressed, heated at almost constant pressure and expanded: first in the turbines, which only take out the work needed to drive compressor and fan, then in the nozzle, where the rest becomes jet velocity. Thrust is mass flow times the gain in velocity.'],
+  fan: ['Fan', 'The first, very large compressor stage, driven by the LP turbine through the N1 shaft. Only a small part of its air enters the core. The rest goes through the bypass duct and is accelerated only a little, but there is a lot of it: on a high bypass engine the fan delivers about 80 % of the thrust. N1 is therefore the main thrust indication.'],
+  byp: ['Bypass duct', 'Cold stream. The air is compressed only by the fan (pressure ratio about 1.6) and leaves through its own nozzle at low velocity. Bypass ratio is cold mass flow divided by hot mass flow. High bypass ratio means low jet velocity, high propulsive efficiency, low noise and low fuel consumption.'],
+  lpc: ['LP compressor', 'Also called booster. It sits on the N1 shaft behind the fan and precompresses the core air. In an axial compressor every stage is a rotor that adds energy and a stator that turns velocity into pressure. In the single spool turbojet one compressor does all the work.'],
+  hpc: ['HP compressor', 'Driven by the HP turbine through the N2 shaft, which runs faster than N1. The annulus gets smaller towards the rear because the air gets denser. Most of the pressure rise happens here. Bleed air for air conditioning and anti ice is tapped from the compressor. If the flow breaks down on the blades the compressor stalls or surges.'],
+  comb: ['Combustion chamber', 'Fuel is burned at almost constant pressure (slight loss). Only about a quarter of the air takes part in the combustion as primary air. The rest cools the flame tube and dilutes the gas so that the turbine can survive the temperature. Highest temperature of the cycle is at the turbine inlet.'],
+  hpt: ['HP turbine', 'The first turbine stage sits directly behind the combustion chamber and drives the HP compressor. It is the most highly loaded part of the engine: highest temperature, high speed, high centrifugal force. The blades are cooled with compressor air. Each stage is a nozzle guide vane ring followed by a rotor.'],
+  lpt: ['LP turbine', 'Extracts the energy to drive the fan and the LP compressor through the long N1 shaft that runs through the hollow N2 shaft. Several stages, growing in diameter as the gas expands. EGT is measured in this area because the turbine inlet is too hot for a durable sensor.'],
+  noz: ['Nozzle', 'A convergent nozzle turns the remaining pressure into velocity. The hot core jet is fast but small in mass flow. On the turbojet the nozzle delivers all the thrust. Jet noise rises very steeply with jet velocity, which is why the turbojet is so loud.'],
+  gbx: ['Accessory gearbox', 'Driven by the N2 shaft through a radial shaft. It carries the fuel pump, oil pumps, hydraulic pump, the generator and the starter. During start the starter turns N2 through this gearbox.'],
+  inl: ['Air intake', 'Delivers the air to the compressor as evenly as possible. In subsonic flight it is a divergent duct: it slows the air down and raises the pressure slightly (ram recovery). A distorted inlet flow, for example in strong crosswind on the ground, can make the compressor stall.']};
+const ENG_SIT = {
+  norm: ['Normal operation', 'Move the thrust lever and watch N2 lead and N1 follow. The spools need a few seconds, from idle clearly longer. EGT overshoots a little during acceleration because fuel comes first and airflow follows.'],
+  surge: ['Compressor surge', 'The flow on the compressor blades has broken down and the pressure behind the compressor pushes the air forwards. Typical signs: loud bang or series of bangs, thrust loss, N2 drops or fluctuates, EGT rises quickly, possibly flames at inlet and exhaust. Causes: rapid thrust lever movement, distorted inlet flow, bird or ice ingestion, bleed or variable vane fault. First action: retard the thrust lever. Here: pull the lever below 40 % and the engine recovers.'],
+  flame: ['Flame out', 'The flame is out: fuel starvation, heavy rain or hail, icing, volcanic ash or a surge. Signs: EGT and fuel flow fall, N2 and N1 run down to windmilling speed, which depends on airspeed, and the engine now produces drag. Generator and hydraulic pump of this engine drop out. A relight needs enough N2, so in flight windmilling or starter assist. Press Relight.']};
+function engBuild() {
+  const T3 = THREE, G = EGEO[ES.type]; if (EG.root) { EG.scene.remove(EG.root); EG.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const root = EG.root = new T3.Group(), s1 = EG.s1 = new T3.Group(), s2 = EG.s2 = new T3.Group(); root.add(s1, s2); EG.shells = [];
+  const mat = (c, m = 0.75, r = 0.38, o = {}) => new T3.MeshStandardMaterial(Object.assign({color: c, metalness: m, roughness: r}, o));
+  const lathe = (pr, material, clip = true) => { const g = new T3.LatheGeometry(pr.concat([pr[0]]).map(p => new T3.Vector2(p[0], p[1])), 72); g.rotateZ(-Math.PI / 2); const me = new T3.Mesh(g, material); if (clip) { material.side = T3.DoubleSide; EG.shells.push(material); } root.add(me); return me; };
+  const shellM = () => mat(0x39424f, 0.55, 0.5);
+  const outline = pr => { for (const sg of [1, -1]) { const g = new T3.BufferGeometry().setFromPoints(pr.concat([pr[0]]).map(q => new T3.Vector3(q[1], sg * q[0], 0.004))); const ln = new T3.Line(g, new T3.LineBasicMaterial({color: 0xffb02e})); root.add(ln); EG.cutLines.push(ln); } };
+  EG.cutLines = [];
+  if (G.cowl) { lathe(G.cowl, shellM()); outline(G.cowl); }
+  lathe(G.core, shellM()); outline(G.core);
+  // Wellen und Trommeln
+  const drum = (grp, x0, x1, r0, r1, c) => { const g = new T3.CylinderGeometry(r1, r0, x1 - x0, 40, 1, false); g.rotateZ(-Math.PI / 2); const me = new T3.Mesh(g, mat(c, 0.85, 0.3)); me.position.x = (x0 + x1) / 2; grp.add(me); };
+  const cone = (grp, x0, x1, r, c) => { const g = new T3.ConeGeometry(r, Math.abs(x1 - x0), 40); g.rotateZ(x1 > x0 ? -Math.PI / 2 : Math.PI / 2); const me = new T3.Mesh(g, mat(c, 0.9, 0.22)); me.position.x = (x0 + x1) / 2; grp.add(me); return me; };
+  const rI = x => lerpT(G.cI, x), rO = x => lerpT(G.cO, x);
+  // Schaufelkränze als Instanzen: Rotor dreht mit der Welle, Stator steht
+  const ring = (grp, x, n, r0, r1, chord, th, pitch, c, m = 0.85) => { const g = new T3.BoxGeometry(chord, r1 - r0, th); g.rotateY(pitch); g.translate(0, (r0 + r1) / 2, 0); const im = new T3.InstancedMesh(g, mat(c, m, 0.32), n), M4 = new T3.Matrix4(); for (let k = 0; k < n; k++) { M4.makeRotationX(2 * Math.PI * k / n); im.setMatrixAt(k, M4); } im.position.x = x; grp.add(im); return im; };
+  const stat = new T3.Group(); root.add(stat);
+  if (ES.type === 'fan') {
+    cone(s1, G.xfan + 0.02, G.xfan - 0.5, 0.34, 0xd6dbe2); ring(s1, G.xfan + 0.1, 24, 0.33, G.rfan, 0.24, 0.016, 0.72, 0xb9c1cb); drum(s1, G.xfan, -0.95, 0.34, 0.38, 0x8d96a3);
+    ring(stat, -1.22, 40, 0.66, 1.14, 0.16, 0.012, -0.35, 0x566070, 0.5);                                         // Leitschaufeln im Nebenstrom
+    drum(s1, -0.95, 1.35, 0.075, 0.075, 0x9aa3ae); drum(s1, 1.35, 1.95, 0.36, 0.40, 0xb99655);                  // N1 Welle, ND Turbinentrommel
+    drum(s2, -0.75, 0.25, 0.22, 0.33, 0xc7ccd3); drum(s2, 0.25, 1.02, 0.13, 0.13, 0xb3bac3); drum(s2, 1.02, 1.22, 0.34, 0.36, 0xc9a25a);
+    for (const [x, n] of G.st1) { const tb = x > 1; ring(s1, x, n, rI(x), rO(x) - 0.012, tb ? 0.085 : 0.07, 0.011, tb ? -0.7 : 0.6, tb ? 0xcfa862 : 0xc4cad2); ring(stat, x + (tb ? -0.07 : 0.065), n + 6, rI(x) + 0.01, rO(x), 0.05, 0.009, tb ? 0.7 : -0.5, 0x5a6473, 0.5); }
+    for (const [x, n] of G.st2) { const tb = x > 0.9; ring(s2, x, n, rI(x), rO(x) - 0.01, tb ? 0.075 : 0.06, 0.01, tb ? -0.75 : 0.62, tb ? 0xd9b064 : 0xdfe3e8); ring(stat, x + (tb ? -0.06 : 0.055), n + 8, rI(x) + 0.008, rO(x), 0.045, 0.008, tb ? 0.75 : -0.5, 0x5a6473, 0.5); }
+    const gb = new T3.Mesh(new T3.BoxGeometry(0.55, 0.22, 0.34), mat(0x232a34, 0.4, 0.6)); gb.position.set(-0.2, -0.93, 0); root.add(gb); const rs = new T3.Mesh(new T3.CylinderGeometry(0.02, 0.02, 0.6, 10), mat(0xb87333, 0.8, 0.3)); rs.position.set(-0.45, -0.62, 0); root.add(rs);
+  } else {
+    cone(s1, G.xfan + 0.02, G.xfan - 0.42, 0.2, 0xd6dbe2); drum(s1, G.xfan, 0.1, 0.20, 0.33, 0xc7ccd3); drum(s1, 0.1, 1.0, 0.1, 0.1, 0x9aa3ae); drum(s1, 1.0, 1.3, 0.36, 0.36, 0xc9a25a);
+    for (const [x, n] of G.st1) { const tb = x > 0.9; ring(s1, x, n, rI(x), rO(x) - 0.012, tb ? 0.09 : 0.075, 0.011, tb ? -0.72 : 0.6, tb ? 0xd9b064 : 0xd5dae0); ring(stat, x + (tb ? -0.075 : 0.07), n + 6, rI(x) + 0.01, rO(x), 0.05, 0.009, tb ? 0.72 : -0.5, 0x5a6473, 0.5); }
+  }
+  const plug = cone(root, G.xplug - (ES.type === 'fan' ? 1.0 : 1.0), G.xplug, ES.type === 'fan' ? 0.4 : 0.36, 0x6d5a3c);
+  // Brennkammer: Flammrohr mit Glühen
+  const cb = G.comb, gl = EG.glow = new T3.MeshBasicMaterial({color: 0xff7a1a, transparent: true, opacity: 0.5, side: T3.DoubleSide, depthWrite: false});
+  lathe([[rI(cb[0]) + 0.03, cb[0]], [rO(cb[0]) - 0.03, cb[0]], [rO(cb[1]) - 0.02, cb[1]], [rI(cb[1]) + 0.03, cb[1]]], gl, false);
+  const ft = mat(0x7b4a2a, 0.6, 0.5, {transparent: true, opacity: 0.35}); lathe([[rI(cb[0]) + 0.015, cb[0] - 0.02], [rO(cb[0]) - 0.015, cb[0] - 0.02], [rO(cb[1]) - 0.008, cb[1]], [rO(cb[1]) - 0.015, cb[1]], [rO(cb[0]) - 0.022, cb[0]], [rI(cb[0]) + 0.022, cb[0]], [rI(cb[1]) + 0.022, cb[1]], [rI(cb[1]) + 0.015, cb[1]]], ft);
+  if (!EG.light) { EG.light = new T3.PointLight(0xff8a30, 0, 3.2); EG.scene.add(EG.light); } EG.light.position.set((cb[0] + cb[1]) / 2, 0, 0.5);
+  EG.scene.add(root); engClip(); engParticles(true); engLabels();
+}
+function engClip() { for (const m of EG.shells) { m.clippingPlanes = ES.cut ? [EG.clip] : []; m.needsUpdate = true; } for (const l of EG.cutLines || []) l.visible = ES.cut; }
+function engParticles(reset) {
+  const T3 = THREE, n = 2400; if (!EG.pts) { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T3.BufferAttribute(new Float32Array(n * 3), 3)); EG.pts = new T3.Points(g, new T3.PointsMaterial({size: 0.06, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false})); EG.scene.add(EG.pts); }
+  if (reset) { EG.P = []; const byp = ES.type === 'fan'; for (let i = 0; i < n; i++) EG.P.push({s: byp && i % 5 < 3 ? 1 : 0, x: -3.6 + Math.random() * 8.4, th: Math.random() * 2 * Math.PI, u: Math.random()}); }
+}
+function engStep(dt) {
+  const G = EGEO[ES.type], c = EG.cyc, pos = EG.pts.geometry.attributes.position.array, col = EG.pts.geometry.attributes.color.array, surge = ES.sit === 'surge', back = surge ? Math.sin(ES.sitT * 14) : 0;
+  const vIn = 0.5 + 1.6 * ES.n1 + c.V0 / 180, vB = 0.4 + c.Vb / 150, vC = 0.3 + c.Vc / 190, hot = t => Math.max(0, Math.min(1, (t - 330) / 1250));
+  for (let i = 0; i < EG.P.length; i++) { const p = EG.P[i]; let r, v, T;
+    if (p.x < G.xfan) { const k = 1 + 0.22 * Math.max(0, G.xfan - p.x) * (1 - Math.min(1, c.V0 / 120)), rin = lerpT(G.cI, G.xfan), su = p.s ? 0.3 + 0.7 * p.u : 0.3 * p.u, uu = ES.type === 'fan' ? su : p.u; r = (rin + (G.rfan - rin) * Math.sqrt(uu)) * k * (p.x < G.xfan - 0.5 ? 1 : 1); if (p.x > G.xfan - 0.5) r = Math.max(r, lerpT(G.cI, G.xfan) * (1 - (G.xfan - p.x) / 0.5) + 0.02); v = vIn; T = c.Tt2; }
+    else if (p.s) { const xi = Math.min(p.x, 2.35), ri = lerpT(G.bI, xi), ro = p.x < G.xbyp ? lerpT(G.bO, p.x) : 1.05 + 0.04 * (p.x - G.xbyp); r = ri + (ro - ri) * (0.06 + 0.9 * p.u) + (p.x > 2.35 ? 0 : 0); if (p.x < G.xsplit) r = lerpT(G.cI, G.xfan) + (G.rfan - lerpT(G.cI, G.xfan)) * Math.sqrt(0.3 + 0.7 * p.u); v = p.x < G.xbyp ? vIn + (vB - vIn) * Math.min(1, (p.x - G.xfan) / (G.xbyp - G.xfan)) : vB; T = c.Tt13; }
+    else { if (p.x < G.xnoz) { const ri = lerpT(G.cI, p.x), ro = lerpT(G.cO, p.x); r = ri + (ro - ri) * (0.08 + 0.84 * p.u); } else r = (0.04 + 0.5 * p.u) * (1 + 0.05 * (p.x - G.xnoz));
+      const cb = G.comb; v = p.x < cb[0] ? 0.55 + 0.5 * ES.n2 : p.x < cb[1] ? 0.5 + 0.4 * ES.n2 : p.x < G.xnoz - 0.3 ? 0.9 + 0.6 * ES.n2 : vC;
+      T = p.x < cb[0] ? c.Tt2 + (c.Tt3 - c.Tt2) * Math.max(0, (p.x - G.xsplit) / (cb[0] - G.xsplit)) : p.x < cb[1] ? c.Tt3 + (c.Tt4 - c.Tt3) * (p.x - cb[0]) / (cb[1] - cb[0]) : p.x < G.xnoz ? c.Tt4 + (c.Tt5 - c.Tt4) * Math.min(1, (p.x - cb[1]) / 1.0) : c.Tt5 - 60 * (p.x - G.xnoz);
+      if (surge && p.x < cb[1] && p.x > G.xfan) { v = 1.6 * back; T = 700 + 600 * Math.max(0, back); } }
+    p.x += v * dt; if (p.x > 4.8 || p.x < -3.7) { p.x = p.x > 4.8 ? -3.6 - Math.random() * 0.1 : G.xfan + 0.2; p.th = Math.random() * 2 * Math.PI; p.u = Math.random(); }
+    pos[i * 3] = p.x; pos[i * 3 + 1] = r * Math.cos(p.th); pos[i * 3 + 2] = r * Math.sin(p.th);
+    const h = Math.min(1, hot(T) * 1.7), cold = p.s || p.x < G.xfan ? 1 : 1 - h; col[i * 3] = 0.62 + 0.38 * (1 - cold); col[i * 3 + 1] = 0.80 - 0.32 * h * (1 - (p.s ? 1 : 0)); col[i * 3 + 2] = 1 - 0.85 * (p.s || p.x < G.xfan ? 0 : h);
+  }
+  EG.pts.geometry.attributes.position.needsUpdate = true; EG.pts.geometry.attributes.color.needsUpdate = true; EG.pts.visible = ES.flow;
+}
+function engLabels() { const box = EG.els.labels; if (!box) return; box.innerHTML = '<svg width="100%" height="100%" style="position:absolute;inset:0"></svg>'; EG.lab = []; for (const [k, t, x, r] of EGEO[ES.type].labels) { const b = el('button', 'englab', t); b.setAttribute('aria-pressed', String(ES.part === k)); b.onclick = () => { ES.part = k; engInfo(); for (const q of EG.lab) q.b.setAttribute('aria-pressed', String(q.k === k)); }; box.append(b); EG.lab.push({k, b, t, v: new THREE.Vector3(x, r, 0)}); } }
+function engCam() { const c = EG.cam, d = ES.dist; c.position.set(ES.tx + d * Math.sin(ES.yaw) * Math.cos(ES.pitch), d * Math.sin(ES.pitch), d * Math.cos(ES.yaw) * Math.cos(ES.pitch)); c.lookAt(ES.tx, 0, 0); }
+function engSize() { const cv = EG.els.cv; if (!cv || !EG.ren) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; EG.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); EG.ren.setSize(w, h, false); EG.cam.aspect = w / h; EG.cam.fov = w / h < 1.2 ? 48 : 32; EG.cam.updateProjectionMatrix(); }
+function engMount() {
+  if (!EG.els.cv || typeof THREE === 'undefined') return; if (!EG.ren) { try { EG.ren = new THREE.WebGLRenderer({canvas: EG.els.cv, antialias: true}); } catch (e) { EG.els.stage.append(el('div', 'engfail', '3D view is not available on this device. The gauges and charts still work.')); EG.ren = false; }
+    if (EG.ren) { EG.ren.localClippingEnabled = true; EG.scene = new THREE.Scene(); EG.scene.background = new THREE.Color(0x07090d); EG.cam = new THREE.PerspectiveCamera(32, 2, 0.1, 80); EG.clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.001);
+      EG.scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1410, 0.75)); const d1 = new THREE.DirectionalLight(0xffffff, 1.0); d1.position.set(3, 5, 6); const d2 = new THREE.DirectionalLight(0x9fc0ff, 0.5); d2.position.set(-6, 2, 3); const d3 = new THREE.DirectionalLight(0xffd9a8, 0.45); d3.position.set(2, -4, 5); EG.scene.add(d1, d2, d3); engBuild(); } }
+  engSize(); if (!EG.raf) { EG.last = 0; EG.raf = requestAnimationFrame(engFrame); }
+}
+function engTargets() { const D = ENG_DEF[ES.type], M = ES.mach; if (!ES.lit) return [0.04 + 0.32 * M, 0.03 + 0.22 * M]; let t2 = D.n2idle + (1 - D.n2idle) * ES.thr, t1 = D.spools === 2 ? D.n1idle + (1 - D.n1idle) * Math.pow(ES.thr, 1.15) : t2; if (ES.sit === 'surge') { t2 *= 0.86 + 0.03 * Math.sin(ES.sitT * 9); t1 *= 0.8; } return [t1, t2]; }
+function engFrame(t) {
+  EG.raf = requestAnimationFrame(engFrame); const cv = EG.els.cv; if (!cv || !cv.offsetParent) { EG.last = 0; return; }
+  const dt = Math.min(0.05, EG.last ? (t - EG.last) / 1000 : 0.016); EG.last = t; if (!ES.run) { if (EG.ren) { engCam(); EG.ren.render(EG.scene, EG.cam); engProject(); } return; }
+  ES.sitT += dt; if (ES.sit === 'surge' && ES.thr < 0.4 && ES.sitT > 1.2) engSit('norm');
+  const [t1, t2] = engTargets(), lag = (n, tg, up, dn) => n + (tg - n) * Math.min(1, dt / ((tg > n ? up : dn) * (1 + 1.6 * (1 - n))));
+  ES.n2 = lag(ES.n2, t2, 0.9, 1.5); ES.n1 = ENG_DEF[ES.type].spools === 2 ? lag(ES.n1, Math.min(t1, ES.lit ? 0.25 + 1.2 * Math.max(0, ES.n2 - ENG_DEF[ES.type].n2idle) / (1 - ENG_DEF[ES.type].n2idle) + 0.1 : t1), 1.5, 2.4) : ES.n2;
+  const c = EG.cyc = engCycle(ES.type, ES.n1, ES.n2, ES.lit, ES.alt * 0.3048, ES.mach); if (ES.sit === 'surge') { const k = 0.45 + 0.12 * Math.sin(ES.sitT * 14); c.F *= k; c.Fc *= k; c.Fb *= k; c.egt += 140; }
+  ES.egt += (c.egt - ES.egt) * Math.min(1, dt / 1.1);
+  if (EG.ren) { EG.s1.rotation.x -= ES.n1 * 26 * dt; EG.s2.rotation.x -= ES.n2 * 44 * dt; const heat = ES.lit ? Math.max(0, Math.min(1, (c.Tt4 - 700) / 900)) : 0, fl = ES.sit === 'surge' ? 0.5 + 0.5 * Math.sin(ES.sitT * 28) : 1; EG.glow.opacity = (0.12 + 0.6 * heat) * (ES.lit ? fl : 0); EG.glow.color.setHSL(0.06 + 0.05 * heat, 1, 0.45 + 0.15 * heat); EG.light.intensity = 2.2 * heat * (ES.lit ? 1 : 0);
+    engStep(dt); engCam(); EG.ren.render(EG.scene, EG.cam); engProject(); }
+  engGauges();
+}
+function engProject() { const cv = EG.els.cv, w = cv.clientWidth, h = cv.clientHeight, v = new THREE.Vector3(), svg = EG.els.labels.firstChild, vis = [], wR = w - 86; let ln = '';
+  for (const q of EG.lab) { v.copy(q.v).project(EG.cam); q.x = (v.x + 1) / 2 * w; q.y = (1 - v.y) / 2 * h; const ok = ES.labels && v.z < 1 && q.x > 10 && q.x < wR && q.y > 10 && q.y < h - 10; q.b.style.display = ok ? '' : 'none'; if (ok) vis.push(q); }
+  vis.sort((a, b) => a.x - b.x); const rows = [[], []]; vis.forEach((q, i) => rows[q.k === 'gbx' ? 1 : i % 2].push(q));
+  rows.forEach((row, ri) => { const y = ri ? h - 26 : 26; let last = 8, mr = wR; for (const q of row) { q.bw = q.t.length * 7.4 + 26; q.lx = Math.max(last + q.bw / 2, Math.min(wR - q.bw / 2, q.x)); last = q.lx + q.bw / 2 + 8; } for (let i = row.length - 1; i >= 0; i--) { const q = row[i]; q.lx = Math.min(q.lx, mr - q.bw / 2); mr = q.lx - q.bw / 2 - 8; } for (const q of row) { const x = q.lx; if (x - q.bw / 2 < 2) { q.b.style.display = 'none'; continue; } q.b.style.transform = `translate(${x.toFixed(0)}px,${y}px) translate(-50%,-50%)`; ln += `<line x1="${x.toFixed(0)}" y1="${ri ? y - 13 : y + 13}" x2="${q.x.toFixed(0)}" y2="${q.y.toFixed(0)}" stroke="rgba(255,255,255,.55)" stroke-width="1"/><circle cx="${q.x.toFixed(0)}" cy="${q.y.toFixed(0)}" r="3.2" fill="#ffb02e"/>`; } });
+  if (svg) svg.innerHTML = ln; }
+function engArc(label, unit, frac, txt, red, warn) { const a0 = -215, a1 = 35, R = 38, pt = f => { const a = (a0 + (a1 - a0) * Math.max(0, Math.min(1, f))) * Math.PI / 180; return [50 + R * Math.cos(a), 52 + R * Math.sin(a)]; }, arc = (f0, f1, col, w) => { const p = pt(f0), q = pt(f1); return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} A${R} ${R} 0 ${(f1 - f0) * 250 > 180 ? 1 : 0} 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; };
+  return `<svg viewBox="0 0 100 92" role="img" aria-label="${label} ${txt} ${unit}">${arc(0, 1, 'var(--surface2)', 6)}${red < 1 ? arc(red, 1, 'var(--bad)', 6) : ''}${arc(0, Math.max(0.005, frac), warn ? 'var(--bad)' : 'var(--fg)', 6)}<text x="50" y="56" text-anchor="middle" font-size="21" font-weight="700" fill="${warn ? 'var(--bad)' : 'var(--fg)'}" style="font-variant-numeric:tabular-nums">${txt}</text><text x="50" y="72" text-anchor="middle" font-size="10" fill="var(--muted)">${unit}</text><text x="50" y="89" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${label}</text></svg>`; }
+function engGauges() { const c = EG.cyc, D = ENG_DEF[ES.type], E = EG.els; if (!c || !E.g) return; const two = D.spools === 2, eMax = two ? 950 : 720, fmax = two ? 96 : 55;
+  const sig = [Math.round(ES.n1 * 1000), Math.round(ES.n2 * 1000), Math.round(ES.egt), Math.round(c.mf * 360), Math.round(c.F / 100), ES.type].join('|'); if (sig === E.gsig) return; E.gsig = sig;
+  E.g.innerHTML = engArc(two ? 'N1' : 'N', '%', ES.n1 / 1.04, nf(ES.n1 * 100, 1), 1 / 1.04, ES.n1 > 1.001) + engArc('EGT', '°C', ES.egt / (eMax * 1.08), String(Math.round(ES.egt)), 1 / 1.08, ES.egt > eMax) + (two ? engArc('N2', '%', ES.n2 / 1.04, nf(ES.n2 * 100, 1), 1 / 1.04, ES.n2 > 1.001) : '');
+  E.ff.textContent = Math.round(c.mf * 3600).toLocaleString('en').replace(/,/g, ' '); E.th.textContent = nf(c.F / 1000, 1); E.thp.textContent = Math.round(c.F / 1000 / fmax * 100) + ' % of static take off thrust'; E.thb.style.width = Math.max(0, Math.min(100, c.F / 1000 / fmax * 100)) + '%';
+  if (!E.slow || performance.now() - E.slow > 350) { E.slow = performance.now(); engCharts(); }
+}
+function engCharts() { const c = EG.cyc, E = EG.els, D = ENG_DEF[ES.type]; if (!c || !E.st) return;
+  // Stationen: Totaldruck und Totaltemperatur entlang des Triebwerks
+  const st = [['Ambient', c.at.p, c.at.T], ['Intake', c.pt2, c.Tt2]].concat(D.bpr ? [['Fan exit', c.pt13, c.Tt13]] : [], [['Compressor exit', c.pt3, c.Tt3], ['Turbine inlet', c.pt4, c.Tt4], ['Turbine exit', c.pt5, c.Tt5], ['Nozzle exit', c.at.p, c.Tt5]]);
+  const W = 480, H = 262, L = 46, R = W - 64, T0 = 26, B = H - 62, pm = Math.max(4, Math.ceil(c.pt3 / c.at.p / 5) * 5), tm = 1800, X = i => L + i * (R - L) / (st.length - 1), yp = p => B - p / c.at.p / pm * (B - T0), yt = t => B - t / tm * (B - T0);
+  let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pressure and temperature along the engine">`;
+  for (let k = 0; k <= 4; k++) { const y = B - k / 4 * (B - T0); s += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width=".6"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--accent)">${Math.round(pm * k / 4)}</text><text x="${R + 6}" y="${y + 4}" font-size="12" fill="var(--bad)">${Math.round(tm * k / 4)}</text>`; }
+  s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${st.map((q, i) => X(i).toFixed(1) + ',' + yp(q[1]).toFixed(1)).join(' ')}"/><polyline fill="none" stroke="var(--bad)" stroke-width="2.6" points="${st.map((q, i) => X(i).toFixed(1) + ',' + yt(q[2]).toFixed(1)).join(' ')}"/>`;
+  st.forEach((q, i) => { s += `<circle cx="${X(i)}" cy="${yp(q[1])}" r="3.5" fill="var(--accent)"/><circle cx="${X(i)}" cy="${yt(q[2])}" r="3.5" fill="var(--bad)"/><text transform="translate(${X(i) + 4},${B + 14}) rotate(28)" font-size="11.5" fill="var(--muted)">${q[0]}</text>`; });
+  s += `<text x="${L - 6}" y="${T0 - 6}" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--accent)">p / p₀</text><text x="${R + 6}" y="${T0 - 6}" font-size="11.5" font-weight="700" fill="var(--bad)">T in K</text></svg>`; E.st.innerHTML = s;
+  // Vergleich bei gleicher Hebelstellung und Flugbedingung
+  const other = ES.type === 'fan' ? 'jet' : 'fan', Do = ENG_DEF[other], n2o = Do.n2idle + (1 - Do.n2idle) * ES.thr, n1o = Do.spools === 2 ? Do.n1idle + (1 - Do.n1idle) * Math.pow(ES.thr, 1.15) : n2o, o = engCycle(other, n1o, n2o, true, ES.alt * 0.3048, ES.mach), cs = engCycle(ES.type, ...(() => { const d = D, a = d.n2idle + (1 - d.n2idle) * ES.thr; return [d.spools === 2 ? d.n1idle + (1 - d.n1idle) * Math.pow(ES.thr, 1.15) : a, a]; })(), true, ES.alt * 0.3048, ES.mach);
+  const f = ES.type === 'fan' ? cs : o, j = ES.type === 'fan' ? o : cs, row = (t, a, b, hint) => `<tr><td>${t}${hint ? `<small>${hint}</small>` : ''}</td><td>${a}</td><td>${b}</td></tr>`, noise = v => Math.round(80 * Math.log10(Math.max(50, v) / 300));
+  E.cmp.innerHTML = `<table class="engtab"><tr><th></th><th>Turbofan</th><th>Turbojet</th></tr>` + row('Thrust', nf(f.F / 1000, 1) + ' kN', nf(j.F / 1000, 1) + ' kN') + row('Air mass flow', Math.round(f.mc + f.mb) + ' kg/s', Math.round(j.mc) + ' kg/s', 'how much air is moved') + row('Bypass ratio', nf(f.bpr, 1), '0') + row('Jet velocity', Math.round(f.Vb) + ' m/s cold, ' + Math.round(f.Vc) + ' m/s hot', Math.round(j.Vc) + ' m/s', 'how much it is accelerated') + row('Fuel flow', Math.round(f.mf * 3600) + ' kg/h', Math.round(j.mf * 3600) + ' kg/h') + row('Specific fuel consumption', f.tsfc ? nf(f.tsfc, 1) + ' g/kN·s' : 'n/a', j.tsfc ? nf(j.tsfc, 1) + ' g/kN·s' : 'n/a', 'fuel per unit of thrust') + row('Propulsive efficiency', ES.mach > 0.05 ? Math.round(f.etaP * 100) + ' %' : 'needs speed', ES.mach > 0.05 ? Math.round(j.etaP * 100) + ' %' : 'needs speed', '2 / (1 + jet speed / flight speed)') + row('Jet noise', 'reference', (noise(j.Vc) - noise(f.Vm) > 0 ? '+' : '') + (noise(j.Vc) - noise(f.Vm)) + ' dB', 'rises with about the 8th power of jet velocity') + '</table>';
+}
+function engInfo() { const E = EG.els; if (!E.info) return; const i = ENG_INFO[ES.part] || ENG_INFO.whole; E.info.innerHTML = ''; E.info.append(el('h3', '', i[0]), el('p', '', i[1])); }
+function engSit(k) { ES.sit = k; ES.sitT = 0; ES.lit = k !== 'flame'; const E = EG.els; if (E.sit) for (const b of E.sit.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); if (E.sitx) { E.sitx.innerHTML = ''; E.sitx.append(el('h3', '', ENG_SIT[k][0]), el('p', '', ENG_SIT[k][1])); if (k === 'flame') { const b = el('button', 'btn', 'Relight'); b.onclick = () => engSit('norm'); E.sitx.append(b); } E.sitx.dataset.k = k; } }
+function engFocus(k) { const f = {whole: [0, 6.4], fan: [-1.5, 4.2], comp: [-0.5, 3.2], comb: [0.65, 2.6], turb: [1.4, 3.0], noz: [2.3, 3.6]}[k], j = {whole: [0.2, 6.0], fan: [-1.7, 3.4], comp: [-0.8, 3.4], comb: [0.55, 2.6], turb: [1.1, 2.8], noz: [2.2, 3.4]}[k], v = ES.type === 'fan' ? f : j; ES.tx = v[0]; ES.dist = v[1]; ES.part = {whole: 'whole', fan: ES.type === 'fan' ? 'fan' : 'inl', comp: ES.type === 'fan' ? 'hpc' : 'lpc', comb: 'comb', turb: 'hpt', noz: 'noz'}[k]; engInfo(); }
+function renderEng() {
+  if (!engEl) return; engEl.innerHTML = ''; const E = EG.els = {};
+  engEl.append(el('div', 'eyebrow', 'Module 7'), el('h2', '', 'Jet engines: turbofan and turbojet'), el('p', 'muted altintro', 'A running engine you can cut open. Move the thrust lever, watch both spools, follow the air through the core and the bypass duct, and compare the two engine types at the same lever position.'));
+  const card = el('div', 'card'); card.style.gap = '10px';
+  const tb = el('div', 'toolbar'), seg = (items, cur, fn) => { const s = el('div', 'seg'); s.style.flexWrap = 'wrap'; for (const [k, t] of items) { const b = el('button', '', t); b.dataset.k = k; b.setAttribute('aria-pressed', String(k === cur)); b.onclick = () => { for (const x of s.children) x.setAttribute('aria-pressed', String(x === b)); fn(k); }; s.append(b); } return s; };
+  tb.append(seg([['fan', 'Turbofan'], ['jet', 'Turbojet']], ES.type, k => { ES.type = k; const D = ENG_DEF[k]; ES.n1 = D.n1idle; ES.n2 = D.n2idle; ES.part = 'whole'; ES.tx = k === 'fan' ? 0 : 0.2; ES.dist = k === 'fan' ? 6.4 : 6.0; EG.els.gsig = ''; if (EG.ren) engBuild(); engInfo(); engSit('norm'); for (const x of E.focus.children) x.setAttribute('aria-pressed', String(x.dataset.k === 'whole')); }));
+  E.focus = seg([['whole', 'Whole'], ['fan', 'Intake and fan'], ['comp', 'Compressor'], ['comb', 'Combustor'], ['turb', 'Turbine'], ['noz', 'Nozzle']], 'whole', engFocus); tb.append(E.focus); card.append(tb);
+  const stage = E.stage = el('div', 'engstage'), cv = E.cv = document.createElement('canvas'); E.labels = el('div', 'englabs'); stage.append(cv, E.labels);
+  const side = el('div', 'englever'); const lv = document.createElement('input'); lv.type = 'range'; lv.min = 0; lv.max = 100; lv.value = Math.round(ES.thr * 100); lv.setAttribute('aria-label', 'Thrust lever'); const lp = el('b', '', lv.value + ' %'); lv.oninput = () => { ES.thr = lv.value / 100; lp.textContent = lv.value + ' %'; }; side.append(el('span', '', 'TO/GA'), lv, el('span', '', 'IDLE'), lp, el('small', '', 'Thrust lever')); stage.append(side); card.append(stage);
+  // Bedienung: drehen, zoomen
+  const ptr = new Map(); let pinch = 0;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const a = [...ptr.values()]; pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); } });
+  cv.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; const p = ptr.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { ES.yaw -= dx * 0.008; ES.pitch = Math.max(-1.2, Math.min(1.2, ES.pitch + dy * 0.006)); } else if (ptr.size === 2) { const a = [...ptr.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinch) ES.dist = Math.max(2.4, Math.min(14, ES.dist * pinch / d)); pinch = d; } });
+  const up = e => { ptr.delete(e.pointerId); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.shiftKey) return; e.preventDefault(); ES.dist = Math.max(2.4, Math.min(14, ES.dist * (1 + Math.sign(e.deltaY) * 0.08))); }, {passive: false});
+  const tg = el('div', 'toolbar'), tog = (t, key, fn) => { const b = el('button', 'chip', t); b.setAttribute('aria-pressed', String(ES[key])); b.onclick = () => { ES[key] = !ES[key]; b.setAttribute('aria-pressed', String(ES[key])); if (fn) fn(); }; return b; };
+  const zb = (t, f) => { const b = el('button', 'chip', t); b.onclick = () => { ES.dist = Math.max(2.4, Math.min(14, ES.dist * f)); }; return b; };
+  tg.append(tog('Cutaway', 'cut', engClip), tog('Airflow', 'flow'), tog('Labels', 'labels'), tog('Running', 'run'), zb('Zoom in', 0.82), zb('Zoom out', 1.22), el('span', 'hint', 'Drag to turn, pinch or the buttons to zoom, tap a label.')); card.append(tg);
+  const gr = el('div', 'enggauges'); E.g = el('div', 'engarcs'); const nums = el('div', 'engnums'); E.ff = el('b'); E.th = el('b'); E.thp = el('small'); E.thb = el('i'); const bar = el('div', 'engbar'); bar.append(E.thb);
+  const n1 = el('div'); n1.append(el('span', '', 'Fuel flow'), E.ff, el('small', '', 'kg/h')); const n2 = el('div'); n2.append(el('span', '', 'Net thrust'), E.th, el('small', '', 'kN'), bar, E.thp); nums.append(n1, n2); gr.append(E.g, nums); card.append(gr);
+  const fc = el('div', 'pofctl'), rng = (label, key, min, max, step, unit, f) => { const l = el('label', 'f'), head = el('span', 'numrow'), v = el('b', '', f(ES[key]) + ' ' + unit), i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = ES[key]; i.setAttribute('aria-label', label); i.oninput = () => { ES[key] = +i.value; v.textContent = f(ES[key]) + ' ' + unit; }; head.append(el('span', '', label), v); l.append(head, i); return l; };
+  fc.append(rng('Altitude', 'alt', 0, 41000, 1000, 'ft', v => Math.round(v).toLocaleString('en').replace(/,/g, ' ')), rng('Mach number', 'mach', 0, 0.85, 0.01, '', v => nf(v, 2))); card.append(fc); engEl.append(card);
+  const sc = el('div', 'card'); E.sit = seg([['norm', 'Normal'], ['surge', 'Compressor surge'], ['flame', 'Flame out']], ES.sit, engSit); E.sitx = el('div', 'engsit'); sc.append(el('h3', '', 'Situations'), E.sit, E.sitx); engEl.append(sc);
+  const g = el('div', 'pofcharts'), c1 = el('div', 'card'), c2 = el('div', 'card'), c3 = el('div', 'card'); E.info = el('div', 'pofwhy'); E.st = el('div'); E.cmp = el('div');
+  c1.append(E.info); c2.append(el('h3', '', 'Pressure and temperature along the engine'), E.st, el('div', 'hint', 'Total pressure as a multiple of ambient pressure (blue) and total temperature (red). Pressure rises only in fan and compressor, temperature peaks at the turbine inlet, and the turbines take out exactly the work the compressor and fan need.'));
+  c3.append(el('h3', '', 'Turbofan and turbojet at the same lever position'), E.cmp, el('div', 'hint', 'Thrust is mass flow times velocity gain. The turbofan moves a lot of air a little, the turbojet moves little air a lot. The same thrust with a slower jet wastes less kinetic energy behind the aircraft, so it needs less fuel and is far quieter. At Mach 0 the propulsive efficiency is zero for both, because no useful work is done on a stationary aircraft.')); c3.classList.add('wide'); g.append(c1, c2, c3); engEl.append(g);
+  const mm = el('div', 'card'), ul = el('ul', 'memlist'); for (const m of ['Suck, squeeze, bang, blow: intake, compression, combustion, exhaust, all at the same time in different places.', 'N1 is fan speed and the thrust indication. N2 is core speed, it drives the gearbox and is turned by the starter.', 'The HP turbine drives the HP compressor, the LP turbine drives fan and LP compressor.', 'Combustion at nearly constant pressure. Highest pressure at compressor exit, highest temperature at turbine inlet.', 'High bypass ratio: high propulsive efficiency, low specific fuel consumption, low noise, but large frontal area and thrust falls off faster with speed.', 'Surge: bang, EGT up, thrust down. Thrust lever back first.', 'With altitude the air gets thinner, mass flow and thrust fall. Cold air helps: for the same turbine temperature the engine delivers more.']) ul.append(el('li', '', m)); mm.append(el('h3', '', 'Memory hooks'), ul, el('div', 'hint', 'Simplified learning model: a Brayton cycle with fixed component efficiencies and a simple part load law, sized roughly like a CFM56 class turbofan and a J79 class turbojet without afterburner. The 3D engine is a generic schematic, not a specific type. Numbers show the right trends, not certified performance.')); engEl.append(mm);
+  engInfo(); engSit(ES.sit); if (!EG.cyc) EG.cyc = engCycle(ES.type, ES.n1, ES.n2, true, 0, 0); if (EG.ren && EG.ren.domElement !== cv) { EG.ren.dispose(); EG.ren = null; EG.pts = null; EG.light = null; EG.root = null; } if (view === 'eng') engMount();
+}
+window.addEventListener('resize', () => { if (EG.ren) engSize(); });
+
 const HOST_THEME = document.documentElement.getAttribute('data-theme');
 let THEME = 'auto'; try { THEME = localStorage.getItem('airlaw-theme') || 'auto'; } catch (e) {}
 function applyTheme() { const r = document.documentElement; if (THEME === 'auto') { if (HOST_THEME) r.setAttribute('data-theme', HOST_THEME); else r.removeAttribute('data-theme'); } else r.setAttribute('data-theme', THEME); const b = $('#theme'), L = {de: ['Design', 'automatisch', 'hell', 'dunkel'], en: ['Theme', 'automatic', 'light', 'dark'], fr: ['Thème', 'automatique', 'clair', 'sombre']}[LANG] || []; if (b) { b.innerHTML = {auto: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>', light: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>', dark: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>'}[THEME]; const lab = L[0] + ': ' + L[{auto: 1, light: 2, dark: 3}[THEME]]; b.title = lab; b.setAttribute('aria-label', lab); } }
@@ -3664,7 +3894,7 @@ applyTheme();
 document.documentElement.lang = LANG;
 renderAll();
 const v0 = location.hash.slice(1);
-go(['home','air','vmc','fl','hold','alt','pof','soon'].includes(v0) ? v0 : 'home');
+go(['home','air','vmc','fl','hold','alt','pof','eng','soon'].includes(v0) ? v0 : 'home');
 })();
 </script>
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});}).catch(()=>{});}</script></body></html>
