@@ -3156,7 +3156,9 @@ en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness, camber
   tSymFl:'Symmetric basic section, but the lowered flap gives it camber: it now lifts at 0°.',
   tFlap:'Flap {fl}°: lowering the flap increases the camber. The whole lift curve shifts up and to the left: zero lift angle {a0}° instead of {a00}°, CL max {clmax} instead of {c0}, so a lower stall speed. The critical angle of attack (measured on the basic chord line) becomes smaller: about {as}° instead of {as0}°. Drag rises, the centre of pressure moves aft and the wing gets a nose down pitching moment. Small settings give mostly lift (takeoff), large settings mostly drag (landing).',
   tSlat:'Slat extended: the stall is delayed. Critical angle of attack about {as}° instead of {as0}°, CL max {clmax} instead of {c0}. The lift curve is extended, not shifted: at the same angle of attack the lift hardly changes, so the wing only gains from the slat at high angles. Why it works: the slat carries part of the load itself, and its circulation slows the flow around the nose of the main wing. The suction peak there is lower, the pressure rise behind it is gentler, and fresh air through the slot re-energises the boundary layer, so it stays attached longer. Compare the suction peak readout with the slat retracted and extended. The price: more drag and a very nose high attitude at CL max.',
-  slat:'Slat', slIn:'retracted', slOut:'extended', clean:'Clean',
+  slat:'Slat extension', clean:'Clean', cow:'Cow (just for fun)',
+  tSlatP:'Slat {slp} % extended: it is driving out of the nose but the slot is not open yet, so it works like a drooped nose only. The full effect comes with the open slot at 100 %.',
+  tCow:'A cow is a bluff body. The flow cannot follow the shape, it separates right behind the head and leaves a wide turbulent wake. Lift is poor, pressure drag is huge, and the lift to drag ratio is far below anything that flies. The potential flow around the cow is computed with the same panel method as the airfoils, the wake is the same separation model. In physics the spherical cow is the classic simplification; this one at least has legs. Pick any profile from the list to get your wing back.',
   flap:'Flap δ', flUp:'Flaps up', symZero:'Symmetric: CL = 0 at α = 0°',
   model:'Simplified learning model, not real CFD: attached flow is computed with a panel method (potential flow) for the selected airfoil, separation and loss of lift with the Kirchhoff model and typical measured values for NACA airfoils. The flap is a schematic plain flap (25 % chord) with a typical reduced effectiveness at large deflections. The eddies in the wake are an illustration.',
   memo:'Memory hooks', mem:null },
@@ -3213,7 +3215,7 @@ POF_T.en.mem = POF_T.de.mem; POF_T.fr.mem = POF_T.de.mem;
 for (const k of ['aoa', 'thick', 'camber', 'cpos', 'view', 'vSpeed', 'vPress', 'cl', 'cd', 'ld', 'sep', 'sepNone', 'sepAt', 'cpm', 'a0', 'clmax', 'vs', 'stA', 'stB', 'stC', 'stD', 'stN', 'stI', 'lift', 'drag', 'wind', 'sepL', 'polar', 'polarPot', 'cpT', 'up', 'lo', 'xc', 'lil', 'lilP', 'lilW', 'lilBest', 'cdmin', 'fReal', 'fIdeal', 'oGeo', 'oForce', 'oCp', 'oPts', 'oBl', 'oSl', 'oPart', 'sweep']) { POF_T.de[k] = POF_T.en[k]; POF_T.fr[k] = POF_T.en[k]; }
 const PT = k => POF_T.en[k] ?? POF_T.de[k]; // ganzes Modul fest auf Englisch (Prüfungssprache)
 const pofEl = $('#pof');
-const PS = {a: 4, t: 12, m: 2, p: 40, fl: 0, sl: false, view: 'speed', run: true, sweep: 0, ar: 0, note: '', ideal: false, ov: {geo: false, force: true, cp: false, pts: true, bl: false, sl: false, part: true}};
+const PS = {a: 4, t: 12, m: 2, p: 40, fl: 0, sl: 0, cow: false, view: 'speed', run: true, sweep: 0, ar: 0, note: '', ideal: false, ov: {geo: false, force: true, cp: false, pts: true, bl: false, sl: false, part: true}};
 const POF_PRE = {p1: [12, 2, 40], p2: [18, 2, 40], p3: [8, 1, 40], p4: [6, 0, 40], p5: [12, 6, 40], p6: [12, 0, 40]};
 const POF_AC = {c172: [12, 2, 40], pa28: [15, 2, 50], da40: [14, 6, 50], aquila: [15, 3, 45], a320: [12, 2, 65], extra: [15, 0, 40]};
 const D2R = Math.PI / 180;
@@ -3236,21 +3238,33 @@ function nacaPts(tp, mp, n = 36, pp = 40, fl = 0) {
   return {pts, up, lo, te, fx, hinge};
 }
 /* --- Vorflügel (Slat): eigenes kleines, stark gewölbtes Profil vor und über der Nase, mit Spalt --- */
-function slatPts(geo, cs = 0.17, thd = 25, gap = 0.03) {
-  const th = thd * D2R, base = nacaPts(16, 9, 16, 45).pts, up = geo.up, k = Math.max(1, up.findIndex(q => q[0] >= 0.075)), u0 = up[k], u1 = up[k + 1], tl = Math.hypot(u1[0] - u0[0], u1[1] - u0[1]);
-  const nx = -(u1[1] - u0[1]) / tl, ny = (u1[0] - u0[0]) / tl, c = Math.cos(th), sn = Math.sin(th);
-  const mk = te => base.map(([x, y]) => [te[0] - (1 - x) * cs * c - y * cs * sn, te[1] - (1 - x) * cs * sn + y * cs * c]);
-  // Hinterkante des Slats sitzt im Abstand "gap" über der Oberseite, dann nach vorn oben schieben, bis der Spalt überall offen ist
-  const nose = geo.pts.filter(q => q[0] < 0.2), md = pp => { let m = 9; for (const a of pp) for (const b of nose) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < m) m = d; } return m; };
-  let te = [u0[0] + nx * gap, u0[1] + ny * gap], pp = mk(te);
-  for (let n = 0; n < 30 && md(pp) < gap * 0.92; n++) { te = [te[0] - 0.003, te[1] + 0.0022]; pp = mk(te); }
-  return pp;
+function slatPts(geo, e = 1, cs = 0.17, thd = 25, gap = 0.03) {
+  const base = nacaPts(16, 9, 16, 45).pts, up = geo.up, k = Math.max(1, up.findIndex(q => q[0] >= 0.075)), u0 = up[k], u1 = up[k + 1], tl = Math.hypot(u1[0] - u0[0], u1[1] - u0[1]);
+  const nx = -(u1[1] - u0[1]) / tl, ny = (u1[0] - u0[0]) / tl;
+  const mk = (te, th) => { const c = Math.cos(th), sn = Math.sin(th); return base.map(([x, y]) => [te[0] - (1 - x) * cs * c - y * cs * sn, te[1] - (1 - x) * cs * sn + y * cs * c]); };
+  const nose = geo.pts.filter(q => q[0] < 0.25), md = pp => { let m = 9; for (const a of pp) for (const b of nose) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < m) m = d; } return m; };
+  // Ausgefahren: Hinterkante im Abstand "gap" über der Oberseite, nach vorn oben geschoben, bis der Spalt überall offen ist
+  let te1 = [u0[0] + nx * gap, u0[1] + ny * gap], th1 = thd * D2R, pp = mk(te1, th1);
+  for (let n = 0; n < 30 && md(pp) < gap * 0.92; n++) { te1 = [te1[0] - 0.003, te1[1] + 0.0022]; pp = mk(te1, th1); }
+  if (e >= 0.999) return {pts: pp, slot: true};
+  // Eingefahren liegt der Slat verdeckt in der Flügelnase, dazwischen fährt er auf einer geraden Bahn heraus und dreht dabei
+  const lo0 = geo.lo.find(q => q[0] >= 0.2) || [0.2, 0], up0 = up.find(q => q[0] >= 0.2) || [0.2, 0], te0 = [0.2, (lo0[1] + up0[1]) / 2 + 0.004], th0 = 6 * D2R;
+  const q = mk([te0[0] + (te1[0] - te0[0]) * e, te0[1] + (te1[1] - te0[1]) * e], th0 + (th1 - th0) * e);
+  return {pts: q, slot: md(q) >= 0.02 && !q.some(z => inPoly(z[0], z[1], geo.pts))};
+}
+/* --- Zum Spaß: eine Kuh als stumpfer Körper. Gleiche Punktfolge wie beim Profil: Schwanz, Unterseite, Maul, Oberseite, Schwanz --- */
+function cowGeo() {
+  const upR = [[0, 0.10], [0.02, 0.16], [0.07, 0.22], [0.10, 0.30], [0.13, 0.24], [0.17, 0.27], [0.20, 0.22], [0.27, 0.22], [0.33, 0.25], [0.50, 0.23], [0.70, 0.23], [0.86, 0.25], [0.95, 0.21], [0.985, 0.13], [1, -0.05]];
+  const loR = [[0, 0.10], [0.01, 0.04], [0.06, 0.02], [0.13, 0.04], [0.20, 0], [0.24, -0.06], [0.27, -0.12], [0.30, -0.36], [0.345, -0.36], [0.375, -0.12], [0.50, -0.13], [0.62, -0.15], [0.68, -0.21], [0.73, -0.21], [0.76, -0.14], [0.79, -0.16], [0.83, -0.36], [0.875, -0.36], [0.91, -0.12], [0.97, 0], [1, -0.05]];
+  const fine = a => { const o = [a[0]]; for (let i = 1; i < a.length; i++) { const [x0, y0] = a[i - 1], [x1, y1] = a[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.03)); for (let k = 1; k <= n; k++) o.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); } return o; };
+  const up = fine(upR), lo = fine(loR), pts = lo.slice().reverse().concat(up.slice(1));
+  return {pts, up, lo, te: [1, -0.05], fx: (x, y) => [x, y], hinge: null};
 }
 /* --- Panelverfahren (Hess und Smith): Quellen je Panel plus eine gemeinsame Wirbelstärke --- */
 function panelInfl(px, py, P) { // Geschwindigkeit einer Einheitsquelle auf Panel P am Punkt, global
   const dx = px - P.ax, dy = py - P.ay, xl = dx * P.tx + dy * P.ty, yl = dx * P.nx + dy * P.ny;
   const r1 = xl * xl + yl * yl, r2 = (xl - P.L) * (xl - P.L) + yl * yl;
-  const u = Math.log((r1 + 1e-12) / (r2 + 1e-12)) / (4 * Math.PI), v = (Math.atan2(yl, xl - P.L) - Math.atan2(yl, xl)) / (2 * Math.PI);
+  const u = Math.log((r1 + 1e-12) / (r2 + 1e-12)) / (4 * Math.PI), v = Math.atan2(yl * P.L, xl * (xl - P.L) + yl * yl) / (2 * Math.PI);
   return [u, v];
 }
 function solvePanels(pts, pts2) {
@@ -3305,7 +3319,7 @@ const FLK = 0.72; // Anteil der Nullauftriebsverschiebung, der im Knickwinkel an
 function pofParams(t, m, dz = 0, sl = false) {
   const tab = [[6, 9], [9, 12.3], [12, 15], [15, 16], [18, 16.2], [21, 15.5]]; let as = 15;
   for (let i = 0; i < tab.length - 1; i++) if (t >= tab[i][0] && t <= tab[i + 1][0]) as = tab[i][1] + (tab[i + 1][1] - tab[i][1]) * (t - tab[i][0]) / (tab[i + 1][0] - tab[i][0]);
-  const a1 = as + 0.6 * m + FLK * dz + (sl ? 7 : 0);                 // Vorflügel: Ablösung erst rund 7° später                                 // Knickwinkel, gezählt ab Nullauftrieb
+  const a1 = as + 0.6 * m + FLK * dz + 7 * sl * sl;                 // Vorflügel: Ablösung erst rund 7° später                                 // Knickwinkel, gezählt ab Nullauftrieb
   return {a1, s1: Math.min(4, Math.max(0.6, 0.6 + (t - 6) * 0.24)), s2: Math.min(5, Math.max(0.45, 0.45 + (t - 6) * 0.3)), a1n: Math.max(6, as - 0.4 * m - 0.3 * dz)};
 }
 function sepF(ae, a1, s1, s2) { return ae <= a1 ? 1 - 0.3 * Math.exp((ae - a1) / s1) : 0.03 + 0.67 * Math.exp((a1 - ae) / s2); }
@@ -3318,9 +3332,9 @@ function pofAero(M, alpha, ideal = false) {
   const visc = 0.95 - Math.max(0, M.t - 12) * 0.006, clPot = clOf(gK, ck, sk, gK2) * visc, ae = alpha - M.a0;
   const f = ae >= 0 ? sepF(ae, par.a1, par.s1, par.s2) : sepF(-ae, par.a1n, par.s1, par.s2);
   const k = Math.pow((1 + Math.sqrt(f)) / 2, 2), cl = clPot * k, g = gK * k, g2 = gK2 * k;
-  const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f) + 0.00004 * M.fl * M.fl + (M.sl ? 0.004 : 0);
+  const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f) + 0.00004 * M.fl * M.fl + 0.004 * (M.sl || 0) + (M.cow ? 0.75 : 0);
   // Druckverteilung: anliegende Lösung beim wirksamen Anstellwinkel (gleicher Auftrieb), hinter dem Ablösepunkt Druckplateau
-  const aEff = (M.a0t + ae * k) * D2R, ce = Math.cos(aEff), se = Math.sin(aEff), [gE, gE2] = sol.kut(ce, se), cp = new Float64Array(N), xs = Math.max(0.015, f), half = N / 2; let cpm = 0, cpa = 0, plat = null;
+  const aEff = (M.a0t + ae * k) * D2R, ce = Math.cos(aEff), se = Math.sin(aEff), [gE, gE2] = sol.kut(ce, se), cp = new Float64Array(N), xs = Math.max(0.015, f), half = N >> 1; let cpm = 0, cpa = 0, plat = null;
   const sideUp = ae >= 0, idx = []; for (let i = 0; i < NT; i++) { const v = ce * Vt[0][i] + se * Vt[1][i] + gE * Vt[2][i] + gE2 * Vt[3][i]; if (i < N) cp[i] = 1 - v * v; else if (1 - v * v < cpa) cpa = 1 - v * v; }
   if (f < 0.985) { // Panels der Sogseite von der Nase zur Hinterkante durchgehen
     for (let s = 0; s < half; s++) { const i = sideUp ? half + s : half - 1 - s; if (P[i].cx >= xs) { if (plat === null) plat = Math.min(-0.25, cp[i] * 0.85); cp[i] = plat; } }
@@ -3329,14 +3343,16 @@ function pofAero(M, alpha, ideal = false) {
   for (let i = 0; i < N; i++) if (cp[i] < cpm) cpm = cp[i];
   return {cl, clPot, cd, f, g, g2, k, cp, cpm, cpa: Math.min(cpa, cpm), ae, upper: ae >= 0};
 }
-function pofModel(t, m, pc = 40, fl = 0, sl = false) {
-  const geo = nacaPts(t, m, 36, pc, fl), slat = sl ? slatPts(geo) : null, sol = solvePanels(geo.pts, slat), M = {t, m, pc, fl, sl, slat, geo, sol, par: null, a0: 0, a0t: 0, clean: null};
+function pofModel(t, m, pc = 40, fl = 0, sl = 0, cow = false) {
+  if (cow) { fl = 0; sl = 0; }
+  const geo = cow ? cowGeo() : nacaPts(t, m, 36, pc, fl), sd = sl > 0 ? slatPts(geo, sl) : null, slat = sd ? sd.pts : null, slot = !!(sd && sd.slot), sol = solvePanels(geo.pts, slot ? slat : null), M = {t, m, pc, fl, sl, slat, slot, cow, geo, sol, par: null, a0: 0, a0t: 0, clean: null};
   // Nullauftriebswinkel aus der Kutta Lösung
   let lo = -45, hi = 6; const clK = a => { const g = sol.kut(Math.cos(a * D2R), Math.sin(a * D2R)); return g[0] * sol.per + g[1] * sol.per2; };
   const s0 = Math.sign(clK(lo)); for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (Math.sign(clK(mid)) === s0) lo = mid; else hi = mid; } M.a0t = M.a0 = (lo + hi) / 2;
-  if (fl > 0 || sl) M.clean = pofModel(t, m, pc, 0, false);
+  if (fl > 0 || sl > 0) M.clean = pofModel(t, m, pc, 0, 0);
   if (fl > 0) { const eta = fl <= 10 ? 0.8 : 0.8 - 0.3 * (fl - 10) / 30; M.a0 = M.clean.a0 + eta * (M.a0t - M.clean.a0); }
   M.par = pofParams(t, m, fl > 0 ? M.clean.a0 - M.a0 : 0, sl);
+  if (cow) { M.par.a1 = -60; M.par.a1n = -60; }                      // stumpfer Körper: immer abgelöst
   M.curve = []; let best = {cl: -9, a: 0}, done = false; for (let a = -15; a <= 30.01; a += 0.25) { const r = pofAero(M, a); M.curve.push([a, r.cl, r.clPot, r.cd]); if (!done && r.cl > best.cl) best = {cl: r.cl, a}; else if (a > M.a0 + 6 && r.cl < best.cl - 0.03) done = true; } M.clmax = best.cl; M.as = best.a; M.cl0 = pofAero(M, 0).cl;
   return M;
 }
@@ -3344,28 +3360,28 @@ function pofModel(t, m, pc = 40, fl = 0, sl = false) {
 const VW = {x0: -0.75, x1: 2.25, y0: -0.85, y1: 0.85, nx: 150, ny: 85, W: 960, H: 544};
 const PF = {M: null, F: null, ref: null, aero: null, ux: null, uy: null, wk: null, solid: null, eddies: [], parts: [], t: 0, shed: 0, flip: 1, els: {}, raf: 0, dirty: true, deb: 0, S: [0, 0], E: [0, 0], poly: []};
 const toDisp = (bx, by, ca, sa) => [0.25 + (bx - 0.25) * ca + by * sa, -(bx - 0.25) * sa + by * ca];
-function pofRebuild() { PF.M = pofModel(PS.t, PS.m, PS.p, PS.fl, PS.sl); PF.F = bodyField(PF.M.sol, PF.M.geo.pts); if (!PF.ref) PF.ref = pofModel(12, 2).clmax; PF.dirty = true; }
+function pofRebuild() { PF.M = pofModel(PS.t, PS.m, PS.p, PS.fl, PS.sl / 100, PS.cow); PF.M.key = [PS.t, PS.m, PS.p, PS.fl, PS.sl, PS.cow].join('|'); PF.F = bodyField(PF.M.sol, PF.M.geo.pts); if (!PF.ref) PF.ref = pofModel(12, 2).clmax; PF.dirty = true; }
 function pofField() {
   const M = PF.M, a = PS.a, ca = Math.cos(a * D2R), sa = Math.sin(a * D2R), A = pofAero(M, a, PS.ideal), F = PF.F, n = VW.nx * VW.ny; PF.aero = A;
   if (!PF.ux) { PF.ux = new Float32Array(n); PF.uy = new Float32Array(n); PF.wk = new Float32Array(n); PF.solid = new Uint8Array(n); }
   const pts = M.geo.pts, surf = A.upper ? M.geo.up : M.geo.lo, xs = Math.max(0.015, Math.min(1, A.f));
   let k = 0; while (k < surf.length - 2 && surf[k + 1][0] < xs) k++; const u = (xs - surf[k][0]) / Math.max(1e-6, surf[k + 1][0] - surf[k][0]);
   PF.S = toDisp(surf[k][0] + u * (surf[k + 1][0] - surf[k][0]), surf[k][1] + u * (surf[k + 1][1] - surf[k][1]), ca, sa); PF.E = toDisp(M.geo.te[0], M.geo.te[1], ca, sa);
-  PF.poly = pts.map(p => toDisp(p[0], p[1], ca, sa)); const sp2 = M.slat; PF.poly2 = sp2 ? sp2.map(p => toDisp(p[0], p[1], ca, sa)) : null;
+  PF.poly = pts.map(p => toDisp(p[0], p[1], ca, sa)); const sp2 = M.slot ? M.slat : null; PF.poly2 = M.slat ? M.slat.map(p => toDisp(p[0], p[1], ca, sa)) : null;
   const S = PF.S, E = PF.E, sg = A.upper ? 1 : -1, sepOn = A.f < 0.985, hx = (VW.x1 - VW.x0) / VW.nx, hy = (VW.y1 - VW.y0) / VW.ny, sm = (v, e) => Math.max(0, Math.min(1, v / e));
   const vPk = Math.sqrt(1 - A.cpa), vTop = vPk + (6 - vPk) * Math.max(0, Math.min(1, (A.k - 0.8) / 0.18));
   const str = Math.min(1, (1 - A.f) * 1.6 + 0.25), PP = M.sol.P, NP = M.sol.NT, SS = M.sol.S, G2 = A.g2 || 0, xNear = sp2 ? -0.22 : -0.1; let yLo = 9, yHi = -9; for (const q0 of sp2 ? pts.concat(sp2) : pts) { if (q0[1] < yLo) yLo = q0[1]; if (q0[1] > yHi) yHi = q0[1]; } yLo -= 0.09; yHi += 0.09;
   for (let j = 0; j < VW.ny; j++) for (let i = 0; i < VW.nx; i++) {
     const xd = VW.x0 + (i + 0.5) * hx, yd = VW.y0 + (j + 0.5) * hy, dx = xd - 0.25, xb = 0.25 + dx * ca - yd * sa, yb = dx * sa + yd * ca, q = j * VW.nx + i;
-    const gx = Math.min(BG.nx - 1.001, Math.max(0, (xb - BG.x0) / BG.h)), gy = Math.min(BG.ny - 1.001, Math.max(0, (yb - BG.y0) / BG.h)), i0 = gx | 0, j0 = gy | 0, fx = gx - i0, fy = gy - j0, o = j0 * BG.nx + i0;
-    const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy, s = c => F[c][o] * w00 + F[c][o + 1] * w10 + F[c][o + BG.nx] * w01 + F[c][o + BG.nx + 1] * w11;
-    let ub, vb; const near = xb > xNear && xb < 1.1 && yb > yLo && yb < yHi;
+        let ub, vb; const near = xb > xNear && xb < 1.1 && yb > yLo && yb < yHi, ex = xb > xNear - 0.25 && xb < 1.4 && yb > yLo - 0.22 && yb < yHi + 0.22;
     PF.solid[q] = near && (inPoly(xb, yb, pts) || (sp2 && xb < 0.12 && inPoly(xb, yb, sp2))) ? 1 : 0;
     if (PF.solid[q]) { ub = 0; vb = 0; }
-    else if (near) { ub = ca; vb = sa; for (let n = 0; n < NP; n++) { const pn = PP[n], [us, vs] = panelInfl(xb, yb, pn), sg2 = ca * SS[0][n] + sa * SS[1][n] + A.g * SS[2][n] + G2 * SS[3][n], gv = pn.b ? G2 : A.g; ub += sg2 * (us * pn.tx + vs * pn.nx) + gv * (-vs * pn.tx + us * pn.nx); vb += sg2 * (us * pn.ty + vs * pn.ny) + gv * (-vs * pn.ty + us * pn.ny); } }
-    else { ub = ca * s(0) + sa * s(2) + A.g * s(4) + G2 * s(6); vb = ca * s(1) + sa * s(3) + A.g * s(5) + G2 * s(7); }
+    else if (!ex) { const gx = Math.min(BG.nx - 1.001, Math.max(0, (xb - BG.x0) / BG.h)), gy = Math.min(BG.ny - 1.001, Math.max(0, (yb - BG.y0) / BG.h)), i0 = gx | 0, j0 = gy | 0, fx = gx - i0, fy = gy - j0, o = j0 * BG.nx + i0, w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy, s = c => F[c][o] * w00 + F[c][o + 1] * w10 + F[c][o + BG.nx] * w01 + F[c][o + BG.nx + 1] * w11;
+      ub = ca * s(0) + sa * s(2) + A.g * s(4) + G2 * s(6); vb = ca * s(1) + sa * s(3) + A.g * s(5) + G2 * s(7); }
+    else { ub = ca; vb = sa; for (let n = 0; n < NP; n++) { // exakte Summe über alle Panels
+      const pn = PP[n], [us, vs] = panelInfl(xb, yb, pn), sg2 = ca * SS[0][n] + sa * SS[1][n] + A.g * SS[2][n] + G2 * SS[3][n], gv = pn.b ? G2 : A.g; ub += sg2 * (us * pn.tx + vs * pn.nx) + gv * (-vs * pn.tx + us * pn.nx); vb += sg2 * (us * pn.ty + vs * pn.ny) + gv * (-vs * pn.ty + us * pn.ny); } }
     let ux = ub * ca + vb * sa, uy = -ub * sa + vb * ca, w = 0;
-    if (A.k < 0.98 || (M.fl > 0 && !PS.ideal)) { const rE = Math.hypot(xd - E[0], yd - E[1]), cap = Math.min(0.85 + 3 * rE, vTop), sp = Math.hypot(ux, uy); if (sp > cap) { ux *= cap / sp; uy *= cap / sp; } } // abgelöst: keine Umströmung der scharfen Hinterkante
+    if (A.k < 0.98 || (M.fl > 0 && !PS.ideal)) { const rE = Math.hypot(xd - E[0], yd - E[1]), cap = M.cow ? 1.7 : Math.min(0.85 + 3 * rE, vTop), sp = Math.hypot(ux, uy); if (sp > cap) { ux *= cap / sp; uy *= cap / sp; } } // abgelöst: keine Umströmung der scharfen Hinterkante
     if (sepOn && xd > S[0]) {
       const top = S[1] + sg * (0.075 * Math.sqrt(xd - S[0]) * (1 - A.f) * 3 + 0.03 * Math.sin((xd - S[0]) * 4.2) * (1 - A.f)), botRaw = xd < E[0] ? S[1] + (E[1] - S[1]) * (xd - S[0]) / Math.max(1e-6, E[0] - S[0]) : E[1] - sg * 0.06 * Math.sqrt(xd - E[0]) * (1 - A.f);
       const dTop = sg * (top - yd), dBot = sg * (yd - botRaw);
@@ -3374,7 +3390,7 @@ function pofField() {
     PF.ux[q] = ux; PF.uy[q] = uy; PF.wk[q] = w;
   }
   PF.sl = [];
-  for (let y0 = VW.y0 + 0.05; y0 < VW.y1; y0 += 0.1) { const line = [[VW.x0, y0]]; let x = VW.x0, y = y0; for (let n = 0; n < 500; n++) { const v = pofVel(x, y, true), sp = Math.hypot(v[0], v[1]); if (sp < 0.04 || v[2] > 0.45) break; x += v[0] / sp * 0.012; y += v[1] / sp * 0.012; if (x > VW.x1 || y > VW.y1 || y < VW.y0) break; const gi = Math.floor((x - VW.x0) / (VW.x1 - VW.x0) * VW.nx), gj = Math.floor((y - VW.y0) / (VW.y1 - VW.y0) * VW.ny); if (PF.solid[gj * VW.nx + gi]) break; if (n % 2) line.push([x, y]); } PF.sl.push(line); }
+  for (let y0 = VW.y0 + 0.05; y0 < VW.y1; y0 += 0.1) { const line = [[VW.x0, y0]]; let x = VW.x0, y = y0; for (let n = 0; n < 500; n++) { const v0 = pofVel(x, y, true), s0 = Math.hypot(v0[0], v0[1]); if (s0 < 0.04 || v0[2] > 0.45) break; const v = pofVel(x + v0[0] / s0 * 0.006, y + v0[1] / s0 * 0.006, true), sp = Math.hypot(v[0], v[1]) || 1; x += v[0] / sp * 0.012; y += v[1] / sp * 0.012; if (x > VW.x1 || y > VW.y1 || y < VW.y0) break; const gi = Math.floor((x - VW.x0) / (VW.x1 - VW.x0) * VW.nx), gj = Math.floor((y - VW.y0) / (VW.y1 - VW.y0) * VW.ny); if (PF.solid[gj * VW.nx + gi]) break; if (n % 2) line.push([x, y]); } PF.sl.push(line); }
   PF.dirty = false; pofReadouts();
 }
 function pofVel(x, y, noEd) {
@@ -3420,7 +3436,7 @@ function pofFrame() {
     while (PF.parts.length < 620) PF.parts.push({x: VW.x0 + Math.random() * (VW.x1 - VW.x0), y: VW.y0 + Math.random() * (VW.y1 - VW.y0), life: 200 + Math.random() * 300});
     pc.beginPath(); const turb = [];
     for (const p of PF.parts) {
-      const [ux, uy, w] = pofVel(p.x, p.y), nx = p.x + ux * dt, ny = p.y + uy * dt; p.life--;
+      const [u0, w0, w] = pofVel(p.x, p.y), [ux, uy] = pofVel(p.x + u0 * dt / 2, p.y + w0 * dt / 2), nx = p.x + ux * dt, ny = p.y + uy * dt; p.life--;
       const gi = Math.floor((nx - VW.x0) / (VW.x1 - VW.x0) * VW.nx), gj = Math.floor((ny - VW.y0) / (VW.y1 - VW.y0) * VW.ny);
       if (nx > VW.x1 || nx < VW.x0 || ny > VW.y1 || ny < VW.y0 || p.life < 0 || PF.solid[gj * VW.nx + gi]) { const wake = A.f < 0.9 && Math.random() < 0.3; if (wake) { const u = Math.random(); p.x = S[0] + 0.03 + u * (E[0] - S[0] + 0.5); p.y = S[1] + (E[1] - S[1]) * Math.min(1, u * 1.2) * Math.random() - sg * 0.005 + sg * Math.random() * 0.02; } else { p.x = VW.x0 + (Math.random() < 0.8 ? 0.002 : Math.random() * (VW.x1 - VW.x0)); p.y = VW.y0 + Math.random() * (VW.y1 - VW.y0); } p.life = 200 + Math.random() * 300; continue; }
       if (w > 0.25) turb.push(X(p.x), Y(p.y), X(nx), Y(ny)); else { pc.moveTo(X(p.x), Y(p.y)); pc.lineTo(X(nx), Y(ny)); }
@@ -3435,13 +3451,15 @@ function pofReadouts() {
   const A = PF.aero, M = PF.M, E = PF.els; if (!E.ov) return;
   const X = x => (x - VW.x0) / (VW.x1 - VW.x0) * VW.W, Y = y => (VW.y1 - y) / (VW.y1 - VW.y0) * VW.H, S = PF.S, sg = A.upper ? 1 : -1;
   const sepOn = A.f < 0.985, stalled = A.f < 0.45, xsPct = Math.round(Math.max(1, A.f * 100));
-  const ca = Math.cos(PS.a * D2R), sa = Math.sin(PS.a * D2R), Dp = (bx, by) => { const d = toDisp(bx, by, ca, sa); return [X(d[0]), Y(d[1])]; }, sc = VW.W / (VW.x1 - VW.x0), OV = PS.ov;
+  const ca = Math.cos(PS.a * D2R), sa = Math.sin(PS.a * D2R), Dp = (bx, by) => { const d = toDisp(bx, by, ca, sa); return [X(d[0]), Y(d[1])]; }, sc = VW.W / (VW.x1 - VW.x0), OV = M.cow ? {force: PS.ov.force, sl: PS.ov.sl} : PS.ov;
   const lab = (x, y, t, c = '#fff', an = 'start', sz = 13, w = 600) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" font-size="${sz}" font-weight="${w}" fill="${c}" style="paint-order:stroke;stroke:#000b;stroke-width:3px">${t}</text>`;
   const pl = (pts, c, w = 2, dash = '', fill = 'none', op = 1) => `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="${fill}" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} opacity="${op}" stroke-linejoin="round"/>`;
   let o = '';
   if (OV.sl && PF.sl) for (const l of PF.sl) o += pl(l.map(p => [X(p[0]), Y(p[1])]), '#ffffff', 1.3, '', 'none', 0.75);
-  o += `<polygon points="${PF.poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="#1b2230" stroke="#f4f6f8" stroke-width="2" stroke-linejoin="round"/>`;
   if (PF.poly2) o += `<polygon points="${PF.poly2.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="#1b2230" stroke="#ffb02e" stroke-width="2" stroke-linejoin="round"/>`;
+  o += `<polygon points="${PF.poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="${M.cow ? '#f6f3ea' : '#1b2230'}" stroke="${M.cow ? '#1b2230' : '#f4f6f8'}" stroke-width="2" stroke-linejoin="round"/>`;
+  if (M.cow) { const sp = (bx, by, rx, ry, c = '#1b2230') => { const d = Dp(bx, by); return `<ellipse cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" rx="${(rx * sc).toFixed(1)}" ry="${(ry * sc).toFixed(1)}" fill="${c}" transform="rotate(${PS.a} ${d[0].toFixed(1)} ${d[1].toFixed(1)})"/>`; };
+    o += sp(0.45, 0.08, 0.085, 0.07) + sp(0.62, -0.03, 0.06, 0.05) + sp(0.80, 0.11, 0.07, 0.065) + sp(0.30, 0.12, 0.035, 0.05) + sp(0.705, -0.175, 0.028, 0.028, '#f4a7b9') + sp(0.03, 0.085, 0.028, 0.035, '#f4a7b9') + sp(0.085, 0.165, 0.011, 0.011) + lab(Dp(0.55, -0.47)[0], Dp(0.55, -0.47)[1], 'Bos taurus, not certified', '#fff', 'middle', 14, 700); }
   const mF = M.m / 100, pF = M.pc / 100, ycF = x => mF === 0 ? 0 : x < pF ? mF / (pF * pF) * (2 * pF * x - x * x) : mF / ((1 - pF) * (1 - pF)) * (1 - 2 * pF + 2 * pF * x - x * x);
   // Grenzschicht (nicht maßstäblich): laminar, Umschlag, turbulent, bis zur Ablösung
   const aeP = Math.max(0, A.ae), xs = A.f < 0.985 ? Math.max(0.015, A.f) : 1, sideS = A.upper ? M.geo.up : M.geo.lo, sideO = A.upper ? M.geo.lo : M.geo.up, sgn2 = A.upper ? 1 : -1;
@@ -3474,13 +3492,13 @@ function pofReadouts() {
     const le = toDisp(-0.25, 0, ca, sa), te = toDisp(1.35, 0, ca, sa);
     o += `<line x1="${X(le[0])}" y1="${Y(le[1])}" x2="${X(te[0])}" y2="${Y(te[1])}" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 5" opacity=".55"/><line x1="${X(-0.6)}" y1="${Y(0)}" x2="${X(0.25)}" y2="${Y(0)}" stroke="#ffffff" stroke-width="1" opacity=".55"/>` + lab(X(-0.62), Y(0) - 8, `α ${nf(PS.a, 1)}°`, '#fff', 'start', 15, 400);
   }
-  if (PF.poly2) { let q = PF.poly2[0]; for (const z of PF.poly2) if (z[0] < q[0]) q = z; o += lab(X(q[0]) - 8, Y(q[1]) + 22, 'Slat', '#ffb02e', 'end', 13, 700); }
+  if (PF.poly2 && M.sl > 0.05) { let q = PF.poly2[0]; for (const z of PF.poly2) if (z[0] < q[0]) q = z; o += lab(X(q[0]) - 8, Y(q[1]) + 22, 'Slat ' + Math.round(M.sl * 100) + ' %', '#ffb02e', 'end', 13, 700); }
   if (M.fl > 0) { const hg = Dp(M.geo.hinge[0], M.geo.hinge[1]), te = Dp(M.geo.te[0], M.geo.te[1]); o += `<circle cx="${hg[0]}" cy="${hg[1]}" r="4.5" fill="#ffb02e" stroke="#1b2230" stroke-width="2"/>` + lab(te[0] + 12, te[1] + 34, `Flap ${M.fl}°`, '#ffb02e', 'start', 13, 700); }
   o += `<g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="18" y1="34" x2="92" y2="34"/><path d="M92 28l12 6l-12 6z"/></g>` + lab(18, 22, PT('wind'), '#fff', 'start', 14, 400);
   // Kräfte
-  const q = [X(0.25), Y(0)], Ls = A.cl * 118, Ds = A.cd * 118 * 5;
+  const q = [X(0.25), Y(0)], fS = Math.min(118, (q[1] - 44) / Math.max(1.6, M.clmax * 1.04, Math.abs(A.cl))), Ls = A.cl * fS, Ds = Math.min(VW.W - q[0] - 70, A.cd * fS * 5);
   if (OV.force) {
-    if (Math.abs(Ls) > 4) o += `<g stroke="#39d98a" fill="#39d98a" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] - Ls + Math.sign(Ls) * 10}"/><path d="M${q[0] - 9} ${q[1] - Ls + Math.sign(Ls) * 12}L${q[0]} ${q[1] - Ls}L${q[0] + 9} ${q[1] - Ls + Math.sign(Ls) * 12}z" stroke-width="1"/></g>` + lab(q[0] + 14, q[1] - Ls + (Ls > 0 ? 14 : -4), PT('lift'), '#39d98a', 'start', 15, 700);
+    if (Math.abs(Ls) > 4) o += `<g stroke="#39d98a" fill="#39d98a" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] - Ls + Math.sign(Ls) * 10}"/><path d="M${q[0] - 9} ${q[1] - Ls + Math.sign(Ls) * 12}L${q[0]} ${q[1] - Ls}L${q[0] + 9} ${q[1] - Ls + Math.sign(Ls) * 12}z" stroke-width="1"/></g>` + lab(q[0] + 14, q[1] - Ls + (Ls > 0 ? 16 : -4), PT('lift') + ' · CL ' + nf(A.cl, 2), '#39d98a', 'start', 16, 700);
     if (Ds > 6) o += `<g stroke="#ff6b6b" fill="#ff6b6b" stroke-width="5"><line x1="${q[0]}" y1="${q[1]}" x2="${q[0] + Ds - 10}" y2="${q[1]}"/><path d="M${q[0] + Ds - 12} ${q[1] - 9}L${q[0] + Ds} ${q[1]}L${q[0] + Ds - 12} ${q[1] + 9}z" stroke-width="1"/></g>` + lab(q[0] + Ds + 8, q[1] + 22, PT('drag'), '#ff6b6b', 'start', 14, 700);
   }
   if (OV.cp) {
@@ -3503,53 +3521,55 @@ function pofReadouts() {
   tile(PT('cl'), nf(A.cl, 2), '', 'var(--good)'); tile(PT('cd'), nf(A.cd, 3), '', 'var(--bad)'); tile(PT('ld'), A.cd > 0 ? nf(A.cl / A.cd, 0) : '∞'); tile(PT('sep'), sepOn ? fmt(PT('sepAt'), {x: xsPct}) : PT('sepNone'));
   tile(PT('cpm'), nf(A.cpm, 1)); tile(PT('a0'), nf(M.a0, 1) + '°'); tile(PT('clmax'), nf(M.clmax, 2), '@ ' + nf(M.as, 0) + '°'); tile(PT('vs'), sgn((Math.sqrt(PF.ref / M.clmax) - 1) * 100, 0) + ' %');
   // Auftriebskurve
-  { const W = 420, H = 270, L = 40, R = W - 10, T = 12, B = H - 44, ax = a => L + (a + 15) / 40 * (R - L), cy = c => B - (c + 0.6) / 3.2 * (B - T), clip = c => Math.max(-0.6, Math.min(2.6, c));
-    const line = (cv, k) => cv.map(p => ax(p[0]).toFixed(1) + ',' + cy(clip(p[k])).toFixed(1)).join(' ');
+  { const CM = Math.max(2.6, Math.ceil((Math.max(M.clmax, M.clean ? M.clean.clmax : 0) + 0.25) * 2) / 2), AM = M.sl > 0 ? 30 : 25;
+    const W = 440, H = 340, L = 52, R = W - 12, T = 14, B = H - 82, ax = a => L + (a + 15) / (AM + 15) * (R - L), cy = c => B - (c + 0.6) / (CM + 0.6) * (B - T), clip = c => Math.max(-0.6, Math.min(CM, c));
+    const line = (cv, k) => cv.filter(p => p[0] <= AM).map(p => ax(p[0]).toFixed(1) + ',' + cy(clip(p[k])).toFixed(1)).join(' ');
     let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('polar')}">`;
-    for (let c = -0.5; c <= 2.51; c += 0.5) s += `<line x1="${L}" x2="${R}" y1="${cy(c)}" y2="${cy(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.6 : .6}"/><text x="${L - 6}" y="${cy(c) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${nf(c, 1)}</text>`;
-    for (let a = -15; a <= 25; a += 5) s += `<line x1="${ax(a)}" x2="${ax(a)}" y1="${T}" y2="${B}" stroke="var(--line)" stroke-width="${a === 0 ? 1.6 : .6}"/><text x="${ax(a)}" y="${B + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${a}°</text>`;
-    s += `<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" points="${line(M.curve.filter(p => p[2] < 2.6 && p[2] > -0.6), 2)}"/>`;
-    if (M.clean) s += `<polyline fill="none" stroke="var(--muted)" stroke-width="2.2" points="${line(M.clean.curve, 1)}"/><text x="${R - 2}" y="${cy(clip(M.clean.curve[M.clean.curve.length - 1][1])) + 14}" text-anchor="end" font-size="10" fill="var(--muted)">${M.fl > 0 ? PT('flUp') : PT('clean')}: CL max ${nf(M.clean.clmax, 2)} @ ${nf(M.clean.as, 0)}°</text>`;
+    for (let c = -0.5; c <= CM + 0.01; c += 0.5) s += `<line x1="${L}" x2="${R}" y1="${cy(c)}" y2="${cy(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.6 : .6}"/><text x="${L - 6}" y="${cy(c) + 4}" text-anchor="end" font-size="15" fill="var(--muted)">${nf(c, 1)}</text>`;
+    for (let a = -15; a <= AM; a += 5) s += `<line x1="${ax(a)}" x2="${ax(a)}" y1="${T}" y2="${B}" stroke="var(--line)" stroke-width="${a === 0 ? 1.6 : .6}"/><text x="${ax(a)}" y="${B + 19}" text-anchor="middle" font-size="15" fill="var(--muted)">${a}°</text>`;
+    s += `<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" points="${line(M.curve.filter(p => p[2] < CM && p[2] > -0.6), 2)}"/>`;
+    if (M.clean) s += `<polyline fill="none" stroke="var(--muted)" stroke-width="2.2" points="${line(M.clean.curve, 1)}"/>`;
     s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${line(M.curve, 1)}"/>`;
-    s += `<line x1="${ax(M.as)}" x2="${ax(M.as)}" y1="${cy(M.clmax)}" y2="${B}" stroke="var(--bad)" stroke-width="1" stroke-dasharray="3 3"/><text x="${Math.min(R - 46, ax(M.as))}" y="${cy(M.clmax) - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bad)">CL max ${nf(M.clmax, 2)} @ ${nf(M.as, 0)}°</text>`;
+    s += `<line x1="${ax(M.as)}" x2="${ax(M.as)}" y1="${cy(M.clmax)}" y2="${B}" stroke="var(--bad)" stroke-width="1" stroke-dasharray="3 3"/><text x="${Math.min(R - 46, ax(M.as))}" y="${cy(M.clmax) - 7}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bad)">CL max ${nf(M.clmax, 2)} @ ${nf(M.as, 0)}°</text>`;
     // Nullauftriebswinkel und CL bei α = 0
     const sym = Math.abs(M.a0) < 0.15 && Math.abs(M.cl0) < 0.02;
     s += `<circle cx="${ax(M.a0)}" cy="${cy(0)}" r="4.5" fill="var(--surface)" stroke="var(--good)" stroke-width="2.4"/>`;
-    if (sym) s += `<text x="${ax(0) + 9}" y="${cy(0) + 16}" font-size="11" font-weight="700" fill="var(--good)">${PT('symZero')}</text>`;
-    else s += `<text x="${ax(M.a0) + (M.a0 < -6 ? 8 : -7)}" y="${cy(0) + 15}" text-anchor="${M.a0 < -6 ? 'start' : 'end'}" font-size="11" font-weight="700" fill="var(--good)">α₀ ${nf(M.a0, 1)}°</text><line x1="${ax(0)}" x2="${ax(0)}" y1="${cy(0)}" y2="${cy(M.cl0)}" stroke="var(--good)" stroke-width="2.4"/><circle cx="${ax(0)}" cy="${cy(M.cl0)}" r="4.5" fill="var(--surface)" stroke="var(--good)" stroke-width="2.4"/><text x="${ax(0) - 7}" y="${cy(M.cl0) - 6}" text-anchor="end" font-size="11" font-weight="700" fill="var(--good)">CL ${nf(M.cl0, 2)} @ 0°</text>`;
+    if (sym) s += `<text x="${ax(0) + 9}" y="${cy(0) + 16}" font-size="15" font-weight="700" fill="var(--good)">${PT('symZero')}</text>`;
+    else s += `<text x="${ax(M.a0) + (M.a0 < -6 ? 8 : -7)}" y="${cy(0) + 15}" text-anchor="${M.a0 < -6 ? 'start' : 'end'}" font-size="15" font-weight="700" fill="var(--good)">α₀ ${nf(M.a0, 1)}°</text><line x1="${ax(0)}" x2="${ax(0)}" y1="${cy(0)}" y2="${cy(M.cl0)}" stroke="var(--good)" stroke-width="2.4"/><circle cx="${ax(0)}" cy="${cy(M.cl0)}" r="4.5" fill="var(--surface)" stroke="var(--good)" stroke-width="2.4"/><text x="${ax(0) - 7}" y="${cy(M.cl0) - 6}" text-anchor="end" font-size="15" font-weight="700" fill="var(--good)">CL ${nf(M.cl0, 2)} @ 0°</text>`;
     s += `<circle cx="${ax(PS.a)}" cy="${cy(clip(A.cl))}" r="6.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
-    s += `<text x="${L + 4}" y="${T + 10}" font-size="10" fill="var(--muted)">CL</text><text x="${(L + R) / 2}" y="${B + 28}" text-anchor="middle" font-size="11" fill="var(--muted)">${PT('aoa')}</text><text x="${R}" y="${H - 4}" text-anchor="end" font-size="10" fill="var(--muted)">- - ${PT('polarPot')}</text>${M.clean ? `<text x="${L}" y="${H - 4}" font-size="10" fill="var(--muted)">━ ${M.fl > 0 ? PT('flUp') : PT('clean')}  ·  <tspan fill="var(--accent)" font-weight="700">━ ${PT('flap')} ${M.fl}°</tspan></text>` : ''}</svg>`;
+    s += `<text x="${L + 4}" y="${T + 10}" font-size="13.5" fill="var(--muted)">CL</text><text x="${(L + R) / 2}" y="${B + 38}" text-anchor="middle" font-size="15" fill="var(--muted)">${PT('aoa')}</text><text x="${L}" y="${H - 24}" font-size="13.5" fill="var(--muted)">- - ${PT('polarPot')}</text>${M.clean ? `<text x="${L}" y="${H - 4}" font-size="13.5" fill="var(--muted)">━ ${M.fl > 0 && !M.sl ? PT('flUp') : PT('clean')} (CL max ${nf(M.clean.clmax, 2)} @ ${nf(M.clean.as, 0)}°)  ·  <tspan fill="var(--accent)" font-weight="700">━ ${PT('flap')} ${M.fl}°</tspan></text>` : ''}</svg>`;
     E.polar.innerHTML = s; }
   // Druckverteilung
-  { const W = 420, H = 250, L = 40, R = W - 10, T = 12, B = H - 30, P = M.sol.P, N = M.sol.N, lim = Math.max(3, Math.min(14, Math.ceil(-A.cpm))), px = x => L + x * (R - L), py = c => T + (c + lim) / (lim + 1.2) * (B - T);
+  { const W = 440, H = 290, L = 52, R = W - 12, T = 14, B = H - 44, P = M.sol.P, N = M.sol.N, lim = Math.max(3, Math.min(14, Math.ceil(-A.cpm))), px = x => L + x * (R - L), py = c => T + (c + lim) / (lim + 1.2) * (B - T);
     let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('cpT')}">`; const stp = lim > 8 ? 4 : lim > 4 ? 2 : 1;
-    for (let c = -lim; c <= 1; c += stp) s += `<line x1="${L}" x2="${R}" y1="${py(c)}" y2="${py(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${py(c) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${c}</text>`;
-    const half = N / 2, lo = [], up = []; for (let i = 0; i < N; i++) (i < half ? lo : up).push(px(Math.max(0, Math.min(1, P[i].cx))).toFixed(1) + ',' + py(Math.max(-lim, A.cp[i])).toFixed(1));
-    if (A.f < 0.985) { const xs = px(Math.max(0.015, A.f)); s += `<rect x="${xs}" y="${T}" width="${R - xs}" height="${B - T}" fill="#ffd23f" opacity=".16"/><text x="${Math.min(R - 4, xs + 4)}" y="${T + 12}" font-size="10" fill="var(--muted)" text-anchor="${xs > R - 90 ? 'end' : 'start'}">${PT('sepL')}</text>`; }
+    for (let c = -lim; c <= 1; c += stp) s += `<line x1="${L}" x2="${R}" y1="${py(c)}" y2="${py(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${py(c) + 4}" text-anchor="end" font-size="15" fill="var(--muted)">${c}</text>`;
+    const half = N >> 1, lo = [], up = []; for (let i = 0; i < N; i++) (i < half ? lo : up).push(px(Math.max(0, Math.min(1, P[i].cx))).toFixed(1) + ',' + py(Math.max(-lim, A.cp[i])).toFixed(1));
+    if (A.f < 0.985) { const xs = px(Math.max(0.015, A.f)); s += `<rect x="${xs}" y="${T}" width="${R - xs}" height="${B - T}" fill="#ffd23f" opacity=".16"/><text x="${Math.min(R - 4, xs + 4)}" y="${T + 12}" font-size="13.5" fill="var(--muted)" text-anchor="${xs > R - 90 ? 'end' : 'start'}">${PT('sepL')}</text>`; }
     s += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.2" points="${lo.join(' ')}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="${up.join(' ')}"/>`;
-    s += `<text x="${R}" y="${B - 22}" text-anchor="end" font-size="11" font-weight="700" fill="var(--accent)">${PT('up')}</text><text x="${R}" y="${B - 8}" text-anchor="end" font-size="11" font-weight="700" fill="var(--bad)">${PT('lo')}</text><text x="${(L + R) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${PT('xc')}</text><text x="${L + 4}" y="${T + 10}" font-size="10" fill="var(--muted)">Cp</text></svg>`;
+    s += `<text x="${R - 4}" y="${T + 18}" text-anchor="end" font-size="15" font-weight="700" fill="var(--accent)">${PT('up')}</text><text x="${R - 4}" y="${T + 37}" text-anchor="end" font-size="15" font-weight="700" fill="var(--bad)">${PT('lo')}</text><text x="${(L + R) / 2}" y="${H - 8}" text-anchor="middle" font-size="15" fill="var(--muted)">${PT('xc')}</text><text x="${L + 4}" y="${T + 10}" font-size="13.5" fill="var(--muted)">Cp</text></svg>`;
     E.cp.innerHTML = s; }
   // Lilienthal Polare
-  { const W = 420, H = 250, L = 40, R = W - 10, T = 12, B = H - 30, ind = c => PS.ar ? c * c / (Math.PI * 0.85 * PS.ar) : 0, pts = M.curve.filter(p => p[0] >= -6).map(p => [p[0], p[1], p[3] + ind(p[1])]);
-    const xmax = (PS.ar ? 0.24 : 0.16) + (M.fl > 0 ? 0.08 : 0), cx = c => L + Math.min(1.02, c / xmax) * (R - L), cy = c => B - (c + 0.6) / 3.2 * (B - T);
+  { const W = 440, H = 290, L = 52, R = W - 12, T = 14, B = H - 44, ind = c => PS.ar ? c * c / (Math.PI * 0.85 * PS.ar) : 0, pts = M.curve.filter(p => p[0] >= -6).map(p => [p[0], p[1], p[3] + ind(p[1])]);
+    const CM = Math.max(2.6, Math.ceil((M.clmax + 0.25) * 2) / 2), pk = pts.reduce((a, p) => p[1] > a[1] ? p : a, pts[0]), xmax = Math.min(1.2, Math.max((PS.ar ? 0.24 : 0.16) + (M.fl > 0 ? 0.08 : 0), Math.ceil(pk[2] * 1.35 / 0.04) * 0.04)), xst = xmax > 0.5 ? 0.2 : xmax > 0.26 ? 0.08 : 0.04, cx = c => L + Math.min(1.02, c / xmax) * (R - L), cy = c => B - (c + 0.6) / (CM + 0.6) * (B - T);
     let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('lil')}">`;
-    for (let c = -0.5; c <= 2.51; c += 0.5) s += `<line x1="${L}" x2="${R}" y1="${cy(c)}" y2="${cy(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${cy(c) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${nf(c, 1)}</text>`;
-    for (let c = 0; c <= xmax + 0.001; c += 0.04) s += `<line x1="${cx(c)}" x2="${cx(c)}" y1="${T}" y2="${B}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${cx(c)}" y="${B + 15}" text-anchor="middle" font-size="11" fill="var(--muted)">${nf(c, 2)}</text>`;
+    for (let c = -0.5; c <= CM + 0.01; c += 0.5) s += `<line x1="${L}" x2="${R}" y1="${cy(c)}" y2="${cy(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${cy(c) + 4}" text-anchor="end" font-size="15" fill="var(--muted)">${nf(c, 1)}</text>`;
+    for (let c = 0; c <= xmax + 0.001; c += xst) s += `<line x1="${cx(c)}" x2="${cx(c)}" y1="${T}" y2="${B}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${cx(c)}" y="${B + 18}" text-anchor="${c > xmax - xst * 0.5 ? 'end' : 'middle'}" font-size="15" fill="var(--muted)">${nf(c, 2)}</text>`;
     let best = pts[0], cmin = pts[0]; for (const p of pts) { if (p[1] > 0 && p[1] / p[2] > best[1] / best[2]) best = p; if (p[2] < cmin[2]) cmin = p; }
-    const kx = Math.min(xmax / best[2], 2.5 / best[1]); s += `<line x1="${cx(0)}" y1="${cy(0)}" x2="${cx(best[2] * kx)}" y2="${cy(best[1] * kx)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    const kx = Math.min(xmax / best[2], (CM - 0.1) / best[1]); s += `<line x1="${cx(0)}" y1="${cy(0)}" x2="${cx(best[2] * kx)}" y2="${cy(best[1] * kx)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
     s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${pts.filter(p => p[2] <= xmax * 1.02).map(p => cx(p[2]).toFixed(1) + ',' + cy(Math.max(-0.6, p[1])).toFixed(1)).join(' ')}"/>`;
-    for (const p of pts) if (Math.abs(p[0] / 4 - Math.round(p[0] / 4)) < 0.01 && p[2] <= xmax) s += `<circle cx="${cx(p[2])}" cy="${cy(p[1])}" r="2.6" fill="var(--accent)"/><text x="${cx(p[2]) + 6}" y="${cy(p[1]) + 4}" font-size="10" fill="var(--muted)">${p[0]}°</text>`;
-    s += `<circle cx="${cx(best[2])}" cy="${cy(best[1])}" r="5" fill="none" stroke="var(--good)" stroke-width="2.2"/><text x="${cx(best[2] * kx) + 8}" y="${cy(best[1] * kx) + 16}" font-size="11" font-weight="700" fill="var(--good)">${PT('lilBest')} ${nf(best[1] / best[2], 0)} @ ${nf(best[0], 0)}°</text>`;
-    const mx = pts.reduce((a, p) => p[0] <= M.as + 0.01 && p[1] > a[1] ? p : a, pts[0]); if (mx[2] <= xmax) s += `<text x="${cx(mx[2])}" y="${cy(mx[1]) - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bad)">CL max</text>`;
+    for (const p of pts) if (Math.abs(p[0] / 4 - Math.round(p[0] / 4)) < 0.01 && p[2] <= xmax) s += `<circle cx="${cx(p[2])}" cy="${cy(p[1])}" r="2.6" fill="var(--accent)"/><text x="${cx(p[2]) + 6}" y="${cy(p[1]) + 4}" font-size="13.5" fill="var(--muted)">${p[0]}°</text>`;
+    s += `<circle cx="${cx(best[2])}" cy="${cy(best[1])}" r="5" fill="none" stroke="var(--good)" stroke-width="2.2"/><text x="${cx(best[2]) + 12}" y="${cy(best[1]) + 22}" font-size="15" font-weight="700" fill="var(--good)">${PT('lilBest')} ${nf(best[1] / best[2], 0)} @ ${nf(best[0], 0)}°</text>`;
+    const mx = pts.reduce((a, p) => p[0] <= M.as + 0.01 && p[1] > a[1] ? p : a, pts[0]); if (mx[2] <= xmax) s += `<text x="${cx(mx[2])}" y="${cy(mx[1]) - 8}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bad)">CL max</text>`;
     const cur = A.cd + ind(A.cl); s += `<circle cx="${cx(cur)}" cy="${cy(Math.max(-0.6, A.cl))}" r="6.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
-    s += `<text x="${(L + R) / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="var(--muted)">CD</text><text x="${L + 4}" y="${T + 10}" font-size="10" fill="var(--muted)">CL</text></svg>`;
+    s += `<text x="${(L + R) / 2}" y="${H - 2}" text-anchor="middle" font-size="15" fill="var(--muted)">CD</text><text x="${L + 4}" y="${T + 10}" font-size="13.5" fill="var(--muted)">CL</text></svg>`;
     E.lil.innerHTML = s; }
   // Erklärung
-  const v = {x: xsPct, clmax: nf(M.clmax, 2), as: nf(M.as, 0), a0: nf(M.a0, 1), m: PS.m, fl: M.fl, c0: M.clean ? nf(M.clean.clmax, 2) : '', as0: M.clean ? nf(M.clean.as, 0) : '', a00: M.clean ? nf(M.clean.a0, 1) : ''};
+  const v = {x: xsPct, clmax: nf(M.clmax, 2), as: nf(M.as, 0), a0: nf(M.a0, 1), m: PS.m, fl: M.fl, slp: Math.round((M.sl || 0) * 100), c0: M.clean ? nf(M.clean.clmax, 2) : '', as0: M.clean ? nf(M.clean.as, 0) : '', a00: M.clean ? nf(M.clean.a0, 1) : ''};
   E.why.innerHTML = ''; if (PS.note) { const nb = el('p', 'pofnote'); nb.append(el('b', '', PT(PS.note) + ': '), PT('n_' + PS.note)); E.why.append(nb); }
   E.why.append(el('p', '', fmt(PT(state === 'stI' ? 'wI' : state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : M.fl > 0 ? PT('tSymFl') : PT('tSym')));
   if (M.fl > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT('tFlap'), v)));
-  if (M.sl && !PS.ideal) E.why.append(el('p', '', fmt(PT('tSlat'), v)));
+  if (M.sl > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT(M.slot ? 'tSlat' : 'tSlatP'), v)));
+  if (M.cow) { E.why.innerHTML = ''; E.why.append(el('p', '', PT('tCow'))); }
 }
 function pofSyncInputs() { for (const [k, [rg, nm]] of Object.entries(PF.inp || {})) { rg.value = PS[k]; if (document.activeElement !== nm) nm.value = k === 'a' ? (Math.round(PS.a * 10) / 10) : PS[k]; } }
 function renderPof() {
@@ -3558,8 +3578,8 @@ function renderPof() {
   const card = el('div', 'card'); card.style.gap = '10px';
   const tb = el('div', 'toolbar');
   const sel = document.createElement('select'); sel.className = 'altsel'; sel.setAttribute('aria-label', PT('preset')); sel.append(new Option(PT('preset'), ''));
-  const g1 = document.createElement('optgroup'); g1.label = PT('grpAc'); for (const k of Object.keys(POF_AC)) g1.append(new Option(PT(k), k)); const g2 = document.createElement('optgroup'); g2.label = PT('grpBase'); for (const k of Object.keys(POF_PRE)) g2.append(new Option(PT(k), k)); sel.append(g1, g2);
-  sel.onchange = () => { const k = sel.value, p = POF_AC[k] || POF_PRE[k]; if (p) { PS.t = p[0]; PS.m = p[1]; PS.p = p[2]; PS.note = POF_AC[k] ? k : ''; pofSyncInputs(); pofRebuild(); } sel.value = ''; }; tb.append(sel);
+  const g1 = document.createElement('optgroup'); g1.label = PT('grpAc'); for (const k of Object.keys(POF_AC)) g1.append(new Option(PT(k), k)); const g2 = document.createElement('optgroup'); g2.label = PT('grpBase'); for (const k of Object.keys(POF_PRE)) g2.append(new Option(PT(k), k)); g2.append(new Option(PT('cow'), 'cow')); sel.append(g1, g2);
+  sel.onchange = () => { const k = sel.value, p = POF_AC[k] || POF_PRE[k]; if (k === 'cow') { PS.cow = true; PS.note = ''; PS.sweep = 0; if (PS.a > 12) PS.a = 4; pofSyncInputs(); pofRebuild(); } else if (p) { PS.cow = false; PS.t = p[0]; PS.m = p[1]; PS.p = p[2]; PS.note = POF_AC[k] ? k : ''; pofSyncInputs(); pofRebuild(); } sel.value = ''; }; tb.append(sel);
   const vs = el('div', 'seg'); vs.title = PT('view'); for (const [k, l] of [['speed', 'vSpeed'], ['press', 'vPress']]) { const b = el('button', '', PT(l)); b.setAttribute('aria-pressed', String(PS.view === k)); b.onclick = () => { PS.view = k; for (const x of vs.children) x.setAttribute('aria-pressed', String(x === b)); leg.dataset.v = k; legTxt(); }; vs.append(b); } tb.append(vs);
   const bRun = btn(PS.run ? PT('pause') : PT('play'), () => { PS.run = !PS.run; bRun.textContent = PS.run ? PT('pause') : PT('play'); }); const bSw = btn(PT('sweep'), () => { PS.sweep = PS.sweep ? 0 : 1; bSw.setAttribute('aria-pressed', String(!!PS.sweep)); if (PS.sweep) PS.run = true, bRun.textContent = PT('pause'); }); bSw.setAttribute('aria-pressed', String(!!PS.sweep)); tb.append(bRun, bSw);
   const state = el('span', 'pofstate good', ''); tb.append(state); card.append(tb);
@@ -3572,10 +3592,10 @@ function renderPof() {
   Object.assign(PF.els, {heat, ctx: heat.getContext('2d'), small, hctx, img: hctx.createImageData(VW.nx, VW.ny), pctx: part.getContext('2d'), ov, state});
   const ctl = el('div', 'pofctl');
   const num = (label, key, min, max, step, unit, rebuild) => { const l = el('label', 'f'), head = el('span', 'numrow'); head.append(el('span', '', label)); const n = document.createElement('input'); n.type = 'text'; n.inputMode = 'decimal'; n.className = 'numin'; n.setAttribute('aria-label', label); const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step;
-    const commit = v => { v = parseFloat(String(v).replace(',', '.')); if (!isFinite(v)) return; PS[key] = Math.min(max, Math.max(min, v)); PS.sweep = 0; bSw.setAttribute('aria-pressed', 'false'); pofSyncInputs(); if (rebuild) { if (key !== 'fl') PS.note = ''; clearTimeout(PF.deb); PF.deb = setTimeout(pofRebuild, 120); } else PF.dirty = true; };
+    const commit = v => { v = parseFloat(String(v).replace(',', '.')); if (!isFinite(v)) return; PS[key] = Math.min(max, Math.max(min, v)); PS.sweep = 0; bSw.setAttribute('aria-pressed', 'false'); pofSyncInputs(); if (rebuild) { if (key !== 'fl' && key !== 'sl') { PS.note = ''; PS.cow = false; } clearTimeout(PF.deb); PF.deb = setTimeout(pofRebuild, 120); } else PF.dirty = true; };
     n.onchange = () => commit(n.value); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; i.oninput = () => commit(i.value); head.append(n, el('span', 'muted', unit)); l.append(head, i); PF.inp[key] = [i, n]; return l; };
   ctl.append(num(PT('aoa'), 'a', -6, 28, 0.5, '°', false), num(PT('thick'), 't', 6, 21, 1, '%', true), num(PT('camber'), 'm', 0, 6, 1, '%', true), num(PT('cpos'), 'p', 20, 70, 5, '%', true), num(PT('flap'), 'fl', 0, 40, 5, '°', true));
-  { const l = el('label', 'f'), head = el('span', 'numrow'); head.append(el('span', '', PT('slat'))); const sg = el('div', 'seg'); for (const [v, t] of [[false, PT('slIn')], [true, PT('slOut')]]) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(PS.sl === v)); b.onclick = () => { PS.sl = v; for (const x of sg.children) x.setAttribute('aria-pressed', String(x === b)); PS.sweep = 0; pofRebuild(); }; sg.append(b); } l.append(head, sg); ctl.append(l); }
+  ctl.append(num(PT('slat'), 'sl', 0, 100, 10, '%', true));
   card.append(ctl);
   const vals = el('div', 'vals pofvals'); card.append(vals); pofEl.append(card);
   const g = el('div', 'pofcharts'); const c1 = el('div', 'card'), c2 = el('div', 'card'), c3 = el('div', 'card'); const polar = el('div'), cp = el('div'), lil = el('div'); c1.append(el('h3', '', PT('polar')), polar); c2.append(el('h3', '', PT('cpT')), cp);
@@ -3585,7 +3605,7 @@ function renderPof() {
   const gc = el('div', 'card'); const dl = el('dl', 'pofglo'); for (const [t, d] of PT('glo')) { dl.append(el('dt', '', t), el('dd', '', d)); } gc.append(el('h3', '', PT('gloss')), dl); pofEl.append(gc);
   const mm = el('div', 'card'); const ul = el('ul', 'memlist'); for (const m of PT('mem')) ul.append(el('li', '', m)); mm.append(el('h3', '', PT('memo')), ul); pofEl.append(mm);
   Object.assign(PF.els, {vals, polar, cp, lil, why}); PF.parts = []; PF.eddies = [];
-  pofSyncInputs(); if (!PF.M || PF.M.t !== PS.t || PF.M.m !== PS.m || PF.M.pc !== PS.p || PF.M.fl !== PS.fl || PF.M.sl !== PS.sl) pofRebuild(); else PF.dirty = true;
+  pofSyncInputs(); if (!PF.M || PF.M.key !== [PS.t, PS.m, PS.p, PS.fl, PS.sl, PS.cow].join('|')) pofRebuild(); else PF.dirty = true;
   if (!PF.raf) PF.raf = requestAnimationFrame(pofFrame);
 }
 
