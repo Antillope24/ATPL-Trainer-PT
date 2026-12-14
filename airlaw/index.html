@@ -3160,9 +3160,9 @@ en: { title:'Airfoil and airflow', intro:'Set angle of attack, thickness, camber
   tSlat:'Slat extended: the stall is delayed. Critical angle of attack about {as}° instead of {as0}°, CL max {clmax} instead of {c0}. The lift curve is extended, not shifted: at the same angle of attack the lift hardly changes, so the wing only gains from the slat at high angles. Why it works: the slat carries part of the load itself, and its circulation slows the flow around the nose of the main wing. The suction peak there is lower, the pressure rise behind it is gentler, and fresh air through the slot re-energises the boundary layer, so it stays attached longer. Compare the suction peak readout with the slat retracted and extended. The price: more drag and a very nose high attitude at CL max.',
   slat:'Slat extension', clean:'Clean', kr:'Krüger flap', sp:'Spoiler δ',
   tKr:'Krüger flap extended: a panel hinged on the lower surface swings forward and down and gives the wing a new, lower and more cambered nose. There is no slot. The air meets the nose more smoothly at high angles, so the leading edge separation comes later: critical angle about {as}° instead of {as0}°, CL max {clmax} instead of {c0}. The gain is smaller than with a slotted slat because no fresh air is fed onto the upper surface. Typical use: inboard wing of the Boeing 737 and 747, where the inner wing should stall first.',
-  tKrP:'Krüger flap {krp} % extended: the panel is swinging out from the lower surface. While it is in transit it only adds drag, the benefit comes when it is fully out and forms the new nose.',
+  tKrP:'Krüger flap {krp} % extended: the panel is swinging out from the lower surface and stands in the airflow like a small wall. The air stagnates in front of it and has to go around its edge, which costs a lot of drag and gives no benefit yet. Below 20 % it lies flush and does nothing. From 80 % the joint to the nose closes, and fully out it forms the new nose.',
   tSp:'Spoiler {spd}°: the panel on the upper surface forces the flow to separate at its hinge line at 62 % chord, no matter how small the angle of attack is. Behind it there is only dead air, the suction on the rear upper surface is lost and the circulation drops: CL is now {cl} at this angle, CL max only {clmax} instead of {c0}. Drag rises strongly. That is exactly what spoilers are for: speed brake in the descent, roll control together with the ailerons, and lift dump after touchdown so the weight is on the wheels. Note the price in the air: lower CL max means a higher stall speed with speed brakes out.', cow:'Cow (just for fun)',
-  tSlatP:'Slat {slp} % extended: it is driving out of the nose but the slot is not open yet, so it works like a drooped nose only. The full effect comes with the open slot at 100 %.',
+  tSlatP:'Slat {slp} % extended: the slat sits close in front of the nose, the slot is still narrow and the slat is less rotated. It already takes load off the nose of the main wing, but less than fully extended: critical angle about {as}° instead of {as0}°, CL max {clmax} instead of {c0}.',
   tCow:'A cow is a bluff body. The flow cannot follow the shape, it separates right behind the head and leaves a wide turbulent wake. Lift is poor, pressure drag is huge, and the lift to drag ratio is far below anything that flies. The potential flow around the cow is computed with the same panel method as the airfoils, the wake is the same separation model. In physics the spherical cow is the classic simplification; this one at least has legs. Pick any profile from the list to get your wing back.',
   flap:'Flap δ', flUp:'Flaps up', symZero:'Symmetric: CL = 0 at α = 0°',
   model:'Simplified learning model, not real CFD: attached flow is computed with a panel method (potential flow) for the selected airfoil, separation and loss of lift with the Kirchhoff model and typical measured values for NACA airfoils. The flap is a schematic plain flap (25 % chord) with a typical reduced effectiveness at large deflections. The eddies in the wake are an illustration.',
@@ -3240,53 +3240,60 @@ function nacaPts(tp, mp, n = 36, pp = 40, fl = 0) {
   let fx = (x, y) => [x, y], hinge = null;
   if (fl > 0) { const h = lo.find(q => q[0] >= 0.75), cd = Math.cos(fl * D2R), sd = Math.sin(fl * D2R); hinge = h.slice(); fx = (x, y) => x <= hinge[0] ? [x, y] : [hinge[0] + (x - hinge[0]) * cd + (y - hinge[1]) * sd, hinge[1] - (x - hinge[0]) * sd + (y - hinge[1]) * cd]; for (const sf of [up, lo]) for (let i = 0; i < sf.length; i++) sf[i] = fx(sf[i][0], sf[i][1]); for (let i = 0; i < pts.length; i++) pts[i] = fx(pts[i][0], pts[i][1]); }
   const te = fx(1, 0); pts[0] = te.slice(); pts[pts.length - 1] = te.slice();
-  return {pts, up, lo, te, fx, hinge};
+  return {pts, up, lo, te, fx, hinge, split: n};
 }
 /* --- Vorflügel (Slat): eigenes kleines, stark gewölbtes Profil vor und über der Nase, mit Spalt --- */
-function slatPts(geo, e = 1, cs = 0.17, thd = 25, gap = 0.03) {
-  const base = nacaPts(16, 9, 16, 45).pts, up = geo.up, k = Math.max(1, up.findIndex(q => q[0] >= 0.075)), u0 = up[k], u1 = up[k + 1], tl = Math.hypot(u1[0] - u0[0], u1[1] - u0[1]);
-  const nx = -(u1[1] - u0[1]) / tl, ny = (u1[0] - u0[0]) / tl;
+function slatPts(geo, e = 1, cs = 0.17) {
+  // Der Slat ist in jeder Stellung ein eigener umströmter Körper: von knapp vor der Nase angedockt (e klein, enger Spalt) bis ganz ausgefahren
+  const base = nacaPts(16, 9, 16, 45).pts, up = geo.up, at = x0 => { const k = Math.max(1, up.findIndex(q => q[0] >= x0)), u0 = up[k], u1 = up[k + 1], tl = Math.hypot(u1[0] - u0[0], u1[1] - u0[1]); return [u0, -(u1[1] - u0[1]) / tl, (u1[0] - u0[0]) / tl]; };
   const mk = (te, th) => { const c = Math.cos(th), sn = Math.sin(th); return base.map(([x, y]) => [te[0] - (1 - x) * cs * c - y * cs * sn, te[1] - (1 - x) * cs * sn + y * cs * c]); };
   const nose = geo.pts.filter(q => q[0] < 0.25), md = pp => { let m = 9; for (const a of pp) for (const b of nose) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < m) m = d; } return m; };
-  // Ausgefahren: Hinterkante im Abstand "gap" über der Oberseite, nach vorn oben geschoben, bis der Spalt überall offen ist
-  let te1 = [u0[0] + nx * gap, u0[1] + ny * gap], th1 = thd * D2R, pp = mk(te1, th1);
-  for (let n = 0; n < 30 && md(pp) < gap * 0.92; n++) { te1 = [te1[0] - 0.003, te1[1] + 0.0022]; pp = mk(te1, th1); }
-  if (e >= 0.999) return {pts: pp, slot: true};
-  // Eingefahren liegt der Slat verdeckt in der Flügelnase, dazwischen fährt er auf einer geraden Bahn heraus und dreht dabei
-  const lo0 = geo.lo.find(q => q[0] >= 0.2) || [0.2, 0], up0 = up.find(q => q[0] >= 0.2) || [0.2, 0], te0 = [0.2, (lo0[1] + up0[1]) / 2 + 0.004], th0 = 6 * D2R;
-  const q = mk([te0[0] + (te1[0] - te0[0]) * e, te0[1] + (te1[1] - te0[1]) * e], th0 + (th1 - th0) * e);
-  return {pts: q, slot: md(q) >= 0.02 && !q.some(z => inPoly(z[0], z[1], geo.pts))};
+  const gap = 0.02 + 0.01 * e, th = (14 + 11 * e) * D2R, [u0, nx, ny] = at(0.05 + 0.025 * e);
+  let te = [u0[0] + nx * gap, u0[1] + ny * gap], pp = mk(te, th);
+  for (let n = 0; n < 40 && (md(pp) < gap * 0.92 || pp.some(z => inPoly(z[0], z[1], geo.pts))); n++) { te = [te[0] - 0.003, te[1] + 0.0022]; pp = mk(te, th); }
+  return {pts: pp, slot: true};
 }
-/* --- Krügerklappe: Platte, die an der Unterseite der Nase angelenkt ist und nach vorn unten ausklappt. Ausgefahren bildet sie
-   zusammen mit dem Profil eine neue, tiefer liegende und stärker gewölbte Nase (ohne Spalt), deshalb ein gemeinsamer Körper. --- */
-const KR = {x: 0.06, len: 0.13, r: 0.017, d: 35};
-function krHinge(geo) { const q = geo.lo.find(z => z[0] >= KR.x) || [KR.x, -0.02]; return [q[0], q[1]]; }
-function krPts(geo) { // Profilpunkte mit ausgefahrener Krügerklappe
-  const pts = geo.pts, n = pts.length, h = krHinge(geo), dl = KR.d * D2R, d = [-Math.cos(dl), -Math.sin(dl)], C = [h[0] + d[0] * KR.len, h[1] + d[1] * KR.len];
-  let nose = 0; for (let i = 1; i < n; i++) if (pts[i][0] < pts[nose][0]) nose = i;
-  let iL = nose; while (iL > 0 && pts[iL][0] < h[0] - 1e-6) iL--;            // letzter Punkt der Unterseite vor der Klappe
-  let iU = nose; while (iU < n - 1 && pts[iU][0] < 0.02) iU++;               // erster Punkt der Oberseite hinter der Klappe
-  const L0 = pts[iL], U0 = pts[iU], add = [], a0 = Math.atan2(-d[0], d[1]) + Math.PI, seg = (A, B, k) => { for (let j = 1; j <= k; j++) add.push([A[0] + (B[0] - A[0]) * j / k, A[1] + (B[1] - A[1]) * j / k]); };
-  const lowT = [C[0] - d[1] * KR.r, C[1] + d[0] * KR.r], upT = [C[0] + d[1] * KR.r, C[1] - d[0] * KR.r];
-  seg(L0, lowT, 6); const aL = Math.atan2(lowT[1] - C[1], lowT[0] - C[0]); for (let j = 1; j <= 7; j++) { const a = aL - Math.PI * j / 8; add.push([C[0] + KR.r * Math.cos(a), C[1] + KR.r * Math.sin(a)]); }
-  add.push(upT); seg(upT, U0, 7); add.pop();
-  return pts.slice(0, iL + 1).concat(add, pts.slice(iU));
+/* --- Anbauten als Teil der umströmten Kontur: zwischen den Konturpunkten iA und iB wird ein Körper mit runder Spitze (Mitte C, Radius r) eingesetzt --- */
+function finPts(pts, iA, iB, C, r) {
+  const A = pts[iA], B = pts[iB], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, dl = Math.hypot(C[0] - mx, C[1] - my), d = [(C[0] - mx) / dl, (C[1] - my) / dl];
+  let ax = A[0] - B[0], ay = A[1] - B[1]; const dp = ax * d[0] + ay * d[1]; ax -= dp * d[0]; ay -= dp * d[1]; const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+  const T1 = [C[0] + ax * r, C[1] + ay * r], T2 = [C[0] - ax * r, C[1] - ay * r], add = [], sg = Math.sign(ax * d[1] - ay * d[0]) || 1, a1 = Math.atan2(ay, ax);
+  const seg = (P, Q) => { const k = Math.max(2, Math.ceil(Math.hypot(Q[0] - P[0], Q[1] - P[1]) / 0.013)); for (let n = 1; n <= k; n++) add.push([P[0] + (Q[0] - P[0]) * n / k, P[1] + (Q[1] - P[1]) * n / k]); };
+  seg(A, T1); for (let n = 1; n <= 7; n++) { const a = a1 + sg * Math.PI * n / 8; add.push([C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]); } add.push(T2); seg(T2, B); add.pop();
+  return {pts: pts.slice(0, iA + 1).concat(add, pts.slice(iB)), shift: add.length - (iB - iA - 1)};
 }
-function krPlate(geo, e) { // nur Zeichnung während des Ausfahrens: Platte dreht um das Gelenk von hinten anliegend nach vorn unten
-  const h = krHinge(geo), a = (-(180 - KR.d) * e) * D2R, c = Math.cos(a), sn = Math.sin(a), hy = h[1] + 0.012, w = 0.011, o = [];
-  for (const [x, y] of [[0, -w], [KR.len, -w], [KR.len + w, 0], [KR.len, w], [0, w]]) o.push([h[0] + x * c - y * sn, hy + x * sn + y * c]);
+/* --- Krügerklappe: Platte an der Unterseite der Nase. Sie dreht von hinten anliegend (e = 0) über senkrecht nach vorn unten (e = 1).
+   Ab 80 % schließt sich die Fuge zur Nase, ganz ausgefahren bildet sie die neue, tiefere Nase. Unter 20 % liegt sie bündig an und wirkt nicht. --- */
+const KR = {x: 0.06, len: 0.13, d: 35};
+const krAng = e => (180 - KR.d) * e;
+function krApply(geo, e) {
+  const pts = geo.pts, n = pts.length; let nose = 0; for (let k = 1; k < n; k++) if (pts[k][0] < pts[nose][0]) nose = k;
+  let iA = nose; while (iA > 0 && pts[iA][0] < KR.x - 1e-6) iA--;
+  let iB0 = iA + 1; while (iB0 < nose && pts[iB0][0] > 0.035) iB0++; let iU = nose; while (iU < n - 1 && pts[iU][0] < 0.02) iU++;
+  const seal = Math.max(0, Math.min(1, (e - 0.8) / 0.2)), iB = Math.max(iA + 2, Math.round(iB0 + (iU - iB0) * seal)), r = 0.011 + 0.006 * seal, ph = krAng(e) * D2R, h = pts[iA];
+  const f = finPts(pts, iA, iB, [h[0] + (KR.len - r) * Math.cos(ph), h[1] - (KR.len - r) * Math.sin(ph)], r);
+  geo.pts = f.pts; geo.split = iB > geo.split ? iA + 1 + (f.pts.length - n + (iB - iA - 1)) : geo.split + f.shift; geo.krH = [h[0], h[1]]; geo.krT = [h[0] + KR.len * Math.cos(ph), h[1] - KR.len * Math.sin(ph)];
+}
+function krPlate(geo, e) { // bündig anliegende Platte unter 20 % (nur Zeichnung, ohne Wirkung)
+  const q = geo.lo.find(z => z[0] >= KR.x) || [KR.x, -0.02], a = -krAng(e) * D2R, c = Math.cos(a), sn = Math.sin(a), w = 0.009, o = [];
+  for (const [x, y] of [[0, -w], [KR.len, -w], [KR.len + w, 0], [KR.len, w], [0, w]]) o.push([q[0] + x * c - y * sn, q[1] - 0.004 + x * sn + y * c]);
   return o;
 }
-/* --- Spoiler: Platte auf der Oberseite, Gelenk bei 62 % Tiefe --- */
+/* --- Spoiler: Platte auf der Oberseite, Gelenk bei 62 % Tiefe. Als Keil mit runder Kante Teil der umströmten Kontur. --- */
 const SPX = 0.62, SPL = 0.12;
-function spGeo(geo, deg) { const up = geo.up, k = Math.max(1, up.findIndex(q => q[0] >= SPX)), a = up[k - 1], b = up[k], th = Math.atan2(b[1] - a[1], b[0] - a[0]) + deg * D2R; return {h: [b[0], b[1]], tip: [b[0] + SPL * Math.cos(th), b[1] + SPL * Math.sin(th)]}; }
+function spGeo(geo, deg) { const up = geo.up, k = Math.max(1, up.findIndex(q => q[0] >= SPX)), a = up[k - 1], b = up[k], th = Math.atan2(b[1] - a[1], b[0] - a[0]) + deg * D2R; return {h: [b[0], b[1]], tip: [b[0] + SPL * Math.cos(th), b[1] + SPL * Math.sin(th)], th}; }
+function spApply(geo, deg) {
+  const g = spGeo(geo, deg), pts = geo.pts, r = 0.007; let iA = geo.split; while (iA < pts.length - 2 && pts[iA][0] < SPX - 1e-6) iA++;
+  let iB = iA + 2; while (iB < pts.length - 2 && pts[iB][0] < g.tip[0] + 0.012) iB++;
+  geo.pts = finPts(pts, iA, iB, [g.h[0] + (SPL - r) * Math.cos(g.th), g.h[1] + (SPL - r) * Math.sin(g.th)], r).pts;
+}
 /* --- Zum Spaß: eine Kuh als stumpfer Körper. Gleiche Punktfolge wie beim Profil: Schwanz, Unterseite, Maul, Oberseite, Schwanz --- */
 function cowGeo() {
   const upR = [[0, 0.10], [0.02, 0.16], [0.07, 0.22], [0.10, 0.30], [0.13, 0.24], [0.17, 0.27], [0.20, 0.22], [0.27, 0.22], [0.33, 0.25], [0.50, 0.23], [0.70, 0.23], [0.86, 0.25], [0.95, 0.21], [0.985, 0.13], [1, -0.05]];
   const loR = [[0, 0.10], [0.01, 0.04], [0.06, 0.02], [0.13, 0.04], [0.20, 0], [0.24, -0.06], [0.27, -0.12], [0.30, -0.36], [0.345, -0.36], [0.375, -0.12], [0.50, -0.13], [0.62, -0.15], [0.68, -0.21], [0.73, -0.21], [0.76, -0.14], [0.79, -0.16], [0.83, -0.36], [0.875, -0.36], [0.91, -0.12], [0.97, 0], [1, -0.05]];
   const fine = a => { const o = [a[0]]; for (let i = 1; i < a.length; i++) { const [x0, y0] = a[i - 1], [x1, y1] = a[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.03)); for (let k = 1; k <= n; k++) o.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); } return o; };
   const up = fine(upR), lo = fine(loR), pts = lo.slice().reverse().concat(up.slice(1));
-  return {pts, up, lo, te: [1, -0.05], fx: (x, y) => [x, y], hinge: null};
+  return {pts, up, lo, te: [1, -0.05], fx: (x, y) => [x, y], hinge: null, split: lo.length - 1};
 }
 /* --- Panelverfahren (Hess und Smith): Quellen je Panel plus eine gemeinsame Wirbelstärke --- */
 function panelInfl(px, py, P) { // Geschwindigkeit einer Einheitsquelle auf Panel P am Punkt, global
@@ -3347,7 +3354,7 @@ const FLK = 0.72; // Anteil der Nullauftriebsverschiebung, der im Knickwinkel an
 function pofParams(t, m, dz = 0, sl = 0, kr = 0) {
   const tab = [[6, 9], [9, 12.3], [12, 15], [15, 16], [18, 16.2], [21, 15.5]]; let as = 15;
   for (let i = 0; i < tab.length - 1; i++) if (t >= tab[i][0] && t <= tab[i + 1][0]) as = tab[i][1] + (tab[i + 1][1] - tab[i][1]) * (t - tab[i][0]) / (tab[i + 1][0] - tab[i][0]);
-  const a1 = as + 0.6 * m + FLK * dz + 7 * sl * sl + 4 * kr * kr;                 // Vorflügel: Ablösung erst rund 7° später                                 // Knickwinkel, gezählt ab Nullauftrieb
+  const a1 = as + 0.6 * m + FLK * dz + 7 * Math.pow(sl, 1.5) + 4 * Math.pow(Math.max(0, (kr - 0.5) / 0.5), 2);                 // Vorflügel: Ablösung erst rund 7° später                                 // Knickwinkel, gezählt ab Nullauftrieb
   return {a1, s1: Math.min(4, Math.max(0.6, 0.6 + (t - 6) * 0.24)), s2: Math.min(5, Math.max(0.45, 0.45 + (t - 6) * 0.3)), a1n: Math.max(6, as - 0.4 * m - 0.3 * dz)};
 }
 function sepF(ae, a1, s1, s2) { return ae <= a1 ? 1 - 0.3 * Math.exp((ae - a1) / s1) : 0.03 + 0.67 * Math.exp((a1 - ae) / s2); }
@@ -3355,18 +3362,18 @@ function pofAero(M, alpha, ideal = false) {
   const ca = Math.cos(alpha * D2R), sa = Math.sin(alpha * D2R), {sol, par} = M, {P, N, Vt, K} = sol, NT = sol.NT;
   // Klappe: reale Wirksamkeit kleiner als in der Potentialtheorie, deshalb Kutta Lösung bei verschobenem Winkel aK (a0t = Theorie, a0 = wirksam)
   const aK = (alpha + M.a0t - M.a0 - 0.06 * (M.sp || 0)) * D2R, ck = Math.cos(aK), sk = Math.sin(aK), [gK, gK2] = sol.kut(ck, sk);
-  const clOf = (g, c, s, g2 = 0) => { let cl = 0; for (let i = 0; i < NT; i++) { const v = c * Vt[0][i] + s * Vt[1][i] + g * Vt[2][i] + g2 * Vt[3][i]; cl -= (1 - v * v) * (-s * P[i].nx + c * P[i].ny) * P[i].L; } return cl; };
+  const clOf = (g, c, s, g2 = 0) => -2 * (g * sol.per + g2 * sol.per2); // Kutta Joukowski: Auftrieb aus der Zirkulation, für die Potentialströmung exakt
   if (ideal) { const [gI, gI2] = sol.kut(ca, sa), cp = new Float64Array(N), aeI = alpha - M.a0t; let cpm = 0, cpa = 0; for (let i = 0; i < NT; i++) { const v = ca * Vt[0][i] + sa * Vt[1][i] + gI * Vt[2][i] + gI2 * Vt[3][i], c1 = 1 - v * v; if (i < N) { cp[i] = c1; if (c1 < cpm) cpm = c1; } if (c1 < cpa) cpa = c1; } const c0 = clOf(gI, ca, sa, gI2); return {cl: c0, clPot: c0, cd: 0, f: 1, g: gI, g2: gI2, k: 1, cp, cpm, cpa, ae: aeI, upper: aeI >= 0}; }
   const visc = 0.95 - Math.max(0, M.t - 12) * 0.006, clPot = clOf(gK, ck, sk, gK2) * visc, ae = alpha - M.a0;
   let f = ae >= 0 ? sepF(ae, par.a1, par.s1, par.s2) : sepF(-ae, par.a1n, par.s1, par.s2), spSep = false;
   if (M.sp > 0 && ae > -6) { const fs = 1 - (1 - SPX) * Math.min(1, M.sp / 15); if (fs < f) { f = fs; spSep = M.sp >= 10; } } // Spoiler erzwingt die Ablösung an seinem Gelenk
   const k = Math.pow((1 + Math.sqrt(f)) / 2, 2), cl = clPot * k, g = gK * k, g2 = gK2 * k;
-  const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f) + 0.00004 * M.fl * M.fl + 0.004 * (M.sl || 0) + 0.003 * (M.kr || 0) + 0.145 * Math.sin((M.sp || 0) * D2R) + (M.cow ? 0.75 : 0);
+  const cd = 0.004 + 0.018 * M.t / 100 * 1.4 + 0.007 * cl * cl + 1.7 * Math.pow(1 - f, 1.5) * Math.pow(Math.sin(Math.abs(ae) * D2R), 2) + 0.02 * (1 - f) + 0.00004 * M.fl * M.fl + 0.004 * (M.sl || 0) + (M.kr >= 0.2 ? 0.003 + 0.13 * Math.pow(Math.sin(krAng(M.kr) * D2R), 2) * (1 - Math.max(0, Math.min(1, (M.kr - 0.8) / 0.2))) : 0) + 0.145 * Math.sin((M.sp || 0) * D2R) + (M.cow ? 0.75 : 0);
   // Druckverteilung: anliegende Lösung beim wirksamen Anstellwinkel (gleicher Auftrieb), hinter dem Ablösepunkt Druckplateau
-  const aEff = (M.a0t + ae * k) * D2R, ce = Math.cos(aEff), se = Math.sin(aEff), [gE, gE2] = sol.kut(ce, se), cp = new Float64Array(N), xs = Math.max(0.015, f), half = N >> 1; let cpm = 0, cpa = 0, plat = null;
+  const aEff = (M.a0t + ae * k) * D2R, ce = Math.cos(aEff), se = Math.sin(aEff), [gE, gE2] = sol.kut(ce, se), cp = new Float64Array(N), xs = Math.max(0.015, f), half = M.geo.split ?? (N >> 1); let cpm = 0, cpa = 0, plat = null;
   const sideUp = ae >= 0, idx = []; for (let i = 0; i < NT; i++) { const v = ce * Vt[0][i] + se * Vt[1][i] + gE * Vt[2][i] + gE2 * Vt[3][i]; if (i < N) cp[i] = 1 - v * v; else if (1 - v * v < cpa) cpa = 1 - v * v; }
   if (f < 0.985) { // Panels der Sogseite von der Nase zur Hinterkante durchgehen
-    for (let s = 0; s < half; s++) { const i = sideUp ? half + s : half - 1 - s; if (P[i].cx >= xs) { if (plat === null) plat = Math.min(-0.25, cp[i] * 0.85); cp[i] = plat; } }
+    for (let s = 0; s < N; s++) { const i = sideUp ? half + s : half - 1 - s; if (i < 0 || i >= N) break; if (P[i].cx >= xs) { if (plat === null) plat = Math.min(-0.25, cp[i] * 0.85); cp[i] = plat; } }
     const tePlat = plat === null ? 0 : plat * 0.6; for (let s = 0; s < 4; s++) { const i = sideUp ? s : N - 1 - s; cp[i] = cp[i] + (tePlat - cp[i]) * (1 - s / 4) * (1 - f); }
   }
   for (let i = 0; i < N; i++) if (cp[i] < cpm) cpm = cp[i];
@@ -3375,7 +3382,7 @@ function pofAero(M, alpha, ideal = false) {
 function pofModel(t, m, pc = 40, fl = 0, sl = 0, cow = false, kr = 0, sp = 0) {
   if (cow) { fl = 0; sl = 0; kr = 0; sp = 0; }
   if (kr > 0) sl = 0;
-  const geo = cow ? cowGeo() : nacaPts(t, m, 36, pc, fl); geo.base = geo.pts; if (kr >= 0.999) geo.pts = krPts(geo);
+  const geo = cow ? cowGeo() : nacaPts(t, m, 36, pc, fl); geo.base = geo.pts; if (!cow) { if (sp > 0) spApply(geo, sp); if (kr >= 0.2) krApply(geo, kr); }
   const sd = sl > 0 ? slatPts(geo, sl) : null, slat = sd ? sd.pts : null, slot = !!(sd && sd.slot), sol = solvePanels(geo.pts, slot ? slat : null), M = {t, m, pc, fl, sl, kr, sp, slat, slot, cow, geo, sol, par: null, a0: 0, a0t: 0, clean: null};
   // Nullauftriebswinkel aus der Kutta Lösung
   let lo = -45, hi = 6; const clK = a => { const g = sol.kut(Math.cos(a * D2R), Math.sin(a * D2R)); return g[0] * sol.per + g[1] * sol.per2; };
@@ -3399,7 +3406,7 @@ function pofField() {
   let k = 0; while (k < surf.length - 2 && surf[k + 1][0] < xs) k++; const u = (xs - surf[k][0]) / Math.max(1e-6, surf[k + 1][0] - surf[k][0]);
   PF.S = toDisp(surf[k][0] + u * (surf[k + 1][0] - surf[k][0]), surf[k][1] + u * (surf[k + 1][1] - surf[k][1]), ca, sa); PF.E = toDisp(M.geo.te[0], M.geo.te[1], ca, sa);
   PF.spo = M.sp > 0 ? spGeo(M.geo, M.sp) : null; if (PF.spo && A.spSep && A.upper) PF.S = toDisp(PF.spo.tip[0], PF.spo.tip[1], ca, sa);
-  PF.poly3 = M.kr > 0 && M.kr < 0.999 ? krPlate(M.geo, M.kr).map(p => toDisp(p[0], p[1], ca, sa)) : null;
+  PF.poly3 = M.kr > 0 && M.kr < 0.2 ? krPlate(M.geo, M.kr).map(p => toDisp(p[0], p[1], ca, sa)) : null;
   PF.poly = pts.map(p => toDisp(p[0], p[1], ca, sa)); const sp2 = M.slot ? M.slat : null; PF.poly2 = M.slat ? M.slat.map(p => toDisp(p[0], p[1], ca, sa)) : null;
   const S = PF.S, E = PF.E, sg = A.upper ? 1 : -1, sepOn = A.f < 0.985, hx = (VW.x1 - VW.x0) / VW.nx, hy = (VW.y1 - VW.y0) / VW.ny, sm = (v, e) => Math.max(0, Math.min(1, v / e));
   const vPk = Math.sqrt(1 - A.cpa), vTop = vPk + (6 - vPk) * Math.max(0, Math.min(1, (A.k - 0.8) / 0.18));
@@ -3527,7 +3534,7 @@ function pofReadouts() {
     o += `<line x1="${X(le[0])}" y1="${Y(le[1])}" x2="${X(te[0])}" y2="${Y(te[1])}" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 5" opacity=".55"/><line x1="${X(-0.6)}" y1="${Y(0)}" x2="${X(0.25)}" y2="${Y(0)}" stroke="#ffffff" stroke-width="1" opacity=".55"/>` + lab(X(-0.62), Y(0) - 8, `α ${nf(PS.a, 1)}°`, '#fff', 'start', 15, 400);
   }
   if (PF.poly2 && M.sl > 0.05) { let q = PF.poly2[0]; for (const z of PF.poly2) if (z[0] < q[0]) q = z; o += lab(X(q[0]) - 8, Y(q[1]) + 22, 'Slat ' + Math.round(M.sl * 100) + ' %', '#ffb02e', 'end', 13, 700); }
-  if (M.kr > 0.05) { const h0 = krHinge(M.geo), hg = Dp(h0[0], h0[1]); let q = PF.poly3 ? PF.poly3[2] : null; if (!q) { const dl = KR.d * D2R, t0 = toDisp(h0[0] - Math.cos(dl) * KR.len, h0[1] - Math.sin(dl) * KR.len, ca, sa); q = t0; } o += `<circle cx="${hg[0]}" cy="${hg[1]}" r="4" fill="#ffb02e" stroke="#1b2230" stroke-width="2"/>` + lab(X(q[0]) + 4, Y(q[1]) + 46, 'Krüger ' + Math.round(M.kr * 100) + ' %', '#ffb02e', 'end', 13, 700); }
+  if (M.kr > 0.05) { const hq = M.geo.krH || (M.geo.lo.find(z => z[0] >= KR.x) || [KR.x, -0.02]), tq = M.geo.krT || [hq[0] + KR.len, hq[1]], hg = Dp(hq[0], hq[1]), tp = Dp(tq[0], tq[1]); o += `<circle cx="${hg[0]}" cy="${hg[1]}" r="4" fill="#ffb02e" stroke="#1b2230" stroke-width="2"/>` + lab(tp[0] + 4, tp[1] + 30, 'Krüger ' + Math.round(M.kr * 100) + ' %', '#ffb02e', 'middle', 13, 700); }
   if (PF.spo) { const a = Dp(PF.spo.h[0], PF.spo.h[1]), b = Dp(PF.spo.tip[0], PF.spo.tip[1]); o += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1b2230" stroke-width="9" stroke-linecap="round"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/>` + lab(b[0] + 4, b[1] - 12, 'Spoiler ' + M.sp + '°', '#ffb02e', 'middle', 13, 700); }
   if (M.fl > 0) { const hg = Dp(M.geo.hinge[0], M.geo.hinge[1]), te = Dp(M.geo.te[0], M.geo.te[1]); o += `<circle cx="${hg[0]}" cy="${hg[1]}" r="4.5" fill="#ffb02e" stroke="#1b2230" stroke-width="2"/>` + lab(te[0] + 12, te[1] + 34, `Flap ${M.fl}°`, '#ffb02e', 'start', 13, 700); }
   o += `<g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="18" y1="34" x2="92" y2="34"/><path d="M92 28l12 6l-12 6z"/></g>` + lab(18, 22, PT('wind'), '#fff', 'start', 14, 400);
@@ -3579,7 +3586,7 @@ function pofReadouts() {
   { const W = 440, H = 290, L = 52, R = W - 12, T = 14, B = H - 44, P = M.sol.P, N = M.sol.N, lim = Math.max(3, Math.min(14, Math.ceil(-A.cpm))), px = x => L + x * (R - L), py = c => T + (c + lim) / (lim + 1.2) * (B - T);
     let s = `<svg class="altsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${PT('cpT')}">`; const stp = lim > 8 ? 4 : lim > 4 ? 2 : 1;
     for (let c = -lim; c <= 1; c += stp) s += `<line x1="${L}" x2="${R}" y1="${py(c)}" y2="${py(c)}" stroke="var(--line)" stroke-width="${c === 0 ? 1.4 : .6}"/><text x="${L - 6}" y="${py(c) + 4}" text-anchor="end" font-size="15" fill="var(--muted)">${c}</text>`;
-    const half = N >> 1, lo = [], up = []; for (let i = 0; i < N; i++) (i < half ? lo : up).push(px(Math.max(0, Math.min(1, P[i].cx))).toFixed(1) + ',' + py(Math.max(-lim, A.cp[i])).toFixed(1));
+    const half = M.geo.split ?? (N >> 1), lo = [], up = []; for (let i = 0; i < N; i++) (i < half ? lo : up).push(px(Math.max(0, Math.min(1, P[i].cx))).toFixed(1) + ',' + py(Math.max(-lim, A.cp[i])).toFixed(1));
     if (A.f < 0.985) { const xs = px(Math.max(0.015, A.f)); s += `<rect x="${xs}" y="${T}" width="${R - xs}" height="${B - T}" fill="#ffd23f" opacity=".16"/><text x="${Math.min(R - 4, xs + 4)}" y="${T + 12}" font-size="13.5" fill="var(--muted)" text-anchor="${xs > R - 90 ? 'end' : 'start'}">${PT('sepL')}</text>`; }
     s += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.2" points="${lo.join(' ')}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="${up.join(' ')}"/>`;
     s += `<text x="${R - 4}" y="${T + 18}" text-anchor="end" font-size="15" font-weight="700" fill="var(--accent)">${PT('up')}</text><text x="${R - 4}" y="${T + 37}" text-anchor="end" font-size="15" font-weight="700" fill="var(--bad)">${PT('lo')}</text><text x="${(L + R) / 2}" y="${H - 8}" text-anchor="middle" font-size="15" fill="var(--muted)">${PT('xc')}</text><text x="${L + 4}" y="${T + 10}" font-size="13.5" fill="var(--muted)">Cp</text></svg>`;
@@ -3604,7 +3611,7 @@ function pofReadouts() {
   E.why.innerHTML = ''; if (PS.note) { const nb = el('p', 'pofnote'); nb.append(el('b', '', PT(PS.note) + ': '), PT('n_' + PS.note)); E.why.append(nb); }
   E.why.append(el('p', '', fmt(PT(state === 'stI' ? 'wI' : state === 'stA' ? 'wA' : state === 'stB' ? 'wB' : state === 'stC' ? 'wC' : state === 'stD' ? 'wD' : 'wN'), v)), el('p', '', PT(PS.t <= 9 ? 'tThin' : PS.t >= 16 ? 'tThick' : 'tMid')), el('p', '', PS.m > 0 ? fmt(PT('tCam'), v) : M.fl > 0 ? PT('tSymFl') : PT('tSym')));
   if (M.fl > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT('tFlap'), v)));
-  if (M.sl > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT(M.slot ? 'tSlat' : 'tSlatP'), v)));
+  if (M.sl > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT(M.sl >= 0.999 ? 'tSlat' : 'tSlatP'), v)));
   if (M.kr > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT(M.kr >= 0.999 ? 'tKr' : 'tKrP'), v)));
   if (M.sp > 0 && !PS.ideal) E.why.append(el('p', '', fmt(PT('tSp'), v)));
   if (M.cow) { E.why.innerHTML = ''; E.why.append(el('p', '', PT('tCow'))); }
