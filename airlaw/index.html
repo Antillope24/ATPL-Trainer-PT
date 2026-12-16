@@ -3787,26 +3787,26 @@ function engBuild() {
   const root = EG.root = new T3.Group(), s1 = EG.s1 = new T3.Group(), s2 = EG.s2 = new T3.Group(); root.add(s1, s2); EG.shells = [];
   const mat = (c, m = 0.75, r = 0.38, o = {}) => new T3.MeshStandardMaterial(Object.assign({color: c, metalness: m, roughness: r}, o));
   const lathe = (pr, material, clip = true) => { const g = new T3.LatheGeometry(pr.concat([pr[0]]).map(p => new T3.Vector2(p[0], p[1])), 72); g.rotateZ(-Math.PI / 2); const me = new T3.Mesh(g, material); if (clip) { material.side = T3.DoubleSide; EG.shells.push(material); } root.add(me); return me; };
-  const shellM = () => mat(0x39424f, 0.55, 0.5);
+  const shellM = () => mat(0x8f979f, 0.5, 0.45), cowlM = () => mat(0xcfd4d9, 0.05, 0.75);
   const outline = pr => { for (const sg of [1, -1]) { const g = new T3.BufferGeometry().setFromPoints(pr.concat([pr[0]]).map(q => new T3.Vector3(q[1], sg * q[0], 0.004))); const ln = new T3.Line(g, new T3.LineBasicMaterial({color: 0xffb02e})); root.add(ln); EG.cutLines.push(ln); } };
   EG.cutLines = [];
-  if (G.cowl) { lathe(G.cowl, shellM()); outline(G.cowl); }
+  if (G.cowl) { lathe(G.cowl, cowlM()); outline(G.cowl); }
   lathe(G.core, shellM()); outline(G.core);
   // Wellen und Trommeln
   const drum = (grp, x0, x1, r0, r1, c) => { const g = new T3.CylinderGeometry(r1, r0, x1 - x0, 40, 1, false); g.rotateZ(-Math.PI / 2); const me = new T3.Mesh(g, mat(c, 0.85, 0.3)); me.position.x = (x0 + x1) / 2; grp.add(me); };
   const cone = (grp, x0, x1, r, c) => { const g = new T3.ConeGeometry(r, Math.abs(x1 - x0), 40); g.rotateZ(x1 > x0 ? -Math.PI / 2 : Math.PI / 2); const me = new T3.Mesh(g, mat(c, 0.9, 0.22)); me.position.x = (x0 + x1) / 2; grp.add(me); return me; };
   const rI = x => lerpT(G.cI, x), rO = x => lerpT(G.cO, x);
   // Schaufelkränze als Instanzen: Rotor dreht mit der Welle, Stator steht
-  const ring = (grp, x, n, r0, r1, chord, th, pitch, c, m = 0.85, tw = 0) => { const g = new T3.BoxGeometry(chord, r1 - r0, th, tw ? 3 : 1, tw ? 10 : 1, 1); if (tw) { const P = g.attributes.position, h = r1 - r0; for (let i = 0; i < P.count; i++) { const f = P.getY(i) / h + 0.5, a = pitch + tw * (f - 0.5), k = 1 - 0.28 * f, x0 = P.getX(i) * k, z0 = P.getZ(i) + 0.05 * chord * Math.sin(Math.PI * (P.getX(i) / chord + 0.5)); P.setX(i, x0 * Math.cos(a) + z0 * Math.sin(a)); P.setZ(i, -x0 * Math.sin(a) + z0 * Math.cos(a)); } g.computeVertexNormals(); } else g.rotateY(pitch); g.translate(0, (r0 + r1) / 2, 0); const im = new T3.InstancedMesh(g, mat(c, m, 0.32), n), M4 = new T3.Matrix4(); for (let k = 0; k < n; k++) { M4.makeRotationX(2 * Math.PI * k / n); im.setMatrixAt(k, M4); } im.position.x = x; grp.add(im); return im; };
+  const ring = (grp, x, n, r0, r1, chord, th, pitch, c, m = 0.45, tw = 0) => { pitch = -pitch; tw = -tw; const g = new T3.BoxGeometry(chord, r1 - r0, th, tw ? 3 : 1, tw ? 10 : 1, 1); if (tw) { const P = g.attributes.position, h = r1 - r0; for (let i = 0; i < P.count; i++) { const f = P.getY(i) / h + 0.5, a = pitch + tw * (f - 0.5), k = 1 - 0.28 * f, x0 = P.getX(i) * k, z0 = P.getZ(i) - 0.05 * chord * Math.sin(Math.PI * (P.getX(i) / chord + 0.5)); P.setX(i, x0 * Math.cos(a) + z0 * Math.sin(a)); P.setZ(i, -x0 * Math.sin(a) + z0 * Math.cos(a)); } g.computeVertexNormals(); } else g.rotateY(pitch); g.translate(0, (r0 + r1) / 2, 0); const im = new T3.InstancedMesh(g, mat(c, m, 0.42), n), M4 = new T3.Matrix4(); for (let k = 0; k < n; k++) { M4.makeRotationX(2 * Math.PI * k / n); im.setMatrixAt(k, M4); } im.position.x = x; grp.add(im); return im; };
   const spiral = (xt, xb, R) => { const sp = []; for (let i = 0; i <= 48; i++) { const t = 0.05 + 0.8 * i / 48, a = t * 2 * Math.PI * 1.35; sp.push(new T3.Vector3(xt + (xb - xt) * t, R * t * Math.cos(a), R * t * Math.sin(a))); } s1.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(sp), 80, 0.008, 6, false), new T3.MeshBasicMaterial({color: 0xffffff}))); };   // Spirale auf dem Spinner: zeigt die Drehung ohne Stroboskopeffekt
   const stat = new T3.Group(); root.add(stat);
   if (ES.type === 'fan') {
-    cone(s1, G.xfan + 0.02, G.xfan - 0.5, 0.34, 0xd6dbe2); ring(s1, G.xfan + 0.1, 22, 0.33, G.rfan, 0.34, 0.016, 0.72, 0xb9c1cb, 0.85, 0.7); spiral(G.xfan - 0.5, G.xfan + 0.02, 0.34); drum(s1, G.xfan, -0.95, 0.34, 0.38, 0x8d96a3);
+    cone(s1, G.xfan + 0.02, G.xfan - 0.5, 0.34, 0xd6dbe2); ring(s1, G.xfan + 0.1, 18, 0.33, G.rfan, 0.42, 0.02, 0.72, 0xe3e7eb, 0.4, 0.75); spiral(G.xfan - 0.5, G.xfan + 0.02, 0.34); drum(s1, G.xfan, -0.95, 0.34, 0.38, 0x8d96a3);
     ring(stat, -1.22, 40, 0.66, 1.14, 0.16, 0.012, -0.35, 0x566070, 0.5);                                         // Leitschaufeln im Nebenstrom
     drum(s1, -0.95, 1.35, 0.075, 0.075, 0x9aa3ae); drum(s1, 1.35, 1.95, 0.36, 0.40, 0xb99655);                  // N1 Welle, ND Turbinentrommel
     drum(s2, -0.75, 0.25, 0.22, 0.33, 0xc7ccd3); drum(s2, 0.25, 1.02, 0.13, 0.13, 0xb3bac3); drum(s2, 1.02, 1.22, 0.34, 0.36, 0xc9a25a);
-    for (const [x, n] of G.st1) { const tb = x > 1; ring(s1, x, n, rI(x), rO(x) - 0.012, tb ? 0.085 : 0.07, 0.011, tb ? -0.7 : 0.6, tb ? 0xcfa862 : 0xc4cad2); ring(stat, x + (tb ? -0.07 : 0.065), n + 6, rI(x) + 0.01, rO(x), 0.05, 0.009, tb ? 0.7 : -0.5, 0x5a6473, 0.5); }
-    for (const [x, n] of G.st2) { const tb = x > 0.9; ring(s2, x, n, rI(x), rO(x) - 0.01, tb ? 0.075 : 0.06, 0.01, tb ? -0.75 : 0.62, tb ? 0xd9b064 : 0xdfe3e8); ring(stat, x + (tb ? -0.06 : 0.055), n + 8, rI(x) + 0.008, rO(x), 0.045, 0.008, tb ? 0.75 : -0.5, 0x5a6473, 0.5); }
+    for (const [x, n] of G.st1) { const tb = x > 1; ring(s1, x, n, rI(x), rO(x) - 0.012, tb ? 0.085 : 0.07, 0.011, tb ? -0.7 : 0.6, tb ? 0xb99664 : 0xd4d9de); ring(stat, x + (tb ? -0.07 : 0.065), n + 6, rI(x) + 0.01, rO(x), 0.05, 0.009, tb ? 0.7 : -0.5, 0x5a6473, 0.5); }
+    for (const [x, n] of G.st2) { const tb = x > 0.9; ring(s2, x, n, rI(x), rO(x) - 0.01, tb ? 0.075 : 0.06, 0.01, tb ? -0.75 : 0.62, tb ? 0xc3a06a : 0xe2e6ea); ring(stat, x + (tb ? -0.06 : 0.055), n + 8, rI(x) + 0.008, rO(x), 0.045, 0.008, tb ? 0.75 : -0.5, 0x5a6473, 0.5); }
     const gb = new T3.Mesh(new T3.BoxGeometry(0.55, 0.22, 0.34), EG.gbM = mat(0x232a34, 0.4, 0.6)); gb.position.set(-0.2, -0.93, 0); root.add(gb); const rs = new T3.Mesh(new T3.CylinderGeometry(0.02, 0.02, 0.6, 10), mat(0xb87333, 0.8, 0.3)); rs.position.set(-0.45, -0.62, 0); root.add(rs);
   } else if (ES.type === 'ram') {
     lathe([[0.0, -2.9], [0.24, -2.0], [0.30, -1.5], [0.0, -0.9]], mat(0xc9ced6, 0.9, 0.25), false);                  // Zentralkörper (Spike)
@@ -3820,8 +3820,10 @@ function engBuild() {
   // Brennkammer: Flammrohr mit Glühen
   const cb = G.comb, gl = EG.glow = new T3.MeshBasicMaterial({color: 0xff7a1a, transparent: true, opacity: 0.5, side: T3.DoubleSide, depthWrite: false});
   lathe([[rI(cb[0]) + 0.03, cb[0]], [rO(cb[0]) - 0.03, cb[0]], [rO(cb[1]) - 0.02, cb[1]], [rI(cb[1]) + 0.03, cb[1]]], gl, false);
-  const ft = EG.ftM = mat(0x7b4a2a, 0.6, 0.5, {transparent: true, opacity: 0.35}); lathe([[rI(cb[0]) + 0.015, cb[0] - 0.02], [rO(cb[0]) - 0.015, cb[0] - 0.02], [rO(cb[1]) - 0.008, cb[1]], [rO(cb[1]) - 0.015, cb[1]], [rO(cb[0]) - 0.022, cb[0]], [rI(cb[0]) + 0.022, cb[0]], [rI(cb[1]) + 0.022, cb[1]], [rI(cb[1]) + 0.015, cb[1]]], ft);
+  const ft = EG.ftM = mat(0xf0962a, 0.35, 0.5, {transparent: true, opacity: 0.5}); lathe([[rI(cb[0]) + 0.015, cb[0] - 0.02], [rO(cb[0]) - 0.015, cb[0] - 0.02], [rO(cb[1]) - 0.008, cb[1]], [rO(cb[1]) - 0.015, cb[1]], [rO(cb[0]) - 0.022, cb[0]], [rI(cb[0]) + 0.022, cb[0]], [rI(cb[1]) + 0.022, cb[1]], [rI(cb[1]) + 0.015, cb[1]]], ft);
   if (!EG.light) { EG.light = new T3.PointLight(0xff8a30, 0, 3.2); EG.scene.add(EG.light); } EG.light.position.set((cb[0] + cb[1]) / 2, 0, 0.5);
+  { const rm = G.cowl ? 1.34 : 0.7, bm = mat(0x3f7fe0, 0.2, 0.55), box = (w, h, d, x, y, z) => { const me = new T3.Mesh(new T3.BoxGeometry(w, h, d), bm); me.position.set(x, y, z); root.add(me); }, yb = -(rm + 0.5);   // Montagebock
+    for (const x of [-0.9, 0.9]) { box(0.1, 0.5, 0.1, x, yb + 0.25, -0.45); box(0.1, 0.5, 0.1, x, yb + 0.25, 0.45); box(0.12, 0.1, 1.5, x, yb, 0); } box(1.9, 0.1, 0.12, 0, yb, -0.7); box(1.9, 0.1, 0.12, 0, yb, 0.7); }
   // Einspritzung: Düsenring, Zünder, Kraftstoffnebel
   const ramj = ES.type === 'ram', fx = ramj ? -0.55 : cb[0] + 0.03, fr = ramj ? 0.3 : (rI(cb[0]) + rO(cb[0])) / 2, NZ = 14; EG.fuelCfg = {fx, fr, NZ, cb}; EG.sparks = []; if (!ramj) EG.gbM = ES.type === 'fan' ? EG.gbM : null;
   if (!ramj) { for (let k = 0; k < NZ; k++) { const a = 2 * Math.PI * (k + 0.5) / NZ, g = new T3.CylinderGeometry(0.008, 0.016, 0.09, 8); g.rotateZ(-Math.PI / 2); const me = new T3.Mesh(g, mat(0xb87333, 0.85, 0.3)); me.position.set(fx - 0.045, fr * Math.cos(a), fr * Math.sin(a)); root.add(me); }
@@ -3908,7 +3910,7 @@ function engFrame(t) {
   const c = EG.cyc = engCycle(ES.type, ES.n1, ES.n2, ES.lit, ES.alt * 0.3048, ES.mach); if (ES.sit === 'surge') { const k = 0.45 + 0.12 * Math.sin(ES.sitT * 14); c.F *= k; c.Fc *= k; c.Fb *= k; c.egt += 140; }
   if (starting && ES.st.fuel && !ES.lit) c.mf = 0.035; ES.egt += ((egS === null ? c.egt : egS) - ES.egt) * Math.min(1, dt / (starting && !ES.lit ? 3 : 1.1));
   if (EG.ren) { if (!noSp) { EG.s1.rotation.x -= Math.min(0.085, 4.6 * Math.pow(Math.max(0, ES.n1), 0.75) * dt); EG.s2.rotation.x -= Math.min(0.066, 4.0 * Math.pow(Math.max(0, ES.n2), 0.75) * dt); } const heat = ES.lit && c.mf > 0 ? Math.max(0, Math.min(1, (c.Tt4 - 700) / 900)) : 0, fl = ES.sit === 'surge' ? 0.5 + 0.5 * Math.sin(ES.sitT * 28) : 1; EG.glow.opacity = (0.12 + 0.6 * heat) * (ES.lit ? fl : 0); EG.glow.color.setHSL(0.06 + 0.05 * heat, 1, 0.45 + 0.15 * heat); EG.light.intensity = 2.2 * heat * (ES.lit ? 1 : 0);
-    EG.ftM.color.setHex(ES.lit ? 0x7b4a2a : 0x59616c); engStep(dt); engFuel(dt, c, t); engCam(); EG.ren.render(EG.scene, EG.cam); engProject(); }
+    EG.ftM.color.setHex(ES.lit ? 0xf0962a : 0x7d858e); engStep(dt); engFuel(dt, c, t); engCam(); EG.ren.render(EG.scene, EG.cam); engProject(); }
   engGauges(); if (ES.sit === 'start') engStartUI();
 }
 function engProject() { const cv = EG.els.cv, w = cv.clientWidth, h = cv.clientHeight, v = new THREE.Vector3(), svg = EG.els.labels.firstChild, vis = [], wR = w - 86; let ln = '';
